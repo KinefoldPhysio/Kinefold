@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {CalendarPlus,Plus,UserPlus,ChevronRight,CalendarDays,Clock3,CheckCheck,FileClock,ArrowUpRight,CalendarCheck2} from 'lucide-react'
+import {MessageSquare,CalendarClock,CalendarPlus,Plus,UserPlus,ChevronRight,CalendarDays,Clock3,CheckCheck,FileClock,ArrowUpRight,CalendarCheck2} from 'lucide-react'
 import {formatDate,dateKey} from '../lib/dates'
 import {editUrl,newVisit} from '../lib/visits'
 import {ampm,timeOf,duration,inactive} from '../lib/schedule'
@@ -56,7 +56,9 @@ function Agenda({data,records}){
  for(const s of sessions)if(s.status==='complete'&&!last.has(s.patient_id))last.set(s.patient_id,s)
  const due=[...last.values()].filter(s=>s.follow_up&&s.follow_up<=data.today&&!scheduled.has(s.patient_id)&&!people.get(s.patient_id)?.archived&&s.practitioner===member.id)
  const outstanding=data.missing
- const total=outstanding.length+drafts.length+pending.length+overdue.length+due.length
+ const changes=data.changes||[]
+ const replies=data.replies||[]
+ const total=changes.length+replies.length+outstanding.length+drafts.length+pending.length+overdue.length+due.length
  const book=()=>open({day:data.today})
  const appts=appointments.filter(a=>a.patient_id&&!inactive(a))
  const actions=<><button className="button primary" onClick={book}><CalendarPlus size={17}/>Appointment</button>{member.job!=='junior'&&<a className="button secondary" href="#/patients/new"><UserPlus size={17}/>New patient</a>}</>
@@ -81,6 +83,8 @@ function Agenda({data,records}){
  <section className="sheet day-tasks">
  <h2>Needs attention</h2>
  {!total&&<div className="quiet-state"><CheckCheck size={19}/>Nothing pending right now.</div>}
+ <Group title="Review appointment changes" icon={CalendarClock} items={changes} initial>{changes.map(r=><Row key={r.id} title={people.get(r.patient_id)?.name} sub={(r.kind==='cancel'?'Cancellation':'Reschedule')+' · '+formatDate(dateKey(r.previous_start,practice.zone),{month:'short'})} href={'#/messages/'+r.patient_id}><small>Review</small></Row>)}</Group>
+ <Group title="Replies needed" icon={MessageSquare} items={replies} initial>{replies.map(r=><Row key={r.patient_id} title={people.get(r.patient_id)?.name} href={'#/messages/'+r.patient_id}><small>Follow up</small></Row>)}</Group>
  <Group title="Missing visit notes" icon={FileClock} items={outstanding} initial>{outstanding.map(a=><Row key={a.id} href={'#'+newVisit(a.patient_id,a.id)} title={people.get(a.patient_id)?.name} sub={formatDate(dateKey(a.starts_at,practice.zone),{month:'short'})+' · '+a.service}><small>Start note</small></Row>)}</Group>
  <Group title="Unfinished notes" icon={FileClock} items={drafts} initial>{drafts.map(s=><Row key={s.id} title={people.get(s.patient_id)?.name} sub={formatDate(s.session_date)} href={'#'+editUrl(s)}/>)}</Group>
  <Group title="Update attendance" icon={CalendarCheck2} items={overdue}><ScheduleList items={overdue} people={people} open={open}/></Group>

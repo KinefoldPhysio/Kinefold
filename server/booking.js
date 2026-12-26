@@ -144,6 +144,8 @@ export function bookingRoutes(route){
    const missing=rights.clinical?await db.rows("select a.* from appointments a where a.status='completed' and a.practitioner=$1 and pm.treat(a.patient_id) and not exists(select from visits where appointment_id=a.id) order by a.starts_at desc",[me.id]):[]
    const next=await db.rows("select distinct on(patient_id) patient_id,starts_at from appointments where status in ('confirmed','pending','arrived') and ends_at>now() order by patient_id,starts_at")
    const overdue=await db.rows("select * from appointments where ends_at<now() and ends_at>=now()-interval '7 days' and status in('pending','confirmed','arrived') order by starts_at desc")
-   return {...data,pending,missing,overdue,next,today}
+   const changes=await db.rows("select r.id,r.patient_id,r.kind,r.channel,r.selected,r.created_at,r.previous_start,a.practitioner from change_requests r join appointments a on a.id=r.appointment_id where r.state='pending' order by r.created_at")
+   const replies=await db.rows("select patient_id,updated_at from conversations where needs_reply order by updated_at")
+   return {...data,pending,missing,overdue,next,today,changes,replies}
  })
 }

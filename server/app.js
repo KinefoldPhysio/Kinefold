@@ -1,3 +1,5 @@
+import {conversationRoutes} from './conversations.js'
+import {whatsappRoutes} from './whatsapp.js'
 import {exerciseRoutes,patientRoutes} from './exercises.js'
 import {oauthRoutes} from './google-oauth.js'
 import {googleRoutes} from './google.js'
@@ -15,7 +17,7 @@ import { HttpError } from './errors.js'
 import {identityRoutes,routes,scope} from './identity.js'
 import {clinicalInput} from './clinical-assistant.js'
 
-export function createApp({database,verify,publicRoutes,google,source,clinicalAssistant,origin='http://localhost:5173',publicApiUrl='http://localhost:3001',distPath,trustProxy=false,limit=300,debug=false}={}) {
+export function createApp({database,verify,publicRoutes,google,transport,source,clinicalAssistant,origin='http://localhost:5173',publicApiUrl='http://localhost:3001',distPath,trustProxy=false,limit=300,debug=false}={}) {
   const app = express()
 
   app.disable('x-powered-by')
@@ -61,6 +63,7 @@ export function createApp({database,verify,publicRoutes,google,source,clinicalAs
   app.get('/api/health', (_req,res)=>res.json({status:'ok',configured:!!database&&!!verify}))
   publicRoutes?.(app)
   patientRoutes(app,database)
+  whatsappRoutes(app,database,transport)
   oauthRoutes(app,database,google,origin,publicApiUrl)
   app.use('/api',async(req,_res,next)=>{
     if(!database||!verify)throw new HttpError(503,'Practice service is unavailable. Check the server configuration.')
@@ -75,6 +78,7 @@ export function createApp({database,verify,publicRoutes,google,source,clinicalAs
   bookingRoutes(route)
   visitRoutes(route)
   exerciseRoutes(route,origin)
+  conversationRoutes(route,transport)
   googleRoutes(app,route,database,google,publicApiUrl)
   formRoutes(route,source)
   app.post('/api/clinical-assistant',rateLimit({windowMs:60000,limit:3,keyGenerator:req=>req.actor.id,message:{error:'Please wait a minute and try again.'}}),async(req,res)=>{

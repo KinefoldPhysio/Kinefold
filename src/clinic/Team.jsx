@@ -139,6 +139,8 @@ export function Settings(){
  </div>
  <Field label="Administrative FAQ" hint="Public reply for general inquiries. Keep personal and medical details out."><textarea name="faq" defaultValue={practice.faq} maxLength={1200}/></Field>
  <h2>Weekly availability</h2><Hours value={hours} set={next=>{mark(true);setHours(next)}}/>
+ <h2>Appointment messages</h2>
+ <p className="hint">WhatsApp confirmations require a connected practice number and an approved reminder template. Patients must agree to messages first.</p>
  <label className="tick"><input type="checkbox" name="reminders" defaultChecked={practice.reminders}/>Request confirmations for opted-in patients</label>
  <Field label="Hours before the appointment"><input type="number" name="reminder_hours" min="1" max="168" required defaultValue={practice.reminder_hours}/></Field>
  <Field label="Partnership terms" hint="Optional note for administrators only. This does not affect collections or create payouts."><textarea name="partnership" defaultValue={practice.partnership||''} maxLength={1000}/></Field>

@@ -11,12 +11,13 @@ import {signOutDevice} from './lib/supabase'
 import {tap} from './platform/runtime'
 import './clinic/shell.css'
 
+const Inbox=lazy(()=>import('./clinic/Inbox'))
 const Visits=lazy(()=>import('./clinic/Visits'))
 const Day=lazy(()=>import('./clinic/Day'))
 const Calendar=lazy(()=>import('./clinic/Calendar'))
 const Patients=lazy(()=>import('./clinic/Patients'))
 const Forms=lazy(()=>import('./clinic/Forms'))
-import {Users,NotebookPen,ClipboardList,CalendarDays,Sun} from 'lucide-react'
+import {Users,MessageSquare,NotebookPen,ClipboardList,CalendarDays,Sun} from 'lucide-react'
 import {patientMatcher} from './lib/practice'
 function pages(rights){
  return [
@@ -24,6 +25,7 @@ function pages(rights){
  ['calendar','Calendar',CalendarDays,Calendar],
  ['patients','Patients',Users,Patients],
  rights.clinical&&['visits','Visits',NotebookPen,Visits],
+ ['messages','Messages',MessageSquare,Inbox],
  rights.admin&&['assessments','Assessments',ClipboardList,Forms],
  ['team','Team',UsersRound,Team],
  ['settings','Settings',Settings2,Settings]

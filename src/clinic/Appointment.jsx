@@ -16,7 +16,7 @@ import './booking.css'
 export function Status({status}){
  return <span className={'appt-status flag-'+status}><i/>{statusLabels[status]||status}</span>
 }
-function Available({form,except,pick}){
+export function Available({form,except,pick}){
  const {revision,practice,now}=usePractice()
  const {practitioner,day,duration,room_id,patient_id}=form
  const params=new URLSearchParams({practitioner,from:day,duration})
@@ -121,7 +121,7 @@ function Preview({item,people,rooms,sessions,edit,close,done}){
  return <Dialog title={person?.name||item.service} subtitle={details} className="booking" onClose={close} focusField={false}>
  <div className="stack">
  <div className="booking-when"><CalendarDays size={20}/><div className="row-detail"><strong>{formatDate(day,{weekday:'long',month:'short'})}</strong><small>{ampm(time)} – {ampm(timeOf(item.ends_at,practice.zone))} · {duration} min</small></div><Status status={item.status}/></div>
- {person&&<div className="actions">{person.phone&&<a className="button secondary" href={'tel:'+person.phone.replace(/[^+\d]/g,'')}><Phone size={16}/>{person.phone}</a>}<a className="button secondary" href={'#/patients/'+person.id}>Open patient<ArrowUpRight size={16}/></a></div>}
+ {person&&<div className="actions">{person.phone&&<a className="button secondary" href={'tel:'+person.phone.replace(/[^+\d]/g,'')}><Phone size={16}/>{person.phone}</a>}<a className="button secondary" href={'#/patients/'+person.id}>Open patient<ArrowUpRight size={16}/></a><a className="button secondary" href={'#/messages/'+person.id}>Messages</a></div>}
  <ClinicalPreview person={person} item={item} sessions={sessions}/>
  {document&&<a href={'#'+recordLink(visit,item)} className="button primary">{visit?.status==='complete'?'View visit note':visit?'Continue note':item.status==='completed'?'Complete missing note':'Start visit'}</a>}
  <SyncAppointment appointment={item}/>

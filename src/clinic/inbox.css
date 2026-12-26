@@ -1,0 +1,60 @@
+.inbox-split{display:grid;align-items:start;grid-template-columns:minmax(270px,.78fr) minmax(0,1.85fr);gap:20px}
+.inbox-list{padding:18px 16px;position:sticky;top:14px;gap:14px}
+.inbox-list .choice{width:100%}
+.inbox-list .choice button{flex:1 0 auto;font-size:13px;padding-inline:8px}
+.conversation-list{max-height:calc(100dvh - 320px);overflow:auto}
+.conversation-list a{padding:13px 8px;min-height:68px}
+.conversation-list .row-detail{min-width:0}
+.conversation-list .row-detail small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conversation-list a[aria-current],.conversation-list a:hover{background:var(--pm-hover);border-radius:8px}
+.conversation-list a>svg{color:var(--pm-brand);flex:none}
+.inbox-intro{align-self:stretch;display:flex;align-items:center;justify-content:center;min-height:400px}
+.thread,.thread section{min-width:0;overflow-wrap:anywhere}
+.thread-title,.follow-banner,.thread-other summary{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.thread-title .row-detail{min-width:0;flex:1}
+.thread-title .back-action{flex:none}
+.thread-title .mobile-threads{display:none}
+.thread-title h2{font-size:21px;font-weight:580}
+.thread-upcoming,.thread-history,.thread-other{border-top:1px solid var(--pm-rule);padding-top:16px}
+.thread-upcoming .pm-row{gap:10px}
+.thread-upcoming .pm-row>small{white-space:nowrap}
+.thread-other summary{min-height:44px;cursor:pointer;font-size:14px;font-weight:540}
+.thread-other[open] summary svg{transform:rotate(180deg)}
+.thread-other{padding:0}
+.follow-banner{padding:10px 12px;border-radius:9px;background:var(--pm-hover);font-size:14px}
+.thread-actions .button{padding-inline:12px}
+.review-change{padding:18px;border-radius:10px;border:1px solid var(--pm-rule);gap:14px}
+.review-change .thread-title{padding-bottom:13px;border-bottom:1px solid var(--pm-rule)}
+.review-change .form-end{flex-wrap:wrap}
+.time-offers .actions{margin-top:8px;gap:6px}
+.time-offers button{font-size:14px;color:var(--pm-ink);background:var(--pm-paper);border:1px solid var(--pm-rule);padding:9px 12px;min-height:44px;border-radius:8px}
+.time-offers button[aria-pressed=true]{border-color:var(--pm-brand);color:var(--pm-brand);font-weight:580;box-shadow:inset 0 0 0 .5px var(--pm-brand)}
+.transcript{max-height:min(60dvh,480px);overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:18px}
+.thread-event{max-width:82%;display:grid;gap:4px;align-self:flex-start}
+.thread-event p{font-size:15px;white-space:pre-line;line-height:1.5;background:var(--pm-base);padding:11px 14px;border-radius:2px 10px 10px}
+.thread-event small{font-size:12px}
+.thread-event.event-out{align-self:flex-end}
+.thread-event.event-out p{background:var(--pm-hover);border-radius:10px 2px 10px 10px}
+.thread-event.event-out small{justify-self:end}
+.thread-event.event-call{align-self:start;text-align:start;max-width:100%;border-left:2px solid var(--pm-rule);padding-left:14px}
+.thread-event.event-call small:last-child{display:none}
+.thread-event.event-call p{font-size:15px;background:none;padding:1px 0}
+.thread-event .delivery-problem{color:var(--pm-danger);font-weight:550}
+@media(max-width:900px){
+ .inbox-split{grid-template-columns:1fr}
+ .inbox-list{position:static}
+ .conversation-list{max-height:none}
+ .thread-open .inbox-list,.thread-open .pm-title,.inbox-intro:not(.invalid-thread){display:none}
+ .thread-title .mobile-threads{display:inline-flex;justify-content:center;width:40px;height:44px;margin-left:-10px}
+ .thread-title h2{font-size:18px}
+ .thread{padding:16px}
+ .thread-actions{gap:6px}
+ .pm-frame:has(.thread .review-change) .pm-dock{display:none}
+ .pm-frame:has(.thread .review-change) .pm-notice{bottom:max(12px,env(safe-area-inset-bottom))}
+ .thread-actions .button{font-size:13px;min-height:44px;padding-inline:10px}
+ .review-change{padding:14px}
+ .review-change .button{flex:auto;font-size:14px;padding-inline:10px;min-height:44px}
+ .review-change .form-end{gap:6px}
+ .time-offers button{flex-grow:1}
+ .thread-event{max-width:93%}
+}

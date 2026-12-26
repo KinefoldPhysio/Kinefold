@@ -144,6 +144,7 @@ function Profile({p,data}){
  {clinical&&<IntakeProfile patient={p} onEdit={edit}/>}
  <section className="sheet stack"><h2>Patient information</h2>
  {p.phone&&<a className="back-action" href={'tel:'+p.phone.replace(/[^+\d]/g,'')}><Phone size={15}/>{p.phone}</a>}
+ <a href={'#/messages/'+p.id} className="back-action">Messages</a>
  <small>{p.contact_allowed?'Appointment messaging enabled':'Appointment messaging off'}</small>
  {clinical&&<><Details p={{...p,condition:'',pain_management:''}}/><button className="text-link back-action" onClick={()=>show(true)}><FileClock size={16}/>Previous assessments</button></>}
  </section></div>
