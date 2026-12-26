@@ -1,3 +1,4 @@
+import {exerciseProgram} from './exercises.js'
 import {z} from 'zod'
 import {sessionSchema} from './validation.js'
 import {changed,conflict,forbidden,json} from './db.js'
@@ -18,10 +19,11 @@ const visit=sessionSchema.omit({calendar_id:true,event_id:true,payment_received:
  treatment:z.string().trim().max(10000).default(''),
  follow_up:z.iso.date().nullable().optional(),
  appointment_id:id.nullable().optional(),
+ program:exerciseProgram.nullable().optional(),
  payment:receipt.nullable().optional(),
  version:version.optional()
 }).refine(v=>v.status==='draft'||!!v.treatment)
-const columns=['session_date','status','assessment','pain_management','symptoms','pain_score','msk_ultrasound','treatment','progress','plan','notes','observations','follow_up']
+const columns=['session_date','status','assessment','pain_management','symptoms','pain_score','msk_ultrasound','treatment','progress','plan','notes','observations','follow_up','program']
 
 export async function applyPayment(db,visit,payment,service,zone){
  const existing=await db.first('select * from charges where visit_id=$1 for update',[visit.id])
@@ -41,10 +43,11 @@ export async function applyPayment(db,visit,payment,service,zone){
  if(existing)await changed(db,'update charges set amount_cents=$1,payment_received=$2,method=$3,paid_at=$4,service_date=$5 where id=$6 and version=$7 returning id',[...values,existing.id,payment.version])
  else await db.query("insert into charges(org_id,amount_cents,payment_received,method,paid_at,service_date,patient_id,practitioner,visit_id,service) values(pm.org(),$1,$2,$3,$4,$5,$6,$7,$8,$9)",[...values,visit.patient_id,visit.practitioner,visit.id,service||'Physiotherapy'])
 }
-export async function saveVisit({db,body,params,me}){
+export async function saveVisit({db,body,params,me,rights}){
  const key=params.id?id.parse(params.id):null
  const data=visit.parse(body)
  if(data.payment!==undefined&&me.job==='junior')forbidden()
+ if(data.program!==undefined&&!rights.prescribe)forbidden()
  const clinical=await db.need('select id,archived from patients where id=$1 and pm.treat(id) for share',[data.patient_id])
  if(clinical.archived&&!key)conflict('Restore the patient before recording a new visit.')
  const practice=await practiceDetails(db)
@@ -63,7 +66,7 @@ export async function saveVisit({db,body,params,me}){
    if(!key&&await db.first('select id from visits where appointment_id=$1',[appointment.id]))conflict('This appointment already has a note. Open the existing one to continue.')
  }
  const fields=columns.filter(k=>k in data)
- const values=fields.map(k=>k==='observations'&&data[k]?json(data[k]):data[k])
+ const values=fields.map(k=>['observations','program'].includes(k)&&data[k]?json(data[k]):data[k])
  const args=fields.map((_,i)=>'$'+(i+3))
  const saved=key?await changed(db,'update visits set '+fields.map((k,i)=>k+'='+args[i]).join(',')+' where id=$1 and version=$2 returning *',[key,data.version,...values])
  :await db.need('insert into visits(org_id,practitioner,patient_id,appointment_id,'+fields.join(',')+') values(pm.org(),pm.actor(),$1,$2,'+args.join(',')+') returning *',[data.patient_id,data.appointment_id||null,...values])

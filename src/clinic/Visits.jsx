@@ -14,9 +14,10 @@ import {api} from '../lib/api'
 import './patients.css'
 import './visits.css'
 
+const ProgramReview=lazy(()=>import('./ProgramReview'))
 const VisitEditor=lazy(()=>import('./VisitEditor'))
 const Findings=lazy(()=>import('../components/Recovery').then(m=>({default:m.VisitFindings})))
-function VisitInfo({s}){
+function VisitInfo({s,patient}){
  return <div className="stack">
  <dl className="record-fields">
  {s.pain_score!=null&&<div><dt>Pain score</dt><dd>{s.pain_score} / 10</dd></div>}
@@ -24,6 +25,7 @@ function VisitInfo({s}){
  {s.follow_up&&<div><dt>Follow-up</dt><dd>{dayLabel(s.follow_up)}</dd></div>}
  </dl>
  {s.observations&&<Suspense fallback={<Loading compact label="Loading findings"/>}><Findings visit={s} value={s.observations}/></Suspense>}
+ {s.program&&<Suspense fallback={<Loading compact label="Loading exercises"/>}><ProgramReview program={s.program} visit={s} patient={patient}/></Suspense>}
  </div>
 }
 function Changes({visit,close}){
@@ -57,7 +59,7 @@ function Detail({visit:s,patient:p}){
  {s.status==='complete'&&<button className="back-action" onClick={()=>show(true)}><FileClock size={16}/>Visit revisions</button>}
  </div>
  </aside>
- <section className="sheet stack"><h2>Visit note</h2><VisitInfo s={s}/>
+ <section className="sheet stack"><h2>Visit note</h2><VisitInfo s={s} patient={p}/>
  {own&&rights.remove&&<div className="form-end"><button className="button secondary danger" disabled={act.busy} onClick={erase}><Trash2 size={16}/>Delete session</button></div>}
  <Warning error={act.error}/>
  </section>

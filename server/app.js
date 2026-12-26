@@ -1,3 +1,4 @@
+import {exerciseRoutes,patientRoutes} from './exercises.js'
 import {oauthRoutes} from './google-oauth.js'
 import {googleRoutes} from './google.js'
 import {bookingRoutes} from './booking.js'
@@ -59,6 +60,7 @@ export function createApp({database,verify,publicRoutes,google,source,clinicalAs
   app.use(express.json({ limit: '1mb' }))
   app.get('/api/health', (_req,res)=>res.json({status:'ok',configured:!!database&&!!verify}))
   publicRoutes?.(app)
+  patientRoutes(app,database)
   oauthRoutes(app,database,google,origin,publicApiUrl)
   app.use('/api',async(req,_res,next)=>{
     if(!database||!verify)throw new HttpError(503,'Practice service is unavailable. Check the server configuration.')
@@ -72,6 +74,7 @@ export function createApp({database,verify,publicRoutes,google,source,clinicalAs
   recordRoutes(route)
   bookingRoutes(route)
   visitRoutes(route)
+  exerciseRoutes(route,origin)
   googleRoutes(app,route,database,google,publicApiUrl)
   formRoutes(route,source)
   app.post('/api/clinical-assistant',rateLimit({windowMs:60000,limit:3,keyGenerator:req=>req.actor.id,message:{error:'Please wait a minute and try again.'}}),async(req,res)=>{

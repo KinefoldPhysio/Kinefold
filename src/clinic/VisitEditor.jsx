@@ -10,6 +10,8 @@ import {observationsForSave} from '../lib/recovery'
 import {carryForward,initialPayment,noteFields,pricePayload,quickFillFields,recordUrl} from '../lib/visits'
 import {usePractice,useGuard,useAction,go} from './context'
 import {PageTitle,Warning} from './Common'
+import ExercisePlan from './ExercisePlan'
+import ProgramEditor from './ProgramEditor'
 import PaymentFields from './PaymentFields'
 import './visits.css'
 
@@ -49,7 +51,7 @@ function Pain({value,change}){
  </div>
 }
 export default function VisitEditor({patient,record,appointment,sessions}){
- const {member,practice,now}=usePractice()
+ const {member,practice,now,rights,notify}=usePractice()
  const today=dateKey(now,practice.zone)
  const [form,set]=useState(()=>({
   ...Object.fromEntries(noteFields.map(([k])=>[k,''])),pain_score:null,follow_up:null,observations:null,
@@ -58,6 +60,7 @@ export default function VisitEditor({patient,record,appointment,sessions}){
  const [dirty,mark]=useState(false)
  const [fee,setFee]=useState(()=>initialPayment(record,today))
  const [feeChanged,price]=useState(false)
+ const [entry,setEntry]=useState(null)
  const [fill,open]=useState(false)
  const [copied,review]=useState([])
  const [verified,verify]=useState(false)
@@ -74,8 +77,10 @@ export default function VisitEditor({patient,record,appointment,sessions}){
   mark(true);verify(false);review([...new Set([...copied,...Object.keys(values)])]);set({...form,...values});open(false)
  }
  async function save(event){
+   if(event.target!==event.currentTarget)return
    event.preventDefault()
    const status=event.nativeEvent.submitter?.value==='draft'?'draft':'complete'
+   if(record?.status==='complete'&&record?.program&&!confirm('Any existing exercise link will close when this visit changes. Save this revision?'))return
    const result=await act.run(async()=>{
     if(!form.treatment.trim()&&status==='complete')throw Error('Add treatment performed or keep the visit as a draft.')
     if(copied.length&&!verified)throw Error('Review the details from Quick Fill before saving.')
@@ -83,6 +88,7 @@ export default function VisitEditor({patient,record,appointment,sessions}){
     const body={...Object.fromEntries(noteFields.map(([k])=>[k,form[k]])),
      patient_id:patient.id,session_date:form.session_date,appointment_id:form.appointment_id,follow_up:form.follow_up||null,status,
      pain_score:form.pain_score,observations:form.observations?observationsForSave(form.observations):null}
+    if(rights.prescribe)body.program=form.program||null
     if(record)body.version=form.version
     if(member.job!=='junior'&&feeChanged&&status==='complete')body.payment=pricePayload(fee,form.charge_version)
     return api(record?recordUrl(record):'/visits',{method:record?'PUT':'POST',body})
@@ -103,7 +109,12 @@ export default function VisitEditor({patient,record,appointment,sessions}){
  {input('msk_ultrasound')}
  {input('assessment',3)}
  {input('pain_management')}
- <ObservationEditor draft={form} update={update} sessions={sessions}/>
+ <ObservationEditor onExercise={rights.prescribe?item=>{
+   if(form.program?.items.length>=30){notify('Remove an exercise before adding more.');return false}
+   setEntry({index:-1,value:item})
+   requestAnimationFrame(()=>document.getElementById('program-editor')?.scrollIntoView({block:'center'}))
+   return true
+ }:undefined} draft={form} update={update} sessions={sessions}/>
  </section>
  <section className="sheet stack">
  <h2>Treatment and response</h2>
@@ -111,6 +122,8 @@ export default function VisitEditor({patient,record,appointment,sessions}){
  {input('progress',2,{placeholder:'Response to treatment and change since the last visit'})}
  {input('notes')}
  </section>
+ {!rights.prescribe&&record?.program&&<section className="sheet stack"><h2>Assigned exercises</h2><p className="hint">Only a prescriber can change this program.</p><ExercisePlan program={record.program}/></section>}
+ {rights.prescribe&&<ProgramEditor program={form.program} entry={entry} setEntry={setEntry} previous={previous?.program} change={v=>update('program',v)}/>}
  <section className="sheet stack">
  <h2>Next steps</h2>
  {input('plan',3)}

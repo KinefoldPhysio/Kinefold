@@ -4,7 +4,9 @@ import './index.css'
 import './theme.css'
 import './platform/preferences'
 import { installDeviceEvents } from './platform/runtime'
-import App from './App.jsx'
+import {lazy,Suspense} from 'react'
+import {BootScreen} from './components/Loading'
+export const App=lazy(()=>location.pathname==='/home-exercises'?import('./clinic/PatientProgram'):import('./App'))
 
 installDeviceEvents()
-createRoot(document.getElementById('root')).render(<StrictMode><App /></StrictMode>)
+createRoot(document.getElementById('root')).render(<StrictMode><Suspense fallback={<BootScreen/>}><App /></Suspense></StrictMode>)
