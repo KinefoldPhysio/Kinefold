@@ -1,0 +1,109 @@
+.dashboard-payments {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  border: 1px solid #e3e7e6;
+  border-radius: 12px;
+  background: #fff;
+  padding: 20px;
+}
+.payment-period-note {
+  grid-column: 1 / -1;
+  font-size: 11px;
+  line-height: 1.7;
+  color: #67736f;
+}
+.session-meta {
+  flex-wrap: wrap;
+}
+.dashboard-payments span {
+  display: block;
+  color: #4d5854;
+  font-size: 12px;
+}
+.dashboard-payments strong {
+  display: block;
+  font-size: 28px;
+  font-weight: 600;
+  margin: 12px 0 8px;
+  overflow-wrap: anywhere;
+}
+.dashboard-payments small {
+  display: block;
+  color: #67736f;
+  font-size: 11px;
+  line-height: 1.7;
+}
+.patient-payment-reminder {
+  background: #fff;
+  border: 1px solid #e3e7e6;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 22px;
+  color: #28332f;
+}
+.patient-payment-reminder h2 {
+  font-size: 16px;
+}
+.patient-payment-reminder p {
+  font-size: 12px;
+  line-height: 1.8;
+  margin: 10px 0;
+  color: #67736f;
+}
+.patient-payment-reminder summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  list-style: none;
+  cursor: pointer;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.patient-payment-reminder summary::-webkit-details-marker {
+  display: none;
+}
+.patient-payment-reminder summary svg {
+  flex-shrink: 0;
+  transition: transform 180ms ease;
+}
+.patient-payment-reminder details[open] summary svg {
+  transform: rotate(90deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .patient-payment-reminder summary svg {
+    transition: none;
+  }
+}
+.pending-payment-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  margin-top: 14px;
+  border-top: 1px solid #e8ebe9;
+  font-size: 12px;
+}
+.pending-payment-row > span {
+  flex: 1;
+  min-width: 120px;
+}
+.pending-payment-row small {
+  display: block;
+  margin-top: 6px;
+  color: #67736f;
+}
+@media (max-width: 600px) {
+  .dashboard-payments {
+    gap: 12px;
+    padding: 16px;
+  }
+  .dashboard-payments strong {
+    font-size: 23px;
+  }
+  .patient-payment-reminder {
+    padding: 16px;
+  }
+}

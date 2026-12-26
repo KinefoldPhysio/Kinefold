@@ -1,0 +1,506 @@
+.patient-information-title {
+  font-size: 14px;
+  font-weight: 600;
+}
+.profile-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.patient-next-plan {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 20px;
+  margin-bottom: 24px;
+  border: 1px solid #d0e2d4;
+  border-left: 4px solid #52846a;
+  border-radius: 12px;
+  background: #edf5ee;
+  color: #365b43;
+}
+.patient-next-plan > svg {
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.patient-next-plan > div {
+  flex: 1;
+  min-width: 0;
+}
+.patient-next-plan h2 {
+  font-size: 15px;
+  color: #294f38;
+  margin-bottom: 7px;
+}
+.patient-next-plan span {
+  font-size: 11px;
+  line-height: 1.7;
+}
+.patient-next-plan p {
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 12px;
+}
+.patient-next-plan .text-link {
+  margin-top: 10px;
+  color: #365b43;
+}
+@media (max-width: 600px) {
+  .patient-next-plan {
+    flex-wrap: wrap;
+    padding: 16px;
+    gap: 10px;
+  }
+  .patient-next-plan > .button {
+    margin-left: 31px;
+  }
+}
+.patient-profile-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 5px;
+  border: 1px solid #dfe8df;
+  background: #edf3ed;
+  border-radius: 10px;
+  margin-bottom: 24px;
+}
+.patient-profile-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 14px;
+  min-height: 48px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+  color: #4f6857;
+  text-align: center;
+  line-height: 1.6;
+}
+.patient-profile-tabs svg {
+  flex-shrink: 0;
+}
+.patient-profile-tabs [aria-selected='true'] {
+  background: white;
+  color: #28523c;
+  border-color: #d5e1d4;
+  box-shadow: 0 2px 5px #193b2110;
+  font-weight: 600;
+}
+.patient-profile-tabs button:focus-visible {
+  outline: 2px solid #315f49;
+  outline-offset: 2px;
+}
+.patient-profile-panel[hidden] {
+  display: none;
+}
+.patient-profile-panel {
+  min-width: 0;
+}
+.patient-profile-panel .section-heading {
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.patient-pain-history {
+  padding: 23px;
+}
+.patient-pain-history h3 {
+  font-size: 14px;
+  margin-bottom: 10px;
+}
+.patient-pain-history p {
+  color: #526b5b;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.patient-pain-list {
+  display: grid;
+  margin-top: 16px;
+}
+.patient-pain-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 0;
+  border-top: 1px solid #e2e9df;
+  background: transparent;
+  color: #365740;
+  text-align: left;
+  font: inherit;
+  font-size: 12px;
+}
+.patient-pain-list button span {
+  flex: 1;
+}
+.patient-pain-list button strong {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 600px) {
+  .patient-profile-tabs {
+    gap: 4px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .patient-profile-tabs button {
+    font-size: 11px;
+    padding: 10px 8px;
+    gap: 6px;
+    min-height: 56px;
+  }
+  .patient-pain-history {
+    padding: 18px;
+  }
+}
+
+.patient-progress-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.patient-progress-metrics > section {
+  border: 1px solid #dfe8df;
+  background: #fff;
+  border-radius: 10px;
+  padding: 16px;
+  min-width: 0;
+}
+.patient-progress-metrics span {
+  display: block;
+  font-size: 11px;
+  color: #526b5b;
+}
+.patient-progress-metrics strong {
+  display: block;
+  font-size: 23px;
+  font-weight: 600;
+  margin: 14px 0 8px;
+  overflow-wrap: anywhere;
+  letter-spacing: -0.5px;
+}
+.patient-progress-metrics small {
+  display: block;
+  font-size: 10px;
+  line-height: 1.7;
+  color: #526b5b;
+}
+.session-progress-workspace {
+  display: grid;
+  gap: 22px;
+}
+.latest-session-response {
+  padding: 22px;
+  border-left: 3px solid #80a28b;
+}
+.latest-response-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.latest-response-heading h3 {
+  font-size: 14px;
+}
+.latest-session-response > p {
+  margin-top: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.8;
+  font-size: 13px;
+  color: #526b5b;
+}
+.progress-caption {
+  font-size: 12px;
+  color: #526b5b;
+  line-height: 1.8;
+  margin-top: 8px;
+}
+.session-pain-chart {
+  padding: 22px;
+}
+.session-pain-chart h3,
+.session-assessment-history > h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+.session-pain-chart > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 12px;
+}
+.progress-empty {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 14px;
+  padding: 28px 18px;
+  color: #526b5b;
+  font-size: 12px;
+  line-height: 1.8;
+}
+.session-assessment-card {
+  margin-top: 14px;
+  padding: 20px;
+}
+.session-assessment-history > h3 {
+  margin: 0 0 16px;
+  line-height: 1.6;
+}
+.session-assessment-history > .progress-empty {
+  padding: 24px 20px;
+  margin-top: 0;
+}
+.session-assessment-card summary {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  cursor: pointer;
+  font-size: 12px;
+}
+.session-assessment-card summary > span:first-child {
+  min-width: 0;
+  flex: 1;
+}
+.session-assessment-card summary small {
+  display: block;
+  margin-top: 7px;
+  color: #526b5b;
+  line-height: 1.7;
+}
+.session-assessment-notes {
+  display: grid;
+  gap: 20px;
+  border-top: 1px solid #dfe8df;
+  padding-top: 20px;
+  margin-top: 18px;
+}
+.session-assessment-notes h4 {
+  font-size: 12px;
+  margin-bottom: 7px;
+}
+.session-assessment-notes p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.8;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: #526b5b;
+}
+.session-assessment-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 18px;
+}
+.patient-background {
+  margin-top: 26px;
+  padding-top: 20px;
+  border-top: 1px solid #dfe8df;
+}
+.patient-background > summary {
+  color: #365740;
+  font-size: 13px;
+  cursor: pointer;
+  margin-bottom: 16px;
+}
+.patient-background > .button {
+  margin-bottom: 18px;
+}
+@media (max-width: 1000px) {
+  .patient-progress-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 600px) {
+  .patient-progress-metrics {
+    gap: 8px;
+  }
+  .patient-progress-metrics > section {
+    padding: 14px;
+  }
+  .patient-progress-metrics strong {
+    font-size: 21px;
+  }
+  .session-assessment-card,
+  .session-pain-chart {
+    padding: 16px;
+  }
+  .session-assessment-card > summary:has(> .disclosure-chevron) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px 12px;
+  }
+  .session-assessment-card summary > span:first-child {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .session-assessment-card summary > .soft-badge {
+    grid-column: 1;
+    grid-row: 2;
+    justify-self: start;
+  }
+  .session-assessment-card summary > .disclosure-chevron {
+    grid-column: 2;
+    grid-row: 1 / 3;
+  }
+  .session-assessment-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .session-assessment-actions .button {
+    min-width: 0;
+    min-height: 44px;
+    padding: 10px 8px;
+    justify-content: center;
+    text-align: center;
+    white-space: normal;
+  }
+  .session-pain-chart > svg {
+    min-height: 120px;
+  }
+}
+.profile-identity {
+  flex: 1;
+  min-width: 0;
+}
+.profile-clinical-summary {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 24px;
+  margin: 16px 0 0;
+}
+.profile-clinical-summary dt {
+  font-size: 11px;
+  color: #65756e;
+  margin-bottom: 6px;
+}
+.profile-clinical-summary dd {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.profile-clinical-summary > div:first-child dd {
+  font-size: 18px;
+  font-weight: 650;
+  color: #18332f;
+  line-height: 1.5;
+}
+@media (max-width: 600px) {
+  .profile-clinical-summary {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 600px) {
+  .profile-heading.profile-page-heading {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding-bottom: 18px;
+    margin-bottom: 18px;
+  }
+  .profile-heading.profile-page-heading > .avatar {
+    width: 44px;
+    height: 44px;
+    font-size: 15px;
+  }
+  .profile-heading.profile-page-heading h1 {
+    font-size: 23px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+  .profile-heading.profile-page-heading .eyebrow {
+    display: none;
+  }
+  .profile-heading.profile-page-heading .profile-clinical-summary {
+    margin-top: 12px;
+    gap: 10px;
+  }
+  .profile-heading.profile-page-heading .profile-clinical-summary dd {
+    font-size: 12px;
+    line-height: 1.6;
+  }
+  .profile-heading.profile-page-heading .profile-clinical-summary > div:first-child dd {
+    font-size: 16px;
+  }
+  .profile-quick-actions {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 4px;
+  }
+  .profile-quick-actions .button {
+    min-height: 44px;
+    justify-content: center;
+    padding: 10px 12px;
+  }
+  .profile-layout.patient-profile-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .profile-layout.patient-profile-layout > .profile-content {
+    order: 1;
+    width: 100%;
+  }
+  .profile-layout.patient-profile-layout > .patient-information {
+    order: 2;
+    width: 100%;
+  }
+  .profile-content .patient-progress-metrics {
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .profile-content .patient-progress-metrics > section {
+    padding: 12px;
+  }
+  .profile-content .patient-progress-metrics strong {
+    font-size: 19px;
+    margin: 7px 0 4px;
+    letter-spacing: -0.3px;
+  }
+  .profile-content .patient-progress-metrics small {
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .profile-content .patient-profile-tabs {
+    margin-bottom: 16px;
+    background: #fff;
+  }
+  .patient-next-plan {
+    margin-bottom: 16px;
+  }
+  .patient-next-plan h2 {
+    font-size: 13px;
+  }
+  .patient-next-plan p {
+    font-size: 12px;
+    line-height: 1.7;
+    margin-top: 8px;
+  }
+  .patient-next-plan > .button {
+    margin-left: 0;
+    width: 100%;
+    min-height: 44px;
+    justify-content: center;
+  }
+}

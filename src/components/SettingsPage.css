@@ -1,0 +1,88 @@
+.settings-page {
+  min-width: 0;
+}
+.settings-page-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.settings-section-tabs {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  min-width: 0;
+  padding: 5px;
+  border: 1px solid #e1e7e3;
+  border-radius: 12px;
+  background: #eef2ef;
+}
+.settings-section-tabs button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  flex: 1 0 auto;
+  padding: 14px 18px;
+  border-radius: 8px;
+  color: #64716a;
+  background: transparent;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.settings-section-tabs button[aria-selected='true'] {
+  background: #fff;
+  color: #18332f;
+  box-shadow: 0 1px 4px #18332f12;
+  font-weight: 500;
+}
+.settings-section-tabs button:hover {
+  color: #18332f;
+}
+.settings-panels > .panel[hidden] {
+  display: none;
+}
+.settings-panels {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.settings-panels > .panel {
+  min-width: 0;
+  padding: 28px;
+}
+.settings-panels h2 {
+  font-size: 18px;
+  margin-bottom: 12px;
+}
+.settings-panels .intake-settings {
+  padding-top: 0;
+  border-top: 0;
+}
+.settings-panels .intake-settings > h3 {
+  font-size: 18px;
+}
+.settings-panels .settings-section > p {
+  color: #64716a;
+  font-size: 12px;
+}
+.settings-panels .field {
+  max-width: 100%;
+}
+@media (max-width: 600px) {
+  .settings-panels > .panel {
+    padding: 22px 18px;
+  }
+  .settings-page-layout {
+    gap: 16px;
+  }
+  .settings-page .page-heading h1 {
+    font-size: 30px;
+  }
+}
+
+@media (max-width: 600px) {
+  .settings-section-tabs button {
+    padding: 12px 14px;
+    gap: 7px;
+  }
+}
