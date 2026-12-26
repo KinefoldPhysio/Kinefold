@@ -74,3 +74,18 @@ export function statusOf(a,sessions){
  const visit=sessions.find(s=>s.appointment_id===a.id)
  return visit?visit.status:'missing'
 }
+
+export function remoteSlots(events,days,zone){
+ const result=[]
+ for(const e of events){
+   const start=e.allDay?e.start:dateKey(e.start,zone)
+   const end=e.allDay?addDays(e.end,-1):dateKey(Date.parse(e.end)-1,zone)
+   for(const day of days){
+    if(day<start||day>end)continue
+    const time=e.allDay||day!==start?'00:00':timeOf(e.start,zone)
+    const last=e.allDay||day!==dateKey(e.end,zone)?1440:minutes(timeOf(e.end,zone))
+    result.push({...e,id:[e.calendar,e.event_id,day].join('/'),day,time,from:minutes(time),to:last,name:e.title,remote:true})
+   }
+ }
+ return result
+}

@@ -106,6 +106,7 @@ export function Team(){
  {modal&&<MemberDialog {...modal} close={()=>setModal(null)}/>}
  </div>
 }
+import {GoogleSettings} from './Google'
 import Rooms from './Rooms'
 export function Settings(){
  const {member,practice,rights,auth}=usePractice()
@@ -127,6 +128,7 @@ export function Settings(){
  <Row title={member.name} sub={auth.user.email}><button className="button secondary" onClick={()=>{if(!dirty||confirm('Discard changes and sign out?')){clear();void signOutDevice()}}}><LogOut size={16}/>Sign out</button></Row>
  <Field label="Appearance"><Select value={theme} onChange={e=>chooseTheme(e.target.value)}><option value="light">Light</option><option value="dark">Dark</option><option value="system">Use device setting</option></Select></Field>
  </section>
+ {rights.clinical&&<GoogleSettings/>}
  {rights.admin&&<Rooms/>}
  {rights.admin?<form className="sheet stack" onSubmit={save} onChange={()=>mark(true)}>
  <h2>Clinic details</h2><div className="pm-grid">

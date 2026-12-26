@@ -6,8 +6,9 @@ import {IconButton,Dialog} from '../components/UI'
 import {api} from '../lib/api'
 import {clinicianList} from '../lib/roles'
 import {dateKey,formatDate} from '../lib/dates'
-import {calendarDates,movePeriod,layoutEvents,minutes,hhmm,ampm,calendarTime,statusLabels,inactive,timeOf,windowFor} from '../lib/schedule'
+import {remoteSlots,calendarDates,movePeriod,layoutEvents,minutes,hhmm,ampm,calendarTime,statusLabels,inactive,timeOf,windowFor} from '../lib/schedule'
 import {tap} from '../platform/runtime'
+import {CalendarSelector,GoogleEvent} from './Google'
 import Appointment from './Appointment'
 import './calendar.css'
 
@@ -154,7 +155,10 @@ function TimeGrid({day:chosen,days,events,today,open,select,handlers,zone,hours,
 }
 
 function Planner({data,people,day,change,view,setView,days,today,hidden,hide,cancelled,show,filters,toggle}){
- const {member,team,rights,practice}=usePractice()
+ const {member,team,rights,practice,google,revision}=usePractice()
+ const range={from:days[0],to:days.at(-1)}
+ const active=google.value?.configured&&google.value.calendars.some(c=>c.visible)
+ const remote=useResource(active?'/google/events?'+new URLSearchParams(range):null,revision)
  const [dialog,open]=useState(null)
  const [move,setMove]=useState(null)
  const act=useAction()
@@ -167,6 +171,7 @@ function Planner({data,people,day,change,view,setView,days,today,hidden,hide,can
    const clock=calendarTime(a,practice.zone)
    return {...a,...clock,name:names.get(a.patient_id)||a.service,provider:author?.name,from:minutes(clock.time),to:minutes(clock.time)+clock.duration,color:author?.color||'#426e83'}
  })
+ events.push(...remoteSlots(remote.value?.events||[],days,practice.zone))
  function select(d){change(d);setView('day')}
  function showBooking(item){open(item.id?item:{practitioner:practitioner?.id,...item})}
  const handlers=useMove((item,d,t)=>{
@@ -185,10 +190,14 @@ function Planner({data,people,day,change,view,setView,days,today,hidden,hide,can
  </div>
  {filters&&<div className="calendar-options sheet"><label className="tick"><input type="checkbox" checked={cancelled} onChange={e=>show(e.target.checked)}/>Show cancelled and missed visits</label>
  <small>Times are in {practice.zone}. Drag a visit to change its time, or open it and select Reschedule.</small>
+ <CalendarSelector range={range} refresh={remote.retry}/>
  {data.occupied.length>0&&<details><summary>Other room bookings</summary>{data.occupied.map((a,i)=><p key={i}>{data.rooms.find(r=>r.id===a.room_id)?.name} · {formatDate(dateKey(a.starts_at,practice.zone),{month:'short'})}, {timeOf(a.starts_at,practice.zone)} – {timeOf(a.ends_at,practice.zone)}</p>)}</details>}
  </div>}
+ <Warning error={remote.error||(remote.value?.failed?.length?'Some Google calendars are unavailable. Check the account in Settings.':'')} retry={remote.retry}/>
+ {remote.loading&&!remote.value&&<small role="status">Checking connected calendars…</small>}
  <div className="calendar-paper">{view==='month'?<Month {...controls}/>:<TimeGrid {...controls}/>}</div>
- {dialog&&<Appointment item={dialog} rooms={data.rooms} close={()=>open(null)} onSave={item=>{const date=dateKey(item.starts_at,practice.zone);if(!days.includes(date))change(date)}}/>}
+ {dialog?.remote&&<GoogleEvent item={dialog} close={()=>open(null)}/>}
+ {dialog&&!dialog.remote&&<Appointment item={dialog} rooms={data.rooms} close={()=>open(null)} onSave={item=>{const date=dateKey(item.starts_at,practice.zone);if(!days.includes(date))change(date)}}/>}
  {move&&<Dialog title="Move appointment?" onClose={()=>setMove(null)} focusField={false}>
  <div className="stack"><p><strong>{move.item.name}</strong></p>
  <div className="booking-when"><Clock3 size={20}/>{formatDate(move.day,{weekday:'short',month:'short'})} · {ampm(move.time)} · {move.item.duration} min</div>

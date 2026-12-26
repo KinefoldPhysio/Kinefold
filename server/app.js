@@ -1,3 +1,5 @@
+import {oauthRoutes} from './google-oauth.js'
+import {googleRoutes} from './google.js'
 import {bookingRoutes} from './booking.js'
 import {recordRoutes,formRoutes} from './records.js'
 import express from 'express'
@@ -11,7 +13,7 @@ import { HttpError } from './errors.js'
 import {identityRoutes,routes,scope} from './identity.js'
 import {clinicalInput} from './clinical-assistant.js'
 
-export function createApp({database,verify,publicRoutes,source,clinicalAssistant,origin='http://localhost:5173',publicApiUrl='http://localhost:3001',distPath,trustProxy=false,limit=300,debug=false}={}) {
+export function createApp({database,verify,publicRoutes,google,source,clinicalAssistant,origin='http://localhost:5173',publicApiUrl='http://localhost:3001',distPath,trustProxy=false,limit=300,debug=false}={}) {
   const app = express()
 
   app.disable('x-powered-by')
@@ -56,6 +58,7 @@ export function createApp({database,verify,publicRoutes,source,clinicalAssistant
   app.use(express.json({ limit: '1mb' }))
   app.get('/api/health', (_req,res)=>res.json({status:'ok',configured:!!database&&!!verify}))
   publicRoutes?.(app)
+  oauthRoutes(app,database,google,origin,publicApiUrl)
   app.use('/api',async(req,_res,next)=>{
     if(!database||!verify)throw new HttpError(503,'Practice service is unavailable. Check the server configuration.')
     const token=/^Bearer (.+)$/i.exec(req.get('authorization')||'')?.[1]
@@ -67,6 +70,7 @@ export function createApp({database,verify,publicRoutes,source,clinicalAssistant
   identityRoutes(app,database,route)
   recordRoutes(route)
   bookingRoutes(route)
+  googleRoutes(app,route,database,google,publicApiUrl)
   formRoutes(route,source)
   app.post('/api/clinical-assistant',rateLimit({windowMs:60000,limit:3,keyGenerator:req=>req.actor.id,message:{error:'Please wait a minute and try again.'}}),async(req,res)=>{
     await scope(database,req.actor.id,'clinical',async()=>{})

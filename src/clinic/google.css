@@ -1,0 +1,10 @@
+.connected-google{border-top:1px solid var(--pm-rule);padding-top:18px;display:grid;gap:12px;overflow-wrap:anywhere}
+.connected-google .tick{min-height:44px}
+.sync-compare{display:grid;gap:6px;border-top:1px solid var(--pm-rule);padding-top:14px}
+.sync-compare button{justify-self:start}
+.google-choices{display:flex;align-items:center;flex-wrap:wrap;gap:10px;width:100%}
+.google-choices>button[aria-pressed]{display:flex;gap:8px;align-items:center;background:var(--pm-paper);border:1px solid var(--pm-rule);border-radius:9px;color:var(--pm-dim);padding:8px 12px;min-height:44px}
+.google-choices i{display:grid;place-items:center;width:16px;height:16px;border-radius:5px;border:1px solid var(--tint)}
+.google-choices [aria-pressed=true] i{color:white;background:var(--tint)}
+.google-choices p{width:100%}
+.pm-frame .remote-event{border-style:dashed;border-left-style:solid}

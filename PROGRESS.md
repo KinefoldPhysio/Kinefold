@@ -38,3 +38,10 @@
 
 - Browser registration → room → patient → weekly booking → reschedule → conflict warning → change of view passed on desktop, mobile, tablet and iPhone-sized WebKit. Desktop test drags an event, confirms, verifies its time and prior confirmation status. Visual review corrected week label, centered selected day, adjusted mobile viewport and kept notifications above the time grid. Sandbox build 13.47 s with compiler, 2.40 s without on this machine. No device hardware tests yet.
 - M3b Google integration in progress. Dedicated encrypted server credentials, PKCE with browser binding, per-user calendar visibility, explicit scope elevation and write intent. Use provider fakes for tests and document actual connection requirements.
+
+## M3b • Multiple Google connections and sync verified locally
+
+- Per-clinician PKCE + browser-bound state, authenticated encryption, read-only by default. Multi-account calendar listing and visibility honors access roles. Original conservative matching algorithm and manual links retained. Explicit Google import maps to one appointment, prevents duplicate display and duplicate creation, and keeps private Google titles out of reception.
+- Linked appointments have bidirectional time sync with a durable Postgres queue, version checks, leases, conflict review, retries and visible status. New private Google events have a generic title. Existing Google events with guests or recurrence remain read-only to this app. Operators need to enable Google Calendar API and configure OAuth. See docs/CALENDAR.md. Unlinked private Google events are overlays, not clinic reservations.
+- Provider double + real Express and PostgreSQL tests passed for PKCE replay, read/write and clinical access isolation, shared permissions, identity, masking, duplicates, conflict resolution and retry. Mobile and desktop simulated OAuth, visibility and sync browser flows passed. Reviewed phone screenshots. Lint, typecheck and production build pass. No live API or account used.
+- M4 next, followed by exercises, communications, operations, analytics and final validation. Tool helpers were recorded locally in ignored artifacts/toolkit.json for continuity.

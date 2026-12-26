@@ -1,3 +1,5 @@
+import {googleClient} from './google-client.js'
+import {syncQueue} from './google-sync.js'
 import dotenv from 'dotenv'
 import {fileURLToPath} from 'node:url'
 import {readFileSync} from 'node:fs'
@@ -12,7 +14,9 @@ const urls=resolvePublicUrls(env)
 const configured=Boolean(env.SUPABASE_URL&&env.SUPABASE_PUBLISHABLE_KEY&&env.DATABASE_URL)
 const database=configured?postgres(env.DATABASE_URL,env.PG_CA_FILE&&readFileSync(env.PG_CA_FILE,'utf8')):null
 const verify=configured?supabaseIdentity({supabaseUrl:env.SUPABASE_URL,publishableKey:env.SUPABASE_PUBLISHABLE_KEY}):null
+const google=googleClient({googleClientId:env.GOOGLE_CLIENT_ID,googleClientSecret:env.GOOGLE_CLIENT_SECRET,encryptionKey:env.GOOGLE_TOKEN_ENCRYPTION_KEY||env.TOKEN_ENCRYPTION_KEY,callbackUrl:urls.callbackUrl})
 const app=createApp({
+ google,
  ...urls,database,verify,
  source:env.CLINIC_TEMPLATE_ORG_ID&&env.CLINIC_TEMPLATE_FILE?{
    available:me=>me.org_id===env.CLINIC_TEMPLATE_ORG_ID,
@@ -23,6 +27,12 @@ const app=createApp({
  trustProxy:env.TRUST_PROXY_HOPS?Number(env.TRUST_PROXY_HOPS):false
 })
 const server=app.listen(urls.port,env.HOST||'0.0.0.0',()=>console.log('Physio Manager listening on port '+urls.port+(configured?'':' (unconfigured)')))
-function stop(){server.close(async()=>{await database?.close();process.exit(0)});setTimeout(()=>process.exit(1),10000).unref()}
+let syncing=false
+const interval=google.configured&&database&&setInterval(async()=>{
+ if(syncing)return
+ syncing=true
+ try{await syncQueue(database,google)}catch{console.warn('calendar_sync_interrupted')}finally{syncing=false}
+},60000)
+function stop(){clearInterval(interval);server.close(async()=>{await database?.close();process.exit(0)});setTimeout(()=>process.exit(1),10000).unref()}
 process.on('SIGINT',stop)
 process.on('SIGTERM',stop)

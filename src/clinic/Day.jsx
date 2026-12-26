@@ -6,6 +6,7 @@ import {canRead} from '../lib/roles'
 import {usePractice,useResource} from './context'
 import {PageTitle,Result,Row,Choice} from './Common'
 import {Empty} from '../components/UI'
+import {GoogleEvent} from './Google'
 import Appointment,{Status,ClinicalPreview} from './Appointment'
 import './day.css'
 
@@ -35,6 +36,8 @@ function Agenda({data,records}){
  const ctx=usePractice()
  const {rights,practice,member,now,team}=ctx
  const [selected,open]=useState(null)
+ const active=ctx.google.value?.configured&&ctx.google.value.calendars.some(c=>c.visible)
+ const google=useResource(active?'/google/events?from='+data.today+'&to='+data.today:null,ctx.revision)
  const [mode,change]=useState(rights.clinical?'mine':'all')
  const mine=mode==='mine'
  const {patients,sessions}=records
@@ -65,6 +68,12 @@ function Agenda({data,records}){
  {rights.desk&&rights.clinical&&team.filter(t=>t.job!=='secretary').length>1?<Choice label="Show appointments" items={[['mine','Mine'],['all','Clinic']]} value={mode} onChange={change}/>:<a href="#/calendar" className="compact-link">Calendar <ArrowUpRight size={16}/></a>}</div>
  {appointments.length?<ScheduleList items={appointments} people={people} open={open} day/>:<Empty icon={CalendarDays} title="Your day is open" action={<button className="button secondary" onClick={book}><Plus size={16}/>Add appointment</button>}>Scheduled visits and blocked time will appear in order here.</Empty>}
  </div>
+ {active&&<section className="sheet rows"><h2>Google Calendar</h2>
+ <Result state={google} label="Checking connected calendars">{g=><>
+ {g.failed.length>0&&<p>Some calendars could not be loaded. Review Google access in Settings.</p>}
+ {!g.events.length&&!g.failed.length&&<p>No additional Google events.</p>}
+ {g.events.map(e=><Row key={e.calendar+e.event_id} title={e.title} sub={(e.allDay?'All day':ampm(timeOf(e.start,practice.zone)))+' · '+e.provider} onClick={()=>open({...e,remote:true})}/>)}
+ </>}</Result></section>}
  {patient&&canRead(patient,ctx)&&<section className="sheet stack upcoming-preview"><div className="day-header"><div><small>Up next · {ampm(timeOf(next.starts_at,practice.zone))}</small><h2>{patient.name}</h2></div><button className="button secondary" onClick={()=>open(next)}>Prepare <ArrowUpRight size={16}/></button></div><ClinicalPreview person={patient} item={next} sessions={sessions}/></section>}
  </div>
  <aside className="stack">
@@ -80,7 +89,8 @@ function Agenda({data,records}){
  <section className="sheet day-links"><h2>Quick actions</h2><Row icon={CalendarDays} title="Full calendar" href="#/calendar"/><Row icon={CalendarPlus} title="Block time" onClick={()=>open({day:data.today,status:'blocked',service:'Unavailable'})}/></section>
  </aside>
  </div>
- {selected&&<Appointment item={selected} rooms={data.rooms} close={()=>open(null)}/>}
+ {selected?.remote&&<GoogleEvent item={selected} close={()=>open(null)}/>}
+ {selected&&!selected.remote&&<Appointment item={selected} rooms={data.rooms} close={()=>open(null)}/>}
  </div>
 }
 export default function Day(){

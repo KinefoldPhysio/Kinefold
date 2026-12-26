@@ -18,7 +18,7 @@ export const storage = native
 
 export async function openCalendar(url) {
   if (!native) return window.location.assign(url)
-  if (new URL(url).origin !== 'https://accounts.google.com')
+  if (new URL(url).origin !== apiOrigin || new URL(url).pathname!=='/api/calendar/start')
     throw new Error('Invalid calendar authorization address.')
   await Browser.open({ url })
 }

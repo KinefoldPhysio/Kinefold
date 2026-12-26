@@ -6,6 +6,7 @@ import {clinicianList,canRead} from '../lib/roles'
 import {statusLabels,calendarTime,ampm,inactive,timeOf} from '../lib/schedule'
 import {Dialog,Field} from '../components/UI'
 import Select from '../components/Select'
+import {SyncAppointment} from './Google'
 import PatientPicker from './PatientPicker'
 import {Choice,Warning,Result,Submit} from './Common'
 import {usePractice,useAction,useGuard,useResource} from './context'
@@ -119,6 +120,7 @@ function Preview({item,people,rooms,sessions,edit,close,done}){
  <div className="booking-when"><CalendarDays size={20}/><div className="row-detail"><strong>{formatDate(day,{weekday:'long',month:'short'})}</strong><small>{ampm(time)} – {ampm(timeOf(item.ends_at,practice.zone))} · {duration} min</small></div><Status status={item.status}/></div>
  {person&&<div className="actions">{person.phone&&<a className="button secondary" href={'tel:'+person.phone.replace(/[^+\d]/g,'')}><Phone size={16}/>{person.phone}</a>}<a className="button secondary" href={'#/patients/'+person.id}>Open patient<ArrowUpRight size={16}/></a></div>}
  <ClinicalPreview person={person} item={item} sessions={sessions}/>
+ <SyncAppointment appointment={item}/>
  <Warning error={act.error}/>
  <div className="actions">
  {item.status==='pending'&&<button className="button primary" disabled={act.busy} onClick={()=>status('confirmed')}>Confirm visit</button>}

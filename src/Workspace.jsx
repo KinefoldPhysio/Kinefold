@@ -44,6 +44,7 @@ function Office({value,context,notice,dismiss,refreshing}){
  const {member,practice}=value
  const rights=permissions(member)
  const records=useResource('/records',context.revision)
+ const google=useResource(rights.clinical?'/google':null,context.revision)
  const [searchState,search]=useState({})
  const [now,setNow]=useState(Date.now)
  useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),30000);return ()=>clearInterval(id)},[])
@@ -84,7 +85,7 @@ function Office({value,context,notice,dismiss,refreshing}){
  },[route,guards,dismiss])
  useEffect(()=>{document.title=title+' · '+practice.name},[title,practice.name])
  const nav=([path,label,Icon])=><a key={path} href={'#/'+path} className={selected[0]===path?'on':''} aria-current={selected[0]===path?'page':undefined} title={label} aria-label={label}><Icon size={19} strokeWidth={1.85}/><span>{label}</span></a>
- return <Practice.Provider value={{...value,...context,route,rights,records,searchState,search,now}}>
+ return <Practice.Provider value={{...value,...context,route,rights,records,searchState,search,now,google}}>
  <div className={'app-shell pm-frame'+(compact?' collapsed':'')}>
  <aside className="pm-rail">
  <div><Brand/><button className="icon-button" aria-label={compact?'Expand menu':'Collapse menu'} onClick={()=>collapse(v=>!v)}><PanelLeft size={17}/></button></div>
