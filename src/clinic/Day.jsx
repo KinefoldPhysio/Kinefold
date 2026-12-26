@@ -59,7 +59,7 @@ function Agenda({data,records}){
  const outstanding=data.missing
  const changes=data.changes||[]
  const replies=data.replies||[]
- const total=data.stock.length+data.bills.length+changes.length+replies.length+outstanding.length+drafts.length+pending.length+overdue.length+due.length
+ const total=data.rent.length+data.stock.length+data.bills.length+changes.length+replies.length+outstanding.length+drafts.length+pending.length+overdue.length+due.length
  const book=()=>open({day:data.today})
  const appts=appointments.filter(a=>a.patient_id&&!inactive(a))
  const actions=<><button className="button primary" onClick={book}><CalendarPlus size={17}/>Appointment</button>{member.job!=='junior'&&<a className="button secondary" href="#/patients/new"><UserPlus size={17}/>New patient</a>}</>
@@ -92,6 +92,7 @@ function Agenda({data,records}){
  <Group title="Confirm in the next 48h" icon={Clock3} items={pending} initial={pending.length<=3}><ScheduleList items={pending} people={people} open={open}/></Group>
  <Group title="Follow-up due" icon={Clock3} items={due} initial>{due.map(s=><Row key={s.id} title={people.get(s.patient_id)?.name} sub={'Due '+formatDate(s.follow_up)} onClick={()=>open({patient_id:s.patient_id,day:data.today})}/>)}</Group>
  <Group title="Stock and service" icon={PackageOpen} items={data.stock}>{data.stock.map(s=><Row key={s.id} title={[s.name,s.lot,s.location].filter(Boolean).join(' · ')} sub={stockStatus(s,data.today).alerts.join(' · ')} href={'#/inventory/'+s.id}/>)}</Group>
+ <Group title="Rent to confirm" icon={ReceiptText} items={data.rent}>{data.rent.map(r=><Row key={r.id+r.month} title={r.name} sub={formatDate(r.month,{day:undefined,year:'numeric'})} href={'#/team/'+r.id}/>)}</Group>
  <Group title="Expenses due" icon={ReceiptText} items={data.bills}>{data.bills.map(s=><Row key={s.id} title={s.title} sub={'Due '+formatDate(s.next_due)} href={'#/expenses/due/'+s.id}/>)}</Group>
  </section>
  <section className="sheet day-links"><h2>Quick actions</h2>{rights.payments&&<Row icon={Banknote} title="Review outstanding payments" href="#/payments/pending"/>}{rights.clinical&&<Row icon={FileClock} title="Record visit" href="#/visits/new"/>}<Row icon={CalendarDays} title="Full calendar" href="#/calendar"/><Row icon={CalendarPlus} title="Block time" onClick={()=>open({day:data.today,status:'blocked',service:'Unavailable'})}/></section>

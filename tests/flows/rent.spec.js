@@ -1,0 +1,33 @@
+import {test,expect} from '@playwright/test'
+import {call,start,nav,register,snapshot,creds} from './common.js'
+test('private practice submits rent, host confirms in My Day, one expense appears',async({page,browser},info)=>{
+ const owner=await browser.newPage()
+ try{
+  await start(owner)
+  const renter=creds()
+  await call(owner,'invitations','POST',{email:renter.email,job:'independent',name:'Avery',terms:'fixed',rate:70000})
+  await register(page,renter)
+  await page.getByRole('button',{name:'Accept invitation'}).click()
+  await expect(page.locator('.pm-frame')).toBeVisible()
+  await nav(page,'team')
+  await page.getByRole('link',{name:/Harbor Physiotherapy.*Rent/}).click()
+  const dialog=page.getByRole('dialog')
+  await expect(dialog).toContainText('$700.00')
+  await snapshot(page,info,'rent')
+  page.once('dialog',d=>d.accept())
+  await dialog.getByRole('button',{name:'Submit payment'}).click()
+  await expect(dialog.getByText(/Awaiting confirmation/).first()).toBeVisible()
+  await owner.reload()
+  await owner.getByRole('button',{name:/Rent to confirm/}).click()
+  await owner.getByRole('link',{name:/Avery/}).click()
+  owner.once('dialog',d=>d.accept())
+  await owner.getByRole('button',{name:'Confirm receipt'}).click()
+  await expect(owner.getByRole('dialog')).toContainText('Confirmed')
+  await dialog.getByRole('button',{name:'Close'}).click()
+  await nav(page,'expenses')
+  await expect(page.getByRole('button',{name:/Room rental/})).toContainText('$700.00')
+  await page.getByRole('button',{name:/Room rental/}).click()
+  await expect(dialog).toContainText('Recorded through the rental agreement')
+  await expect(dialog.getByRole('button',{name:'Void expense'})).toHaveCount(0)
+ }finally{await owner.close()}
+})

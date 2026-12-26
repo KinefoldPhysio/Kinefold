@@ -80,3 +80,12 @@ The private practitioner records a payment they have already made. The host admi
 
 One pending or confirmed entry per agreement and month. Verify terms and amount in the database, lock the agreement for changes, permit a renter to withdraw a pending item and restrict confirmation to the host. Confirmation writes a protected rent expense in the independent practice and a single income entry on the host report. Keep past amounts intact when ending a link. Never debit, transfer, invoice or process funds.
 
+
+## Reports before migration 013
+
+One read-only report service uses the same database identity and row policies. Only administrators see clinic income, expenses, operational comparisons by colleague and aggregate note completion by practitioner. Reception sees booking statistics only. A clinician can inspect their own schedule and the clinical information they are authorized to treat. An administrator's unassigned patient details must never be returned through the reports service. A narrow database function counts notes for completed bookings by practitioner without returning patient identity, notes or visit details.
+
+Reuse the original date helpers, USD logic and period types. Allow day, calendar week, month and up to a year of arbitrary dates. Compare elapsed weeks and months with the matching prior period. Use the clinic’s time zone for calendar dates. Compute daily activity and weekly/monthly trend totals. Separate unresolved attendance, completed appointments, standalone notes, new patients by first completed appointment and returners from the prior period. Capacity is an estimate based on current configured hours minus blocked time. Flag incompatible historical schedules. Use only matched patients with repeated observations for pain change. Show clinician-specific follow-up tasks in the protected patient workspace.
+
+Use actual collection dates and expense dates. Show rent separately, no duplicate expenses, no hidden assumption about missing prices, unknown payment status or unrecorded collection dates. Define net cash clearly, excluding outstanding balances and future reminders. Limit budget comparison to a single billing month. Do not allocate clinic-wide overhead to individual practitioners. Display evidence-backed observations with links, denominators and no diagnostic inference. Export structured numbers with no patient identity or clinical free text, following [OWASP spreadsheet guidance](https://owasp.org/www-community/attacks/CSV_Injection). Check print layout and mobile sharing.
+

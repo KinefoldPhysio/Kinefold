@@ -4,7 +4,8 @@ import {api} from '../lib/api'
 import {roleNames,days,defaultHours} from '../lib/roles'
 import {Brand,Dialog,Field} from '../components/UI'
 import Select from '../components/Select'
-import {usePractice,useAction,useResource,useGuard} from './context'
+import Rent from './Rent'
+import {usePractice,useAction,useResource,useGuard,go} from './context'
 import {PageTitle,Row,Submit,Warning,Result} from './Common'
 import {signOutDevice} from '../lib/supabase'
 import {usd} from '../lib/revenue'
@@ -31,7 +32,7 @@ export function Invitations(){
  const respond=(i,accept)=>act.run(()=>api('/invitations/'+i.id+'/respond',{method:'POST',body:{accept}}),accept?'Invitation accepted':'Invitation declined')
  return invitations.length?<div className="stack">{invitations.map(i=><div key={i.id} className="sheet stack"><h2>Join {i.clinic}</h2>
  <p>{roleNames[i.job]}{i.terms?' · '+termsText(i):''}</p>
- {i.terms&&<p>Your patients and finances stay in your own practice. The host sees your agreement and shared resource reservations.</p>}
+ {i.terms&&<p>Your patients and finances stay in your own practice. The host sees your agreement, shared resource reservations and submitted rent entries. {i.terms==='percentage'&&'Percentage rent lets them estimate your collections.'}</p>}
  <div className="actions"><button className="button primary" disabled={act.busy} onClick={()=>respond(i,true)}>Accept invitation</button><button className="button secondary" disabled={act.busy} onClick={()=>respond(i,false)}>Decline</button></div></div>)}<Warning error={act.error}/></div>:null
 }
 export function StartPractice(){
@@ -86,7 +87,8 @@ function MemberDialog({person,close}){
  </form></Dialog>
 }
 export function Team(){
- const {team,member,practice,agreements,outgoing,rights,revision}=usePractice()
+ const {team,member,practice,agreements,outgoing,rights,revision,route}=usePractice()
+ const current=agreements.find(a=>a.id===route.split('/')[1])
  const [modal,setModal]=useState(null)
  const act=useAction()
  const [logs,showLogs]=useState(false)
@@ -99,10 +101,11 @@ export function Team(){
  <Invitations/>
  <div className="sheet rows">{team.map(m=><Row key={m.id} title={m.name+(member.id===m.id?' (you)':'')} sub={roleNames[m.job]+(m.suspended?' · Suspended':'')} onClick={rights.admin&&m.id!==practice.founder&&m.id!==member.id?()=>setModal({person:m}):null} icon={UserRound}/>)}</div>
  {outgoing.length>0&&<section className="sheet rows"><h2>Waiting for acceptance</h2><p>Share this site’s address with your colleague. They must use the invited email.</p>{outgoing.map(i=><Row key={i.id} icon={Mail} title={i.name} sub={i.email+' · '+roleNames[i.job]}><button className="text-link" disabled={act.busy} onClick={()=>remove('/invitations/'+i.id,'Withdraw invitation?')}>Withdraw</button></Row>)}</section>}
- {agreements.length>0&&<section className="sheet rows"><h2>Independent agreements</h2>{agreements.map(a=><Row key={a.id} title={a.practitioner===member.id?a.clinic:a.name} sub={termsText(a)}><button className="text-link" onClick={()=>remove('/agreements/'+a.id,'End this agreement? Private practice records will stay separate.')}>End link</button></Row>)}</section>}
+ {agreements.length>0&&<section className="sheet rows"><h2>Independent agreements</h2>{agreements.map(a=><Row key={a.id} title={a.practitioner===member.id?a.clinic:a.name} sub={termsText(a)} href={'#/team/'+a.id}><small>Rent</small></Row>)}</section>}
  <Warning error={act.error}/>
  {rights.admin&&<section className="sheet rows"><button className="expand-line" aria-expanded={logs} onClick={()=>showLogs(!logs)}>Recent activity <ChevronDown size={17}/></button>
  {logs&&<Result state={activity} label="Loading activity">{items=><>{items.length===0&&<p>Changes will appear here.</p>}{items.map((i,n)=><Row key={n} title={(team.find(m=>m.id===i.actor)?.name||'System')+' · '+i.action.toLowerCase()+' · '+i.entity.replaceAll('_',' ')} sub={new Date(i.happened_at).toLocaleString()}/>)}</>}</Result>}</section>}
+ {current&&<Rent link={current} close={()=>go('/team')}/>}
  {modal&&<MemberDialog {...modal} close={()=>setModal(null)}/>}
  </div>
 }

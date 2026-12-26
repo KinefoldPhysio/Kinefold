@@ -148,6 +148,7 @@ export function bookingRoutes(route){
    const replies=await db.rows("select patient_id,updated_at from conversations where needs_reply order by updated_at")
    const stock=rights.admin?await db.rows("select id,name,lot,location,quantity,unit,reorder_at,expires_on,service_due from stock_items where not archived and (quantity<=reorder_at or (quantity>0 and (expires_on<=$1::date+30 or service_due<=$1::date+30))) order by name,lot",[today]):[]
    const bills=rights.admin?await db.rows("select id,title,next_due from cost_rules where active and next_due<=$1 order by next_due,title",[today]):[]
-   return {...data,pending,missing,overdue,next,today,changes,replies,stock,bills}
+   const rent=rights.admin?await db.rows("select a.name,a.id,r.month from agreements a join rent_payments r on r.agreement_id=a.id where a.org_id=pm.org() and r.state='pending' order by r.month"):[] 
+   return {...data,pending,missing,overdue,next,today,changes,replies,stock,bills,rent}
  })
 }

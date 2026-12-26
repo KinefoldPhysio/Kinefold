@@ -71,3 +71,6 @@
  .op-toolbar{gap:10px}
 }
 @media(max-width:360px){.op-fields,.op-cost-summary{grid-template-columns:minmax(0,1fr)}.op-plan{padding-left:0;border-left:none}}
+.rent-row+.rent-row{border-top:1px solid var(--pm-rule)}
+.rent-row .actions{padding:0 0 12px}
+ .rent .text-link.op-negative{background:none;padding:0;color:var(--pm-danger);min-height:42px;justify-self:start}

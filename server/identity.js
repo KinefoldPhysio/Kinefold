@@ -50,7 +50,7 @@ export function identityRoutes(app,database,route){
      const member=await db.first('select * from members where id=$1',[actor.id])
      if(member?.suspended)throw new HttpError(423,'Your access is suspended. Contact your administrator.')
      const invitations=await db.rows("select i.id,i.name,i.job,i.terms,i.rate,i.expires_at,p.name as clinic from invitations i join practices p on i.org_id=p.id where i.email=$1 and i.expires_at>now() and ($2::boolean=false or (i.job='independent' and i.org_id<>$3))",[actor.email,!!member,member?.org_id??null])
-     const agreements=member?await db.rows('select a.id,a.name,a.terms,a.rate,a.practitioner,p.name as clinic from agreements a join practices p on p.id=a.org_id where a.ended_at is null and ((a.org_id=$1 and $2) or a.practitioner=$3)',[member.org_id,member.job==='admin',actor.id]):[]
+     const agreements=member?await db.rows('select a.id,a.name,a.terms,a.rate,a.started_at,a.practitioner,p.name as clinic from agreements a join practices p on p.id=a.org_id where a.ended_at is null and ((a.org_id=$1 and $2) or a.practitioner=$3)',[member.org_id,member.job==='admin',actor.id]):[]
      return {member,invitations,agreements}
    })
    if(!base.member)return res.json(base)
