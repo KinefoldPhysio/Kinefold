@@ -166,9 +166,10 @@ function Costs({ledger:{expenses,budget,schedule},month,move,today}){
  </div>
 }
 export default function Expenses(){
- const {practice,now,revision}=usePractice()
+ const {practice,now,revision,route}=usePractice()
  const today=dateKey(now,practice.zone)
- const [month,move]=useState(today.slice(0,7)+'-01')
+ const initial=route.split('/')[1]==='month'?route.split('/')[2]:''
+ const [month,move]=useState(/^\d{4}-(0[1-9]|1[0-2])-01$/.test(initial)?initial:today.slice(0,7)+'-01')
  const state=useResource('/costs?month='+month,revision)
  return <Result state={state} label="Checking expenses">{ledger=><Costs ledger={ledger} month={month} move={move} today={today}/>}</Result>
 }

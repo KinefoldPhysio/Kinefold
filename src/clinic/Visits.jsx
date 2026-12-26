@@ -72,20 +72,24 @@ function VisitList({patients,sessions}){
  const ctx=usePractice()
  const docs=useResource('/documentation',ctx.revision)
  const [create,open]=useState(ctx.route==='visits/new')
- const [scope,set]=useState(ctx.route.split('/')[1]==='pending'?'missing':'all')
+ const [,view,start,end,actor]=ctx.route.split('/')
+ const dated=start&&end&&[start,end].every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d)))
+ const within=(s,date)=>!dated||(date>=start&&date<=end&&(!actor||s.practitioner===actor))
+ const [scope,set]=useState(view==='pending'?'missing':view==='drafts'?'draft':view==='complete'?'complete':'all')
  const [q,search]=useState('')
  const people=patients.filter(p=>canRead(p,ctx))
  const byId=new Map(people.filter(patientMatcher(q)).map(p=>[p.id,p]))
- const filtered=sessions.filter(s=>byId.has(s.patient_id)&&(scope==='all'||s.status===scope))
+ const filtered=sessions.filter(s=>within(s,s.session_date)&&byId.has(s.patient_id)&&(scope==='all'||s.status===scope))
  const [limit,more]=useState(60)
  return <div className="stack">
  <PageTitle actions={<button className="button primary" onClick={()=>open(true)}><Plus size={16}/>Record visit</button>} description="Visit notes for your patients and appointments waiting for a record.">Visits</PageTitle>
+ {dated&&<div className="entry-links"><span className="hint">{dayLabel(start)} – {dayLabel(end)}{actor?' · '+(ctx.team.find(m=>m.id===actor)?.name||'Selected clinician'):''}</span><a className="text-link" href="#/visits">Clear filters</a></div>}
  <div className="directory-tools">
  <input className="pm-search" type="search" placeholder="Search patients" aria-label="Search visit notes by patient" value={q} onChange={e=>search(e.target.value)}/>
  <Choice items={[['all','All notes'],['missing','Missing'],['draft','Drafts'],['complete','Complete']]} label="Documentation" value={scope} onChange={set}/>
  </div>
  <Result state={docs} label="Matching visits to notes">{items=>{
-  const missing=items.filter(a=>a.note_status==='missing'&&byId.has(a.patient_id))
+  const missing=items.filter(a=>within(a,dateKey(a.starts_at,ctx.practice.zone))&&a.note_status==='missing'&&byId.has(a.patient_id))
   const entries=scope==='missing'?missing:filtered
   return <div className="sheet rows">
   {scope!=='missing'&&missing.length>0&&<Row title={missing.length+' completed '+(missing.length===1?'visit needs':'visits need')+' a note'} icon={FileClock} onClick={()=>set('missing')}/>}
@@ -107,7 +111,7 @@ export default function Visits(){
  const [,id,arg,appointmentId]=route.split('/')
  const booking=useResource(id==='new'&&appointmentId?'/appointments/'+appointmentId:null)
  return <Result state={records} label="Opening visits">{data=>{
-   if(!id||id==='pending'||(id==='new'&&!arg))return <VisitList {...data}/>
+   if(!id||['pending','drafts','complete'].includes(id)||(id==='new'&&!arg))return <VisitList key={route} {...data}/>
    const visit=data.sessions.find(s=>s.id===id||appointmentId&&s.appointment_id===appointmentId)
    const patient=data.patients.find(p=>p.id===(visit?.patient_id||arg))
    if((!visit&&id!=='new')||!patient||!canRead(patient,ctx))return records.loading?<Loading label="Opening visit"/>:<Empty title="Visit unavailable" action={<a className="button secondary" href="#/visits">All visits</a>}>Refresh the list and check the patient assignment.</Empty>

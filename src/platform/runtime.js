@@ -63,17 +63,18 @@ export function installDeviceEvents() {
   })
 }
 
-export async function shareTemplate(blob) {
+export const shareTemplate=blob=>shareTextFile(blob,'physiomanager-assessment-tabs.json','Assessment tabs')
+export async function shareTextFile(blob,filename,title) {
   const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem')
   const { Share } = await import('@capacitor/share')
-  const file = { directory: Directory.Cache, path: 'physiomanager-assessment-tabs.json' }
+  const file = { directory: Directory.Cache, path: filename }
   const { uri } = await Filesystem.writeFile({
     ...file,
     data: await blob.text(),
     encoding: Encoding.UTF8,
   })
   try {
-    await Share.share({ title: 'Assessment tabs', files: [uri] })
+    await Share.share({ title, files: [uri] })
   } finally {
     await Filesystem.deleteFile(file)
   }

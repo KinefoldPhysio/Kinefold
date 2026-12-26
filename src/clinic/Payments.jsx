@@ -112,20 +112,23 @@ function amountText(s){
 function Register({patients,charges,unpriced,scope}){
  const {practice,now,route,team}=usePractice()
  const today=dateKey(now,practice.zone)
- const [tab,select]=useState(route==='payments/pending'?'pending':route==='payments/new'?'new':'all')
+ const [,view,start,end,actor]=route.split('/')
+ const dated=!scope&&start&&end&&[start,end].every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d)))
+ const [tab,select]=useState(view==='pending'?'pending':view==='new'?'new':'all')
  const [needle,search]=useState('')
  const [max,more]=useState(80)
  const [item,open]=useState(null)
  const byPatient=new Map(patients.filter(patientMatcher(needle)).map(p=>[p.id,p]))
  const byId=new Map(team.map(t=>[t.id,t]))
  const patient=patients.find(p=>p.id===scope)
- const rows=[...unpriced,...charges].filter(s=>byPatient.has(s.patient_id)).sort((a,b)=>b.service_date.localeCompare(a.service_date))
+ const rows=[...unpriced,...charges].filter(s=>byPatient.has(s.patient_id)&&(!dated||(s.service_date>=start&&s.service_date<=end&&(!actor||actor===s.practitioner)))).sort((a,b)=>b.service_date.localeCompare(a.service_date))
  const filters={all:()=>true,pending:s=>s.id&&balanceDue(s)>0,new:s=>!s.id,paid:s=>s.payment_received}
  const visible=rows.filter(filters[tab])
  const pending=rows.filter(filters.pending)
  return <div className="stack register">
  {scope&&<a href={'#/patients/'+scope} className="back-action"><ArrowLeft size={16}/>{patient?.name||'Patient'}</a>}
  <PageTitle description={scope?'Payment history for this patient.':'Completed visits and appointments · USD'}>Payments</PageTitle>
+ {dated&&<div className="entry-links"><span className="hint">{dayLabel(start)} – {dayLabel(end)}{actor?' · '+(byId.get(actor)?.name||'Selected clinician'):''}</span><a className="text-link" href="#/payments">Clear filters</a></div>}
  <div className="register-tools">
  {!scope&&<input className="pm-search" placeholder="Search by name or phone" aria-label="Search payments" value={needle} onChange={e=>search(e.target.value)} type="search"/>}
  <Choice label="Payment view" items={[['all','All'],['pending','Outstanding'+(pending.length?' '+pending.length:'')],['new','Unpriced'],['paid','Paid']]} value={tab} onChange={select}/>

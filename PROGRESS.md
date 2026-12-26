@@ -85,3 +85,9 @@
 
 - Administrator-only agreement payment review. Quote calculated privately from a fixed amount or the practitioner’s dated receipts. Shared rent, period, date and method only. Warned about inference from a percentage. Patient, appointment, treatment and payment line items remain private. Transactions are manual records of payments made elsewhere.
 - Separate host, second admin, secretary, private founder and unrelated office exercised. SQL refused self-approval, duplicate pending rent and changes to linked expense. Confirm, withdraw, decline, close and two-party visibility tests passed. Host approval from My Day and private expense review passed both desktop and phone. Inspected the mobile form. Reports next.
+
+## M8 • Reports, scope and comparisons
+
+- Activity, attendance, retention, scheduled capacity, chart completion, paired outcomes, reported adherence, follow-ups and daily earnings/costs. Daily, weekly, month and custom periods compare with prior dates. Links preserve worklist date filters. Report module loads on demand. Deliberately use observed values and deterministic review suggestions. See docs/REPORTS.md for evidence, pricing, omissions and calculations.
+- Verified leap-year and date boundaries, missing denominators, true zero scores, repeat patients, blocked hours, unpaid, voided and partial transactions, role and clinic isolation, daily numeric CSV. Desktop, phone, tablet and iPhone-sized WebKit report flows all passed. Visually reviewed chart placement, collapsed mobile filters, corrected PDF legend, confirmed synthetic print content. Added method and net margin detail for final regression.
+- 72 node tests passed in the first whole-suite pass. Lint, scoped type checks and build passed. 944 original project files compared with baseline, no changes detected. The release milestone includes isolated PostgreSQL, native platforms, accessibility, resilience, production setup and final end-to-end verification.

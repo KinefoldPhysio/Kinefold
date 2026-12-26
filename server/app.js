@@ -1,3 +1,4 @@
+import {reportRoutes} from './reports.js'
 import {rentRoutes} from './rent.js'
 import {operationRoutes} from './operations.js'
 import {paymentRoutes} from './payments.js'
@@ -83,6 +84,7 @@ export function createApp({database,verify,publicRoutes,google,transport,source,
   paymentRoutes(route)
   operationRoutes(route)
   rentRoutes(route)
+  reportRoutes(route)
   exerciseRoutes(route,origin)
   conversationRoutes(route,transport)
   googleRoutes(app,route,database,google,publicApiUrl)

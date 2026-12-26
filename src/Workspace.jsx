@@ -11,6 +11,7 @@ import {signOutDevice} from './lib/supabase'
 import {tap} from './platform/runtime'
 import './clinic/shell.css'
 
+const Reports=lazy(()=>import('./clinic/Reports'))
 const Inventory=lazy(()=>import('./clinic/Inventory'))
 const Expenses=lazy(()=>import('./clinic/Expenses'))
 const Payments=lazy(()=>import('./clinic/Payments'))
@@ -20,7 +21,7 @@ const Day=lazy(()=>import('./clinic/Day'))
 const Calendar=lazy(()=>import('./clinic/Calendar'))
 const Patients=lazy(()=>import('./clinic/Patients'))
 const Forms=lazy(()=>import('./clinic/Forms'))
-import {PackageOpen,ReceiptText,Users,Banknote,MessageSquare,NotebookPen,ClipboardList,CalendarDays,Sun} from 'lucide-react'
+import {ChartNoAxesCombined,PackageOpen,ReceiptText,Users,Banknote,MessageSquare,NotebookPen,ClipboardList,CalendarDays,Sun} from 'lucide-react'
 import {patientMatcher} from './lib/practice'
 function pages(rights){
  return [
@@ -30,6 +31,7 @@ function pages(rights){
  rights.clinical&&['visits','Visits',NotebookPen,Visits],
  rights.payments&&['payments','Payments',Banknote,Payments],
  ['messages','Messages',MessageSquare,Inbox],
+ ['reports','Reports',ChartNoAxesCombined,Reports],
  rights.admin&&['inventory','Inventory',PackageOpen,Inventory],
  rights.admin&&['expenses','Expenses',ReceiptText,Expenses],
  rights.admin&&['assessments','Assessments',ClipboardList,Forms],
