@@ -1,5 +1,6 @@
 import {useState} from 'react'
-import {MessageSquare,CalendarClock,CalendarPlus,Plus,UserPlus,ChevronRight,CalendarDays,Clock3,CheckCheck,FileClock,ArrowUpRight,CalendarCheck2} from 'lucide-react'
+import {stockStatus} from '../lib/operations'
+import {PackageOpen,ReceiptText,Banknote,MessageSquare,CalendarClock,CalendarPlus,Plus,UserPlus,ChevronRight,CalendarDays,Clock3,CheckCheck,FileClock,ArrowUpRight,CalendarCheck2} from 'lucide-react'
 import {formatDate,dateKey} from '../lib/dates'
 import {editUrl,newVisit} from '../lib/visits'
 import {ampm,timeOf,duration,inactive} from '../lib/schedule'
@@ -58,7 +59,7 @@ function Agenda({data,records}){
  const outstanding=data.missing
  const changes=data.changes||[]
  const replies=data.replies||[]
- const total=changes.length+replies.length+outstanding.length+drafts.length+pending.length+overdue.length+due.length
+ const total=data.stock.length+data.bills.length+changes.length+replies.length+outstanding.length+drafts.length+pending.length+overdue.length+due.length
  const book=()=>open({day:data.today})
  const appts=appointments.filter(a=>a.patient_id&&!inactive(a))
  const actions=<><button className="button primary" onClick={book}><CalendarPlus size={17}/>Appointment</button>{member.job!=='junior'&&<a className="button secondary" href="#/patients/new"><UserPlus size={17}/>New patient</a>}</>
@@ -90,8 +91,10 @@ function Agenda({data,records}){
  <Group title="Update attendance" icon={CalendarCheck2} items={overdue}><ScheduleList items={overdue} people={people} open={open}/></Group>
  <Group title="Confirm in the next 48h" icon={Clock3} items={pending} initial={pending.length<=3}><ScheduleList items={pending} people={people} open={open}/></Group>
  <Group title="Follow-up due" icon={Clock3} items={due} initial>{due.map(s=><Row key={s.id} title={people.get(s.patient_id)?.name} sub={'Due '+formatDate(s.follow_up)} onClick={()=>open({patient_id:s.patient_id,day:data.today})}/>)}</Group>
+ <Group title="Stock and service" icon={PackageOpen} items={data.stock}>{data.stock.map(s=><Row key={s.id} title={[s.name,s.lot,s.location].filter(Boolean).join(' · ')} sub={stockStatus(s,data.today).alerts.join(' · ')} href={'#/inventory/'+s.id}/>)}</Group>
+ <Group title="Expenses due" icon={ReceiptText} items={data.bills}>{data.bills.map(s=><Row key={s.id} title={s.title} sub={'Due '+formatDate(s.next_due)} href={'#/expenses/due/'+s.id}/>)}</Group>
  </section>
- <section className="sheet day-links"><h2>Quick actions</h2>{rights.clinical&&<Row icon={FileClock} title="Record visit" href="#/visits/new"/>}<Row icon={CalendarDays} title="Full calendar" href="#/calendar"/><Row icon={CalendarPlus} title="Block time" onClick={()=>open({day:data.today,status:'blocked',service:'Unavailable'})}/></section>
+ <section className="sheet day-links"><h2>Quick actions</h2>{rights.payments&&<Row icon={Banknote} title="Review outstanding payments" href="#/payments/pending"/>}{rights.clinical&&<Row icon={FileClock} title="Record visit" href="#/visits/new"/>}<Row icon={CalendarDays} title="Full calendar" href="#/calendar"/><Row icon={CalendarPlus} title="Block time" onClick={()=>open({day:data.today,status:'blocked',service:'Unavailable'})}/></section>
  </aside>
  </div>
  {selected?.remote&&<GoogleEvent item={selected} close={()=>open(null)}/>}

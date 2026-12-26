@@ -32,6 +32,7 @@ export async function applyPayment(db,visit,payment,service,zone){
      await db.query('update charges set service_date=$1 where id=$2',[visit.session_date,existing.id])
    return
  }
+ if(existing?.parts.length)conflict('Use Payments to review the individual receipts for this visit.')
  if(payment===null){
   if(existing)conflict('Use the payment fields to correct this amount. A recorded payment cannot be cleared by a blank form.')
   return

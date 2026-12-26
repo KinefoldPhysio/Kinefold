@@ -7,6 +7,8 @@ const EMPTY = '__physio_empty__'
 
 export default function Select({
   id,
+  'aria-label': label,
+  'aria-describedby': description,
   children,
   value = '',
   onChange,
@@ -34,7 +36,7 @@ export default function Select({
       disabled={disabled || !items.length}
       name={name}
     >
-      <SelectPrimitive.Trigger ref={attachTrigger} id={id} className="select-trigger">
+      <SelectPrimitive.Trigger ref={attachTrigger} id={id} aria-label={label} aria-describedby={description} className="select-trigger">
         <SelectPrimitive.Value placeholder={placeholder} />
         <SelectPrimitive.Icon className="select-chevron">
           <ChevronDown size={17} />

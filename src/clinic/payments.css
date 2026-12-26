@@ -1,0 +1,40 @@
+.register-tools{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.register-tools .pm-search{flex:1;min-width:min(100%,245px);max-width:400px}
+.register-row{display:grid;grid-template-columns:minmax(0,2fr) minmax(110px,1fr) minmax(110px,1fr) minmax(130px,1.2fr);align-items:center;gap:14px;width:100%;text-align:left;background:transparent;color:var(--pm-ink);padding:17px 0;font-size:14px}
+.register-row+.register-row{border-top:1px solid var(--pm-rule)}
+.register-row:not(.register-labels):hover{color:var(--pm-brand)}
+.register-labels{padding-block:12px}
+.register-labels small:last-child{text-align:right;padding-right:26px}
+.register-amount{color:var(--pm-brand);display:flex;justify-content:end;align-items:center;gap:10px;font-weight:570;font-variant-numeric:tabular-nums;text-align:right}
+.register-amount svg{transform:rotate(-90deg)}
+.ledger-status{color:var(--pm-dim)}
+.charge-totals{display:flex;justify-content:space-between;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--pm-rule);flex-wrap:wrap}
+.charge-totals div{display:grid;gap:3px}
+.charge-totals strong{font-weight:590;font-size:18px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.payment-drawer .stack{gap:14px}
+.payment-drawer .actions .back-action{padding-inline:0;font-size:14px}
+.receipt-print{display:none}
+@media(max-width:880px){
+ .register .sheet.rows{padding-inline:16px}
+ .register-row{grid-template-columns:minmax(0,1fr) minmax(96px,40%);gap:8px 6px}
+ .register-row>.row-detail{align-self:start}
+ .register-labels{display:none}
+ .register-amount{grid-column:2;grid-row:1;align-self:start}
+ .register-row>span:nth-child(2),.register-row>.ledger-status{font-size:13px;color:var(--pm-dim)}
+ .register-row>.ledger-status{text-align:right;padding-right:22px}
+ .register-tools .choice{width:100%}
+ .register-tools .choice button{font-size:13px;padding-inline:7px;flex:1 0 auto;min-height:40px}
+ .register-tools .pm-search{max-width:none}
+ .charge-totals strong{font-size:16px}
+}
+@media print{
+ body:has(.payment-drawer[open]) :is(.pm-rail,.pm-top,.pm-dock,.pm-notice,.register> :not(dialog),.payment-drawer .dialog-header,.payment-drawer .stack> :not(.receipt-print):not(:has(.receipt-print)),.payment-drawer div:has(>.receipt-print)> :not(.receipt-print)){display:none!important}
+ body:has(.payment-drawer[open]) :is(.pm-frame,.pm-body,main,.register,.payment-drawer,.payment-drawer>div){display:block!important;margin:0!important;padding:0!important;background:white!important;max-height:none!important;height:auto!important;max-width:none!important;width:100%!important;border:none!important;box-shadow:none!important;overflow:visible!important;position:static!important;transform:none!important}
+ .payment-drawer::backdrop{background:white!important;backdrop-filter:none!important}
+ .receipt-print{display:block;padding:14mm 15mm 10mm;color:#13272f;font-size:11pt}
+ .receipt-print h1{font-size:19pt;letter-spacing:-.03em;padding-bottom:12pt;border-bottom:1.5pt solid #162e45}
+ .receipt-print h2{margin:18pt 0 10pt;font-size:14pt}
+ .receipt-print table{width:100%;margin-block:15pt;border-collapse:collapse}
+ .receipt-print td,.receipt-print th{color:#13272f;font-size:11pt;text-align:left;padding:8pt 0;border-bottom:1px solid #ccc}
+ .receipt-print :is(th,td):last-child{text-align:right}
+}

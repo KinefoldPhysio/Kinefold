@@ -4,7 +4,7 @@ export function permissions(person){
  const admin=job==='admin'
  const desk=admin||job==='secretary'
  const clinical=admin||job==='senior'||job==='junior'
- return {admin,desk,clinical,prescribe:clinical&&(job!=='junior'||person.prescribe===true),remove:admin||job==='senior'}
+ return {admin,desk,clinical,payments:desk||job==='senior',prescribe:clinical&&(job!=='junior'||person.prescribe===true),remove:admin||job==='senior'}
 }
 export const days=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']
 export const defaultHours=Object.fromEntries(['1','2','3','4','5'].map(n=>[n,['09:00','17:00']]))

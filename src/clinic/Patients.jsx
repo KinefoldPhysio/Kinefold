@@ -3,7 +3,7 @@ import {CalendarPlus,Archive,ArrowLeft,ChevronDown,FileClock,Phone,Plus,Search,T
 import {canRead,clinicianList} from '../lib/roles'
 import PatientVisits from './PatientVisits'
 import {newVisit} from '../lib/visits'
-import {usd,paymentSummary} from '../lib/revenue'
+import {usd,paymentSummary,paymentLabel,balanceDue} from '../lib/revenue'
 import {api} from '../lib/api'
 import {possibleDuplicates,directoryRows} from '../lib/practice'
 import {patientProgress} from '../lib/patient-progress'
@@ -122,7 +122,9 @@ function Profile({p,data}){
  const clinical=canRead(p,ctx)
  const sessions=data.sessions.filter(s=>s.patient_id===p.id&&s.status!=='draft')
  const last=patientProgress(sessions).chronological.at(-1)
- const balance=paymentSummary(sessions)
+ const paymentState=useResource(rights.payments?'/payments?patient_id='+p.id:null,ctx.revision)
+ const balances=paymentState.value?.charges||sessions
+ const balance=paymentSummary(balances)
  const edit=()=>go(recordPath(p)+'/edit')
  const remove=rights.remove&&p.practitioner===member.id
  const archive=()=>act.run(()=>api(recordPath(p),{method:'PATCH',body:{archived:!p.archived,version:p.version}}),p.archived?'Patient restored':'Patient archived')
@@ -138,13 +140,15 @@ function Profile({p,data}){
  </div>
  {clinical&&(p.condition||p.pain_management)&&<div className="chief">{p.condition&&<strong>{p.condition}</strong>} {p.pain_management&&<p>Pain management plan · {p.pain_management}</p>}</div>}
  {last?.plan&&<div className="reminder"><strong>Next session reminder</strong><p>{last.plan}</p></div>}
- {balance.pendingTotal>0&&<details className="sheet patient-balance"><summary>{usd(balance.pendingTotal)} pending or unconfirmed <ChevronDown size={17}/></summary>{sessions.filter(s=>s.amount_cents>0&&s.payment_received!==true).map(s=><a key={s.id} className="pm-row" href={'#/visits/'+s.id}>{formatDate(s.session_date)} · {usd(s.amount_cents)} · {s.payment_received==null?'Unconfirmed':'Not received'}</a>)}</details>}
+ {balance.pendingTotal>0&&<details className="sheet patient-balance"><summary>{usd(balance.pendingTotal)} pending or unconfirmed <ChevronDown size={17}/></summary>{balance.pending.map(s=><a key={s.id} className="pm-row" href={'#/payments/patient/'+p.id}>{formatDate(s.service_date||s.session_date)} · {usd(balanceDue(s))} · {paymentLabel(s)}</a>)}</details>}
  <div className={'profile-split'+(clinical?' with-visits':'')}>
  <div className="stack">
  {clinical&&<IntakeProfile patient={p} onEdit={edit}/>}
  <section className="sheet stack"><h2>Patient information</h2>
  {p.phone&&<a className="back-action" href={'tel:'+p.phone.replace(/[^+\d]/g,'')}><Phone size={15}/>{p.phone}</a>}
  <a href={'#/messages/'+p.id} className="back-action">Messages</a>
+ {rights.payments&&<a href={'#/payments/patient/'+p.id} className="back-action">Payments{paymentState.value?.unpriced.length?' · '+paymentState.value.unpriced.length+' unpriced':''}</a>}
+ <Warning error={paymentState.error} retry={paymentState.retry}/>
  <small>{p.contact_allowed?'Appointment messaging enabled':'Appointment messaging off'}</small>
  {clinical&&<><Details p={{...p,condition:'',pain_management:''}}/><button className="text-link back-action" onClick={()=>show(true)}><FileClock size={16}/>Previous assessments</button></>}
  </section></div>

@@ -146,6 +146,8 @@ export function bookingRoutes(route){
    const overdue=await db.rows("select * from appointments where ends_at<now() and ends_at>=now()-interval '7 days' and status in('pending','confirmed','arrived') order by starts_at desc")
    const changes=await db.rows("select r.id,r.patient_id,r.kind,r.channel,r.selected,r.created_at,r.previous_start,a.practitioner from change_requests r join appointments a on a.id=r.appointment_id where r.state='pending' order by r.created_at")
    const replies=await db.rows("select patient_id,updated_at from conversations where needs_reply order by updated_at")
-   return {...data,pending,missing,overdue,next,today,changes,replies}
+   const stock=rights.admin?await db.rows("select id,name,lot,location,quantity,unit,reorder_at,expires_on,service_due from stock_items where not archived and (quantity<=reorder_at or (quantity>0 and (expires_on<=$1::date+30 or service_due<=$1::date+30))) order by name,lot",[today]):[]
+   const bills=rights.admin?await db.rows("select id,title,next_due from cost_rules where active and next_due<=$1 order by next_due,title",[today]):[]
+   return {...data,pending,missing,overdue,next,today,changes,replies,stock,bills}
  })
 }

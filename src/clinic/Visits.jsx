@@ -6,7 +6,7 @@ import {Empty,Dialog} from '../components/UI'
 import Loading from '../components/Loading'
 import PatientPicker from './PatientPicker'
 import {dayLabel,patientMatcher} from '../lib/practice'
-import {usd,paymentLabel} from '../lib/revenue'
+import {usd,paymentLabel,balanceDue} from '../lib/revenue'
 import {dateKey} from '../lib/dates'
 import {recordLink,recordUrl,editUrl,newVisit,noteFields,methodLabels,statusTitle} from '../lib/visits'
 import {canRead} from '../lib/roles'
@@ -54,6 +54,7 @@ function Detail({visit:s,patient:p}){
  <div className="sheet stack">
  <h2>{p.name}</h2>{p.condition&&<p>{p.condition}</p>}
  {s.amount_cents!=null&&<div><strong>{usd(s.amount_cents)} · {paymentLabel(s)}</strong><p className="hint">{[s.method&&methodLabels[s.method],s.paid_at&&dayLabel(s.paid_at)].filter(Boolean).join(' · ')}</p></div>}
+ {rights.payments&&<a className="back-action" href={'#/payments/patient/'+p.id}>{balanceDue(s)>0?usd(balanceDue(s))+' remaining · ':''}Payments</a>}
  <a className="button secondary" href={'#/calendar/new/'+p.id}><CalendarPlus size={17}/>Next appointment</a>
  <a className="button secondary" href="#/day">Back to My Day</a>
  {s.status==='complete'&&<button className="back-action" onClick={()=>show(true)}><FileClock size={16}/>Visit revisions</button>}

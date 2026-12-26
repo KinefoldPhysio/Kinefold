@@ -40,7 +40,7 @@ export function recordRoutes(route){
   if(!rights.clinical)return {patients,sessions:[],links:[]}
   const charts=await db.rows('select id,'+fields.join(',')+' from charts')
   const map=new Map(charts.map(c=>[c.id,c]))
-  const sessions=await db.rows('select v.*,c.amount_cents,c.payment_received,c.method,c.paid_at,c.id as charge_id,c.version as charge_version from visits v left join charges c on c.visit_id=v.id and c.org_id=v.org_id order by v.session_date desc,v.created_at desc')
+  const sessions=await db.rows('select v.*,c.amount_cents,c.collected_cents,jsonb_array_length(c.parts) as payment_count,c.payment_received,c.method,c.paid_at,c.id as charge_id,c.version as charge_version from visits v left join charges c on c.visit_id=v.id and c.org_id=v.org_id order by v.session_date desc,v.created_at desc')
   const links=await db.rows('select calendar_id,event_id,patient_id,source,matched_event_name,matched_patient_name from appointment_links')
   return {patients:patients.map(p=>({...p,...map.get(p.id)})),sessions,links}
  })

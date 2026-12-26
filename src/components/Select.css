@@ -7,10 +7,10 @@
   justify-content: space-between;
   gap: 12px;
   padding: 12px 13px;
-  background: #fff;
-  border: 1px solid #dfe7dd;
-  border-radius: 7px;
-  color: #456344;
+  background: var(--pm-paper,#fff);
+  border: 1px solid var(--pm-rule,#dfe7dd);
+  border-radius: 9px;
+  color: var(--pm-ink,#456344);
   font-family: 'Outfit', sans-serif;
   font-size: 13px;
   text-align: left;
@@ -33,7 +33,7 @@
   box-shadow: 0 0 0 3px #25887815;
 }
 .select-trigger[data-placeholder] {
-  color: #62766a;
+  color: var(--pm-dim,#62766a);
 }
 .select-trigger:disabled {
   cursor: not-allowed;
@@ -41,7 +41,7 @@
 }
 .select-chevron {
   display: flex;
-  color: #6b8175;
+  color: var(--pm-dim,#6b8175);
   transition: transform 0.2s ease;
 }
 .select-trigger[data-state='open'] .select-chevron {
@@ -53,14 +53,14 @@
   max-width: calc(100vw - 24px);
   max-height: min(300px, var(--radix-select-content-available-height));
   overflow: hidden;
-  background: #fff;
-  border: 1px solid #dfe7e1;
+  background: var(--pm-paper,#fff);
+  border: 1px solid var(--pm-rule,#dfe7e1);
   border-radius: 10px;
   box-shadow:
     0 10px 35px #18332f18,
     0 2px 7px #18332f08;
   font-family: 'Outfit', sans-serif;
-  color: #294738;
+  color: var(--pm-ink,#294738);
   transform-origin: var(--radix-select-content-transform-origin);
 }
 .select-content[data-side='top'] {
@@ -83,7 +83,7 @@
   align-items: center;
   gap: 12px;
   padding: 11px 38px 11px 12px;
-  background: #fff;
+  background: var(--pm-paper,#fff);
   border-radius: 5px;
   outline: none;
   font-size: 13px;
@@ -93,8 +93,8 @@
   transition: background 0.12s;
 }
 .select-option[data-highlighted] {
-  background: #f2f4f7;
-  color: #24383f;
+  background: var(--pm-hover,#f2f4f7);
+  color: var(--pm-ink,#24383f);
 }
 .select-option[data-disabled] {
   opacity: 0.45;
@@ -107,12 +107,12 @@
   bottom: 0;
   display: flex;
   align-items: center;
-  color: #247c69;
+  color: var(--pm-brand,#247c69);
 }
 .select-separator {
   height: 1px;
   margin: 3px 8px;
-  background: #e5e9ed;
+  background: var(--pm-rule,#e5e9ed);
 }
 .select-scroll {
   display: flex;

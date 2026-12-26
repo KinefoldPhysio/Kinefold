@@ -8,7 +8,7 @@ import {dayLabel,previousVisit} from '../lib/practice'
 import {dateKey} from '../lib/dates'
 import {observationsForSave} from '../lib/recovery'
 import {carryForward,initialPayment,noteFields,pricePayload,quickFillFields,recordUrl} from '../lib/visits'
-import {usePractice,useGuard,useAction,go} from './context'
+import {usePractice,useResource,useGuard,useAction,go} from './context'
 import {PageTitle,Warning} from './Common'
 import ExercisePlan from './ExercisePlan'
 import ProgramEditor from './ProgramEditor'
@@ -51,7 +51,7 @@ function Pain({value,change}){
  </div>
 }
 export default function VisitEditor({patient,record,appointment,sessions}){
- const {member,practice,now,rights,notify}=usePractice()
+ const {member,practice,now,rights,notify,revision}=usePractice()
  const today=dateKey(now,practice.zone)
  const [form,set]=useState(()=>({
   ...Object.fromEntries(noteFields.map(([k])=>[k,''])),pain_score:null,follow_up:null,observations:null,
@@ -60,6 +60,8 @@ export default function VisitEditor({patient,record,appointment,sessions}){
  const [dirty,mark]=useState(false)
  const [fee,setFee]=useState(()=>initialPayment(record,today))
  const [feeChanged,price]=useState(false)
+ const account=useResource(rights.payments&&form.appointment_id&&record?.status!=='complete'?'/payments?patient_id='+patient.id:null,revision)
+ const billed=record?.payment_count>0||account.value?.charges.some(c=>c.appointment_id===form.appointment_id)
  const [entry,setEntry]=useState(null)
  const [fill,open]=useState(false)
  const [copied,review]=useState([])
@@ -90,6 +92,7 @@ export default function VisitEditor({patient,record,appointment,sessions}){
      pain_score:form.pain_score,observations:form.observations?observationsForSave(form.observations):null}
     if(rights.prescribe)body.program=form.program||null
     if(record)body.version=form.version
+    if(billed&&feeChanged)throw Error('A separate payment has been registered. Reopen the visit before editing the price.')
     if(member.job!=='junior'&&feeChanged&&status==='complete')body.payment=pricePayload(fee,form.charge_version)
     return api(record?recordUrl(record):'/visits',{method:record?'PUT':'POST',body})
    },status==='draft'?'Draft saved':'Visit saved')
@@ -130,7 +133,8 @@ export default function VisitEditor({patient,record,appointment,sessions}){
  <Field label="Follow-up date" hint="If there’s no next appointment, this date will flag the patient in My Day."><input type="date" min={form.session_date} {...field('follow_up')}/></Field>
  </section>
  {member.job!=='junior'&&<section className="sheet stack"><h2>Payment</h2>
- <PaymentFields value={fee} update={v=>{setFee(v);price(true);mark(true)}} today={today} unknown={record?.payment_received==null&&record?.amount_cents>0}/>
+ {billed?<p className="hint">Payment already recorded. <a className="text-link" href={'#/payments/patient/'+patient.id}>Review in Payments</a></p>:
+ <PaymentFields value={fee} update={v=>{setFee(v);price(true);mark(true)}} today={today} unknown={record?.payment_received==null&&record?.amount_cents>0}/>}
  </section>}
  <div className="visit-save">
  {copied.length>0&&<label className="tick"><input type="checkbox" checked={verified} onChange={e=>{verify(e.target.checked);act.setError('')}}/>I reviewed the {copied.length} copied {copied.length===1?'field':'fields'} and verified what was done today.</label>}

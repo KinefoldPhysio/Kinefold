@@ -7,20 +7,20 @@ export function parseUsd(value) {
     throw new Error('Enter a USD amount with up to two decimal places.')
   const [dollars, cents = ''] = text.split('.')
   const total = Number(dollars) * 100 + Number(cents.padEnd(2, '0'))
-  if (total > 100000000) throw new Error('The session amount cannot exceed $1,000,000.')
+  if (total > 100000000) throw new Error('The amount cannot exceed $1,000,000.')
   return total
 }
 export const usd = (cents) =>
   new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(cents / 100)
 
+export const collected=charge=>charge.collected_cents??(charge.payment_received?charge.amount_cents:0)??0
+export const balanceDue=charge=>Math.max(0,(charge.amount_cents||0)-collected(charge))
 export function paymentSummary(sessions) {
   const priced = sessions.filter((s) => Number.isInteger(s.amount_cents) && s.amount_cents > 0)
   const pending = priced.filter((s) => s.payment_received !== true)
   return {
-    received: priced
-      .filter((s) => s.payment_received === true)
-      .reduce((n, s) => n + s.amount_cents, 0),
-    pendingTotal: pending.reduce((n, s) => n + s.amount_cents, 0),
+    received: priced.reduce((n, s) => n + collected(s), 0),
+    pendingTotal: pending.reduce((n, s) => n + balanceDue(s), 0),
     pending,
     unconfirmed: pending.filter((s) => s.payment_received == null).length,
   }
@@ -32,7 +32,7 @@ export const paymentLabel = (session) =>
       ? 'No payment due'
       : session.payment_received === true
         ? 'Received'
-        : session.payment_received === false
+        : collected(session)>0 ? 'Part paid' : session.payment_received === false
           ? 'Not received'
           : 'Not marked'
 

@@ -1,3 +1,5 @@
+import {operationRoutes} from './operations.js'
+import {paymentRoutes} from './payments.js'
 import {conversationRoutes} from './conversations.js'
 import {whatsappRoutes} from './whatsapp.js'
 import {exerciseRoutes,patientRoutes} from './exercises.js'
@@ -77,6 +79,8 @@ export function createApp({database,verify,publicRoutes,google,transport,source,
   recordRoutes(route)
   bookingRoutes(route)
   visitRoutes(route)
+  paymentRoutes(route)
+  operationRoutes(route)
   exerciseRoutes(route,origin)
   conversationRoutes(route,transport)
   googleRoutes(app,route,database,google,publicApiUrl)
@@ -112,6 +116,7 @@ export function createApp({database,verify,publicRoutes,google,transport,source,
       return res.status(400).json({ error: 'Invalid JSON request.' })
     if(error.code==='42501') return res.status(403).json({error:'This action is unavailable for your account.'})
     const bookingIssue={
+      P1020:'A charge was recorded for this appointment. Review Payments before changing it.',
       P1002:'Choose a current patient assigned to this practitioner.',
       P1003:'This time is outside clinic or practitioner hours. Try an available time.',
       P1004:'The room is unavailable or outside the host clinic’s hours.',
