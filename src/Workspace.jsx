@@ -11,17 +11,19 @@ import {signOutDevice} from './lib/supabase'
 import {tap} from './platform/runtime'
 import './clinic/shell.css'
 
+const Visits=lazy(()=>import('./clinic/Visits'))
 const Day=lazy(()=>import('./clinic/Day'))
 const Calendar=lazy(()=>import('./clinic/Calendar'))
 const Patients=lazy(()=>import('./clinic/Patients'))
 const Forms=lazy(()=>import('./clinic/Forms'))
-import {Users,ClipboardList,CalendarDays,Sun} from 'lucide-react'
+import {Users,NotebookPen,ClipboardList,CalendarDays,Sun} from 'lucide-react'
 import {patientMatcher} from './lib/practice'
 function pages(rights){
  return [
  ['day','My Day',Sun,Day],
  ['calendar','Calendar',CalendarDays,Calendar],
  ['patients','Patients',Users,Patients],
+ rights.clinical&&['visits','Visits',NotebookPen,Visits],
  rights.admin&&['assessments','Assessments',ClipboardList,Forms],
  ['team','Team',UsersRound,Team],
  ['settings','Settings',Settings2,Settings]

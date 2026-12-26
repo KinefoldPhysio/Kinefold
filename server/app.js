@@ -1,6 +1,7 @@
 import {oauthRoutes} from './google-oauth.js'
 import {googleRoutes} from './google.js'
 import {bookingRoutes} from './booking.js'
+import {visitRoutes} from './visits.js'
 import {recordRoutes,formRoutes} from './records.js'
 import express from 'express'
 import cors from 'cors'
@@ -70,6 +71,7 @@ export function createApp({database,verify,publicRoutes,google,source,clinicalAs
   identityRoutes(app,database,route)
   recordRoutes(route)
   bookingRoutes(route)
+  visitRoutes(route)
   googleRoutes(app,route,database,google,publicApiUrl)
   formRoutes(route,source)
   app.post('/api/clinical-assistant',rateLimit({windowMs:60000,limit:3,keyGenerator:req=>req.actor.id,message:{error:'Please wait a minute and try again.'}}),async(req,res)=>{

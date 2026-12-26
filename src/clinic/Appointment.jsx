@@ -1,5 +1,6 @@
 import {useState} from 'react'
 import {CalendarDays,ChevronDown,CalendarClock,ArrowUpRight,Phone} from 'lucide-react'
+import {recordLink} from '../lib/visits'
 import {api} from '../lib/api'
 import {formatDate,dateKey} from '../lib/dates'
 import {clinicianList,canRead} from '../lib/roles'
@@ -110,6 +111,8 @@ function Preview({item,people,rooms,sessions,edit,close,done}){
  const {day,time,duration}=calendarTime(item,practice.zone)
  const details=[item.service,clinician?.name,room?.name].filter(Boolean).join(' · ')
  const canEdit=!inactive(item)
+ const visit=sessions.find(s=>s.appointment_id===item.id)
+ const document=person&&canRead(person,ctx)&&canEdit&&item.practitioner===ctx.member.id
  async function status(status,future=false){
    if((status==='cancelled'||status==='no_show')&&!confirm(future?'Cancel this and all later unstarted visits in the series?':status==='no_show'?'Mark this as a no-show?':'Cancel this appointment?'))return
    const result=await act.run(()=>api('/appointments/'+item.id,{method:'PATCH',body:{version:item.version,status,future}}),'Calendar updated')
@@ -120,15 +123,16 @@ function Preview({item,people,rooms,sessions,edit,close,done}){
  <div className="booking-when"><CalendarDays size={20}/><div className="row-detail"><strong>{formatDate(day,{weekday:'long',month:'short'})}</strong><small>{ampm(time)} – {ampm(timeOf(item.ends_at,practice.zone))} · {duration} min</small></div><Status status={item.status}/></div>
  {person&&<div className="actions">{person.phone&&<a className="button secondary" href={'tel:'+person.phone.replace(/[^+\d]/g,'')}><Phone size={16}/>{person.phone}</a>}<a className="button secondary" href={'#/patients/'+person.id}>Open patient<ArrowUpRight size={16}/></a></div>}
  <ClinicalPreview person={person} item={item} sessions={sessions}/>
+ {document&&<a href={'#'+recordLink(visit,item)} className="button primary">{visit?.status==='complete'?'View visit note':visit?'Continue note':item.status==='completed'?'Complete missing note':'Start visit'}</a>}
  <SyncAppointment appointment={item}/>
  <Warning error={act.error}/>
  <div className="actions">
  {item.status==='pending'&&<button className="button primary" disabled={act.busy} onClick={()=>status('confirmed')}>Confirm visit</button>}
  {['pending','confirmed'].includes(item.status)&&<button className="button secondary" disabled={act.busy} onClick={()=>status('arrived')}>Check in</button>}
  {person&&canEdit&&item.status!=='completed'&&<button className={'button '+(item.status==='arrived'?'primary':'secondary')} disabled={act.busy} onClick={()=>status('completed')}>Mark completed</button>}
- {item.status!=='completed'&&<button className="button secondary" disabled={act.busy} onClick={edit}><CalendarClock size={16}/>{canEdit?'Reschedule':'Edit status'}</button>}
+ {!visit&&item.status!=='completed'&&<button className="button secondary" disabled={act.busy} onClick={edit}><CalendarClock size={16}/>{canEdit?'Reschedule':'Edit status'}</button>}
  </div>
- {canEdit&&item.status!=='completed'&&<details className="change-status"><summary>Other actions <ChevronDown size={16}/></summary>
+ {canEdit&&!visit&&item.status!=='completed'&&<details className="change-status"><summary>Other actions <ChevronDown size={16}/></summary>
  <div className="actions">
  {person&&<button className="button secondary" disabled={act.busy} onClick={()=>status('no_show')}>Mark no-show</button>}
  <button className="button secondary danger" disabled={act.busy} onClick={()=>status('cancelled')}>{item.patient_id?'Cancel visit':'Release time'}</button>

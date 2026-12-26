@@ -1,0 +1,43 @@
+import {test,expect} from '@playwright/test'
+import {start,snapshot,createCaseload} from './common.js'
+test('clinical atlas keeps multiple findings in one record or offers the accessible 2D fallback',async({page,browserName},info)=>{
+ await start(page)
+ await createCaseload(page)
+ await page.getByRole('link',{name:/Chris Park.*Start note/}).click()
+ await page.getByLabel('Treatment performed',{exact:true}).fill('Session observation')
+ await page.locator('[data-visit-tool=mapping]').click()
+ await page.getByText('Explore in 3D',{exact:true}).click()
+ const atlas=page.locator('.atlas')
+ if(browserName==='webkit'&&!(await page.evaluate(()=>!!document.createElement('canvas').getContext('webgl2')))){
+  await expect(atlas.getByRole('alert')).toContainText('3D is unavailable')
+  await atlas.getByText('Use 2D diagram').click()
+  await expect(page.getByLabel('Place a body marker')).toBeVisible()
+  return
+ }
+ await expect(atlas.getByLabel('Reset view')).toBeVisible({timeout:22000})
+ const canvas=atlas.locator('canvas')
+ const r=await canvas.boundingBox()
+ const x=r.x+r.width/2+r.height*.1,y=r.y+r.height*.205
+ if(info.project.use.hasTouch)await page.touchscreen.tap(x,y)
+ else await page.mouse.click(x,y)
+ await expect(atlas.locator('.atlas-selection strong')).toHaveText(/left deltoid/i)
+ await snapshot(page,info,'atlas')
+ await atlas.getByText('Add finding').click()
+ await expect(atlas.getByText(/Review findings \(1\)/)).toBeVisible()
+ await atlas.getByRole('button',{name:'Deep',exact:true}).click()
+ await atlas.getByRole('button',{name:'Skeleton',exact:true}).click()
+ await canvas.press('ArrowLeft')
+ await atlas.getByLabel('Reset view').click()
+ await atlas.getByRole('button',{name:'Joints',exact:true}).click()
+ await atlas.getByLabel('Left knee',{exact:true}).click()
+ await atlas.getByText('Add finding').click()
+ await atlas.getByText(/Review findings \(2\)/).click()
+ await expect(page.locator('.pin-list button')).toHaveCount(2)
+ await page.getByLabel('Finding notes').fill('Knee note')
+ await page.getByRole('button',{name:'Complete visit'}).click()
+ await page.getByText('View in 3D').click()
+ await expect(atlas.locator('.atlas-readings')).toContainText(/deltoid/i)
+ await expect(atlas.locator('.atlas-readings')).toContainText(/knee/i)
+ await atlas.getByLabel('Close 3D view').click()
+ await expect(page.getByText(/Knee note/)).toBeVisible()
+})

@@ -1,6 +1,9 @@
 import {useCallback,useState} from 'react'
 import {CalendarPlus,Archive,ArrowLeft,ChevronDown,FileClock,Phone,Plus,Search,Trash2,Users} from 'lucide-react'
 import {canRead,clinicianList} from '../lib/roles'
+import PatientVisits from './PatientVisits'
+import {newVisit} from '../lib/visits'
+import {usd,paymentSummary} from '../lib/revenue'
 import {api} from '../lib/api'
 import {possibleDuplicates,directoryRows} from '../lib/practice'
 import {patientProgress} from '../lib/patient-progress'
@@ -119,6 +122,7 @@ function Profile({p,data}){
  const clinical=canRead(p,ctx)
  const sessions=data.sessions.filter(s=>s.patient_id===p.id&&s.status!=='draft')
  const last=patientProgress(sessions).chronological.at(-1)
+ const balance=paymentSummary(sessions)
  const edit=()=>go(recordPath(p)+'/edit')
  const remove=rights.remove&&p.practitioner===member.id
  const archive=()=>act.run(()=>api(recordPath(p),{method:'PATCH',body:{archived:!p.archived,version:p.version}}),p.archived?'Patient restored':'Patient archived')
@@ -130,11 +134,12 @@ function Profile({p,data}){
  <a href="#/patients" className="back-action"><ArrowLeft size={16}/>All patients</a>
  <div className="pm-title"><div className="patient-title"><Avatar name={p.name} large/><div><h1>{p.name}</h1>
  <p>{[p.archived?'Archived':'',p.age!=null?p.age+' years':'',team.find(m=>m.id===p.practitioner)?.name].filter(Boolean).join(' · ')}</p></div></div>
- <div className="actions">{!p.archived&&(clinical||rights.desk)&&<a className="button secondary" href={'#/calendar/new/'+p.id}><CalendarPlus size={16}/>Appointment</a>}<button className="button secondary" onClick={edit}>Edit patient</button></div>
+ <div className="actions">{clinical&&!p.archived&&<a className="button primary" href={'#'+newVisit(p.id)}><Plus size={16}/>Record visit</a>}{!p.archived&&(clinical||rights.desk)&&<a className="button secondary" href={'#/calendar/new/'+p.id}><CalendarPlus size={16}/>Appointment</a>}<button className="button secondary" onClick={edit}>Edit patient</button></div>
  </div>
  {clinical&&(p.condition||p.pain_management)&&<div className="chief">{p.condition&&<strong>{p.condition}</strong>} {p.pain_management&&<p>Pain management plan · {p.pain_management}</p>}</div>}
  {last?.plan&&<div className="reminder"><strong>Next session reminder</strong><p>{last.plan}</p></div>}
- <div className="profile-split">
+ {balance.pendingTotal>0&&<details className="sheet patient-balance"><summary>{usd(balance.pendingTotal)} pending or unconfirmed <ChevronDown size={17}/></summary>{sessions.filter(s=>s.amount_cents>0&&s.payment_received!==true).map(s=><a key={s.id} className="pm-row" href={'#/visits/'+s.id}>{formatDate(s.session_date)} · {usd(s.amount_cents)} · {s.payment_received==null?'Unconfirmed':'Not received'}</a>)}</details>}
+ <div className={'profile-split'+(clinical?' with-visits':'')}>
  <div className="stack">
  {clinical&&<IntakeProfile patient={p} onEdit={edit}/>}
  <section className="sheet stack"><h2>Patient information</h2>
@@ -142,6 +147,7 @@ function Profile({p,data}){
  <small>{p.contact_allowed?'Appointment messaging enabled':'Appointment messaging off'}</small>
  {clinical&&<><Details p={{...p,condition:'',pain_management:''}}/><button className="text-link back-action" onClick={()=>show(true)}><FileClock size={16}/>Previous assessments</button></>}
  </section></div>
+ {clinical&&<PatientVisits visits={data.sessions.filter(s=>s.patient_id===p.id)}/>}
  </div>
  <Warning error={act.error}/>
  {(rights.admin||remove)&&<div className="record-actions"><button className="button secondary" onClick={archive} disabled={act.busy}><Archive size={16}/>{p.archived?'Restore patient':'Archive patient'}</button>

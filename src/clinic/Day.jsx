@@ -1,6 +1,7 @@
 import {useState} from 'react'
 import {CalendarPlus,Plus,UserPlus,ChevronRight,CalendarDays,Clock3,CheckCheck,FileClock,ArrowUpRight,CalendarCheck2} from 'lucide-react'
 import {formatDate,dateKey} from '../lib/dates'
+import {editUrl,newVisit} from '../lib/visits'
 import {ampm,timeOf,duration,inactive} from '../lib/schedule'
 import {canRead} from '../lib/roles'
 import {usePractice,useResource} from './context'
@@ -80,13 +81,13 @@ function Agenda({data,records}){
  <section className="sheet day-tasks">
  <h2>Needs attention</h2>
  {!total&&<div className="quiet-state"><CheckCheck size={19}/>Nothing pending right now.</div>}
- <Group title="Missing visit notes" icon={FileClock} items={outstanding} initial><ScheduleList items={outstanding} people={people} open={open}/></Group>
- <Group title="Unfinished notes" icon={FileClock} items={drafts} initial>{drafts.map(s=><Row key={s.id} title={people.get(s.patient_id)?.name} sub={formatDate(s.session_date)} href={'#/patients/'+s.patient_id}/>)}</Group>
+ <Group title="Missing visit notes" icon={FileClock} items={outstanding} initial>{outstanding.map(a=><Row key={a.id} href={'#'+newVisit(a.patient_id,a.id)} title={people.get(a.patient_id)?.name} sub={formatDate(dateKey(a.starts_at,practice.zone),{month:'short'})+' · '+a.service}><small>Start note</small></Row>)}</Group>
+ <Group title="Unfinished notes" icon={FileClock} items={drafts} initial>{drafts.map(s=><Row key={s.id} title={people.get(s.patient_id)?.name} sub={formatDate(s.session_date)} href={'#'+editUrl(s)}/>)}</Group>
  <Group title="Update attendance" icon={CalendarCheck2} items={overdue}><ScheduleList items={overdue} people={people} open={open}/></Group>
  <Group title="Confirm in the next 48h" icon={Clock3} items={pending} initial={pending.length<=3}><ScheduleList items={pending} people={people} open={open}/></Group>
  <Group title="Follow-up due" icon={Clock3} items={due} initial>{due.map(s=><Row key={s.id} title={people.get(s.patient_id)?.name} sub={'Due '+formatDate(s.follow_up)} onClick={()=>open({patient_id:s.patient_id,day:data.today})}/>)}</Group>
  </section>
- <section className="sheet day-links"><h2>Quick actions</h2><Row icon={CalendarDays} title="Full calendar" href="#/calendar"/><Row icon={CalendarPlus} title="Block time" onClick={()=>open({day:data.today,status:'blocked',service:'Unavailable'})}/></section>
+ <section className="sheet day-links"><h2>Quick actions</h2>{rights.clinical&&<Row icon={FileClock} title="Record visit" href="#/visits/new"/>}<Row icon={CalendarDays} title="Full calendar" href="#/calendar"/><Row icon={CalendarPlus} title="Block time" onClick={()=>open({day:data.today,status:'blocked',service:'Unavailable'})}/></section>
  </aside>
  </div>
  {selected?.remote&&<GoogleEvent item={selected} close={()=>open(null)}/>}

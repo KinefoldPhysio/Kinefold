@@ -4,7 +4,7 @@ import {migrationText,migrations,setupSql} from './schema.js'
 
 // Local, disposable PostgreSQL. No cloud provider or production credentials.
 export async function localDB(path) {
- const p=new PGlite(path,{parsers:{1082:s=>s,1184:s=>new Date(s).toISOString()}})
+ const p=new PGlite({dataDir:path,parsers:{1082:s=>s,1184:s=>new Date(s).toISOString()}})
  await p.waitReady
  try{
  if(!(await p.query("select to_regclass('pm.versions') as version")).rows[0].version) await p.exec(setupSql)

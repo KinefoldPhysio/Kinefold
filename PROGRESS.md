@@ -45,3 +45,13 @@
 - Linked appointments have bidirectional time sync with a durable Postgres queue, version checks, leases, conflict review, retries and visible status. New private Google events have a generic title. Existing Google events with guests or recurrence remain read-only to this app. Operators need to enable Google Calendar API and configure OAuth. See docs/CALENDAR.md. Unlinked private Google events are overlays, not clinic reservations.
 - Provider double + real Express and PostgreSQL tests passed for PKCE replay, read/write and clinical access isolation, shared permissions, identity, masking, duplicates, conflict resolution and retry. Mobile and desktop simulated OAuth, visibility and sync browser flows passed. Reviewed phone screenshots. Lint, typecheck and production build pass. No live API or account used.
 - M4 next, followed by exercises, communications, operations, analytics and final validation. Tool helpers were recorded locally in ignored artifacts/toolkit.json for continuity.
+
+## M4 • Visit authoring and recovery in review
+
+- Added single-appointment documentation, partial drafts, versioned amendments, attendance and separately versioned payments. Editors support reviewed Quick Fill, background and history, mark/circle/draw on four views, multi-select 3D atlas and manual outcome measurements. Visit history includes treatment response, goals, comparison and follow-up. Commercial library retained for anatomy and upcoming prescription work.
+- Visit SQL and API tests and three focused unit tests pass. First browser run caught a date-only parser issue in the in-memory database. Fixed constructor and covered exact date. Kept the review checkbox visible while checked, reduced previous-note density for mobile. Browser tests with 3D underway.
+
+## M4 • Clinical workflow verified
+
+- Eight visit and atlas browser flows passed across desktop, mobile, tablet and iPhone-sized WebKit. Both an atlas deltoid and knee were selected in one view and saved. Compared two visits with different pain and rotation values. Visual review covered editor, Quick Fill, 2D drawing, 3D, history and comparison. Adjusted narrow date selector, removed active underline and reduced balance height for the next regression. Lint, typecheck and production build passed.
+- M5 next. Scope decisions recorded in IMPLEMENTATION_PLAN.md. All work is still on synthetic data in the separate project.

@@ -1,0 +1,98 @@
+.profile-split.with-visits,.visit-spread{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.62fr);gap:22px;align-items:start}
+.profile-split.with-visits{grid-template-columns:minmax(0,1fr) minmax(0,1.42fr)}
+.visit-spread>*,.patient-space>*{min-width:0}
+.visit-entry .pm-title p,.visit-page h2{font-size:17px;overflow-wrap:anywhere;color:var(--pm-ink)}
+.context-panel{position:sticky;top:16px;max-height:calc(100dvh - 36px);overflow:auto}
+.context-panel dl,.response-review dl{gap:12px}
+.context-panel details{border-top:1px solid var(--pm-rule)}
+.context-panel>details:first-child{border-top:0}
+.context-panel summary,.response-review summary,.patient-balance summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;min-height:46px;font-size:15px;font-weight:520}
+.context-panel details[open]>summary svg,.response-review[open]>summary svg,.patient-balance[open]>summary svg,.previous-marks[open]>summary svg{transform:rotate(180deg)}
+.context-panel details section>h3{margin-block:12px}
+.visit-form{gap:16px}
+.visit-form .sheet{gap:17px}
+.visit-fields{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.visit-fields .field{flex-direction:row;align-items:center;gap:12px;margin-left:auto}
+.visit-fields .field input{width:160px;min-width:0}
+.visit-form textarea{min-height:70px;max-height:340px;field-sizing:content;font-size:15px;line-height:1.5;resize:vertical}
+.visit-form .field-label-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.visit-form .field-ai-trigger{background:none;color:var(--pm-brand);font-size:14px;min-height:38px}
+.visit-save{position:sticky;bottom:0;z-index:5;background:var(--pm-paper);border:1px solid var(--pm-rule);padding:14px 18px;border-radius:14px;box-shadow:0 -4px 18px rgb(21 47 56/.04);display:grid;gap:10px}
+.visit-form :is(input,textarea,button){scroll-margin-block:16px 124px}
+.quick-fill label{align-items:flex-start;line-height:1.48;overflow-wrap:anywhere;font-size:14px;white-space:pre-line}
+.quick-fill label strong{font-weight:580}
+.pain-input>div{display:flex;align-items:center;gap:5px}
+.pain-input>div:first-child{margin-bottom:8px;gap:12px;font-size:14px}
+.pain-input>div:first-child strong{font-weight:530}
+.pain-input>div:nth-child(2){display:grid;grid-template-columns:repeat(11,minmax(0,1fr))}
+.pain-input>div:nth-child(2) button{border:1px solid var(--pm-rule);background:var(--pm-paper);color:var(--pm-ink);border-radius:8px;min-width:0;min-height:44px;padding:0;font-size:15px;font-variant-numeric:tabular-nums}
+.pain-input>div:nth-child(2) button:is(:focus-visible,:hover){border-color:var(--pm-brand)}
+.pain-input>div:nth-child(2) button[aria-pressed=true]{background:var(--pm-brand);border-color:var(--pm-brand);color:var(--pm-paper);font-weight:600}
+.pain-input>div:last-child,.pain-trend>div{display:flex;justify-content:space-between;margin-top:5px}
+.mark-tools{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.mark-tools button{min-height:44px;background:transparent;border:1px solid var(--pm-rule);display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:8px;color:var(--pm-dim);font-size:14px;padding:7px 12px}
+.mark-tools button[aria-pressed=true]{color:var(--pm-ink);background:var(--pm-hover);font-weight:580}
+.mark-tools button:last-child{margin-left:auto}
+.pm-frame .marker-edit input,.pm-frame .marker-edit textarea,.pm-frame .reading-edit input,.pm-frame .reading-edit textarea{background:var(--pm-paper);border-color:var(--pm-rule);color:var(--pm-ink)}
+.pm-frame .body-target{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.pm-frame .observations .body-chart{padding-inline:0}
+.pm-frame .observations .chart-views{background:var(--pm-base)}
+.pm-frame .observations .chart-views button[aria-pressed=true]{background:var(--pm-paper);color:var(--pm-ink)}
+.pm-frame .previous-marks p,.visit-findings p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65}
+.atlas .atlas-done{display:flex;align-items:center;justify-content:center;width:100%;background:#176957;color:white;min-height:44px;border:none;border-radius:9px;font-size:15px;margin-block:8px}
+.progress-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.progress-metrics>div{display:grid;gap:2px}
+.progress-metrics strong{font-size:20px;letter-spacing:-.04em;font-weight:590}
+.progress-metrics small{font-size:12px}
+.patient-visits .choice{width:100%;background:var(--pm-base)}
+.patient-visits .choice button{flex:1 0 0;padding:8px 5px}
+.patient-visits .choice button[aria-pressed=true]{background:var(--pm-paper);color:var(--pm-ink);box-shadow:0 1px 3px #142c3312}
+.patient-visits .pm-row>small{flex:none;text-align:right}
+.response-review{border-top:1px solid var(--pm-rule)}
+.response-review>summary{font-size:14px}
+.response-review>.back-action{margin:6px 0}
+.pain-trend{margin:0}
+.pain-trend svg{width:100%;display:block}
+.pain-trend figcaption{font-size:14px;font-weight:520}
+@media(max-width:1120px){
+ .visit-spread,.profile-split.with-visits{grid-template-columns:1fr}
+ .context-panel{position:static;max-height:none}
+ .visit-spread{gap:16px}
+ .visit-page .visit-spread>aside{order:2}
+ .previous-care dl{display:grid;grid-template-columns:1fr 1fr}
+ .patient-space .profile-split .record-fields{grid-template-columns:1fr 1fr}
+}
+@media(max-width:760px){
+ .pm-frame:has(.visit-entry) .pm-dock{display:none}
+ .visit-form .visit-save{margin-inline:-16px;border-radius:0;bottom:0;padding:12px 14px max(12px,env(safe-area-inset-bottom))}
+ .visit-save .form-end{gap:7px}
+ .visit-save .button{flex:auto;padding-inline:8px;font-size:14px}
+ .visit-form .sheet{gap:14px;padding:16px}
+ .visit-form :is(input,textarea){font-size:16px}
+ .visit-entry .pm-title>.actions:has(button){width:100%}
+ .visit-entry .pm-title>.actions button{width:100%}
+ .visit-entry .pm-title p{font-size:15px;margin-top:6px}
+ .visit-form .pain-input>div:nth-child(2){grid-template-columns:repeat(6,minmax(0,1fr))}
+ .mark-tools button{padding:6px 8px;font-size:13px;gap:4px}
+ .mark-tools button:last-child{min-width:42px}
+ .progress-metrics{gap:6px}
+ .progress-metrics strong{font-size:18px}
+ .progress-metrics small{font-size:11px}
+ .patient-visits .choice button{font-size:13px}
+ .visit-fields .field{margin-left:0;width:100%;justify-content:space-between}
+ .patient-space .profile-split .record-fields,.previous-care dl{grid-template-columns:1fr}
+ .pm-frame .chart-split{grid-template-columns:minmax(0,1fr)}
+ .pm-frame .body-target{width:min(64%,190px)}
+ .pm-frame .pin-list button{width:40px;height:40px}
+ .pm-frame .observations .chart-views button{min-height:44px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .mark-tools button,.pain-input button,.response-review summary svg{transition:background-color .15s,color .15s,transform .2s}
+}
+.patient-space .sheet.patient-balance{padding-block:6px}
+@media(max-width:490px){
+ .patient-visits .comparison-dates{grid-template-columns:1fr;gap:10px}
+ .patient-visits .comparison-dates .field{display:grid;align-items:center;grid-template-columns:minmax(80px,1fr) minmax(0,1.9fr)}
+ .visit-save .tick{font-size:13px;line-height:1.4}
+}
+.context-panel .record-fields{padding-bottom:8px}
