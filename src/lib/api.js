@@ -8,7 +8,7 @@ export async function api(path, { method = 'GET', body, version } = {}) {
     data: { session },
   } = await supabase.auth.getSession()
   if (!session) throw new Error('Please sign in again.')
-  if (native && !apiOrigin?.startsWith('https://'))
+  if (native && !import.meta.env.CLINIC_LOCAL && !apiOrigin?.startsWith('https://'))
     throw new Error('Configure the secure API address for this mobile build.')
   let response
   try {

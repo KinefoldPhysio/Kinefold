@@ -1,0 +1,10 @@
+{
+  "appId":"app.physiomanager.clinic",
+  "appName":"Physio Manager",
+  "webDir":"dist",
+  "server":{"androidScheme":"https"},
+  "android":{"allowMixedContent":false,"webContentsDebuggingEnabled":false},
+  "ios":{"contentInset":"never","webContentsDebuggingEnabled":false},
+  "plugins":{"SystemBars":{"insetsHandling":"native","initialViewportFitValueHint":"cover"},"Keyboard":{"resize":"native","resizeOnFullScreen":true}},
+  "loggingBehavior":"none"
+}

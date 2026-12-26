@@ -4,7 +4,7 @@ import { Browser } from '@capacitor/browser'
 import { SecureStorage, KeychainAccess } from '@aparajita/capacitor-secure-storage'
 
 export const native = Capacitor.isNativePlatform()
-export const apiOrigin = native ? import.meta.env.VITE_API_URL : ''
+export const apiOrigin = native&&!import.meta.env.CLINIC_LOCAL ? import.meta.env.VITE_API_URL : ''
 export const storage = native
   ? {
       getItem: (key) => SecureStorage.get(key, false, false),
@@ -67,9 +67,10 @@ export const shareTemplate=blob=>shareTextFile(blob,'physiomanager-assessment-ta
 export async function shareTextFile(blob,filename,title) {
   const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem')
   const { Share } = await import('@capacitor/share')
-  const file = { directory: Directory.Cache, path: filename }
+  const file = { directory: Directory.Cache, path: 'share/'+filename }
   const { uri } = await Filesystem.writeFile({
     ...file,
+    recursive: true,
     data: await blob.text(),
     encoding: Encoding.UTF8,
   })
@@ -85,23 +86,5 @@ export function tap() {
     import('@capacitor/haptics')
       .then(({ Haptics, ImpactStyle }) => Haptics.impact({ style: ImpactStyle.Light }))
       .catch(() => {})
-  }
-}
-
-export async function shareExerciseFile(data) {
-  return sharePrivateFile(data, 'exercises', 'kinefold', 'Exercise plan')
-}
-export async function sharePrivateFile(data, name, extension, title) {
-  const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem')
-  const { Share } = await import('@capacitor/share')
-  const file = {
-    directory: Directory.Cache,
-    path: 'Kinefold-' + name + '-' + crypto.randomUUID() + '.' + extension,
-  }
-  const { uri } = await Filesystem.writeFile({ ...file, data, encoding: Encoding.UTF8 })
-  try {
-    await Share.share({ title, files: [uri] })
-  } finally {
-    await Filesystem.deleteFile(file)
   }
 }

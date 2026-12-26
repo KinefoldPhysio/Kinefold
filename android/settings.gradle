@@ -1,0 +1,4 @@
+include ':app'
+// This app uses only native Capacitor plugins. No Cordova plugin module is needed.
+
+apply from: 'capacitor.settings.gradle'

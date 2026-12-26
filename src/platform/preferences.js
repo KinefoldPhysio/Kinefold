@@ -1,3 +1,4 @@
+import { Capacitor,SystemBars,SystemBarsStyle } from '@capacitor/core'
 import { useSyncExternalStore } from 'react'
 const system = window.matchMedia('(prefers-color-scheme: dark)')
 let preference = 'light'
@@ -10,6 +11,7 @@ try {
 function paint() {
   const dark = preference === 'dark' || (preference === 'system' && system.matches)
   document.documentElement.dataset.theme = dark ? 'dark' : 'light'
+  if(Capacitor.isNativePlatform())void SystemBars.setStyle({style:dark?SystemBarsStyle.Dark:SystemBarsStyle.Light}).catch(()=>{})
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', dark ? '#151719' : '#258878')

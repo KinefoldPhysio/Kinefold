@@ -4,14 +4,14 @@ import {createApp} from '../../server/app.js'
 import {localDB} from '../../scripts/local-db.js'
 import {HttpError} from '../../server/errors.js'
 export async function fixture(options={}){
- const db=await localDB()
+ const db=options.database??await localDB()
  const users={}
  const app=createApp({database:db,debug:true,limit:10000,verify:async token=>{
   if(!users[token])throw new HttpError(401,'Unknown account')
   return users[token]
  },...options})
  function user(key){
-   const info=users[key]??={id:randomUUID(),email:key+'@example.test'}
+   const info=users[key]??={id:randomUUID(),email:key.toLowerCase()+'@example.test'}
    const api={...info}
    for(const verb of ['get','post','delete','patch','put']){
     api[verb]=(path,body)=>{

@@ -1,10 +1,10 @@
 {
-  "name": "PhysioManager",
+  "name": "Physio Manager",
   "short_name": "Physio",
   "description": "Appointments, patient records, and session notes for your practice.",
-  "start_url": "/#/calendar",
+  "start_url": "/#/day",
   "display": "standalone",
-  "background_color": "#f6f8f7",
+  "background_color": "#f6f8f9",
   "theme_color": "#258878",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },

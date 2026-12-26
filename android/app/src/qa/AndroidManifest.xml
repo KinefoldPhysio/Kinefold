@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+    <!-- Dedicated synthetic build. The local address requires adb reverse. -->
+    <application
+        android:label="Physio QA"
+        android:networkSecurityConfig="@xml/qa_loopback"
+        tools:replace="android:label">
+        <activity android:name=".MainActivity"
+            android:label="Physio QA"
+            tools:replace="android:label"/>
+    </application>
+</manifest>

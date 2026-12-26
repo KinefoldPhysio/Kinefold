@@ -1,0 +1,135 @@
+// Standalone integration test. No connection string, user database or .env file
+// can be supplied. All server files are created inside a unique private folder.
+import {execFile,spawn} from 'node:child_process'
+import {randomBytes} from 'node:crypto'
+import {mkdir,mkdtemp,realpath,writeFile,rm} from 'node:fs/promises'
+import {createServer} from 'node:net'
+import {join,resolve,dirname,basename} from 'node:path'
+import {promisify} from 'node:util'
+import assert from 'node:assert/strict'
+import pg from 'pg'
+import {setupSql,migrations} from './schema.js'
+import {postgres} from '../server/db.js'
+import {fixture} from '../tests/clinic/fixture.js'
+import {dateKey} from '../src/lib/dates.js'
+
+const binaryDir=process.env.PG_BIN||(process.platform==='win32'?'C:/Program Files/PostgreSQL/18/bin':'')
+const run=promisify(execFile)
+const root=await realpath(await mkdir('artifacts',{recursive:true}).then(()=>resolve('artifacts')))
+assert.equal(dirname(root),await realpath(process.cwd()))
+const dir=await mkdtemp(join(root,'test-postgres-'))
+const port=await new Promise((resolve,reject)=>{
+ const s=createServer()
+ s.once('error',reject)
+ s.listen(0,'127.0.0.1',()=>{const {port}=s.address();s.close(()=>resolve(port))})
+})
+const instance=join(dir,'instance')
+const password=randomBytes(28).toString('hex'),key=randomBytes(28).toString('hex')
+const args={host:'127.0.0.1',port,user:'temp_owner',password,database:'postgres',ssl:false}
+const psqlEnv={...process.env,PGHOST:args.host,PGPORT:String(port),PGUSER:args.user,PGPASSWORD:password,PGSSLMODE:'disable'}
+for(const name of ['PGSERVICE','PGSERVICEFILE','PGDATABASE','PGOPTIONS','PGHOSTADDR'])delete psqlEnv[name]
+const pgTool=(tool,params)=>{
+ const path=join(binaryDir,tool+(process.platform==='win32'?'.exe':''))
+ const opts={cwd:dir,windowsHide:true,env:psqlEnv,timeout:90000}
+ if(tool!=='pg_ctl')return run(path,params,opts)
+ // pg_ctl on Windows can leave a pipe inherited by the database server.
+ return new Promise((resolve,reject)=>{
+  const p=spawn(path,params,{...opts,stdio:'ignore'})
+  p.once('error',reject)
+  p.once('exit',code=>code===0?resolve():reject(Error('pg_ctl returned '+code)))
+ })
+}
+let initialized=false,started=false
+let rootClient,backend,restore
+const today=dateKey()
+try{
+ await writeFile(join(dir,'proof'),password+'\n',{mode:0o600,flag:'wx'})
+ await pgTool('initdb',['-D',instance,'-U',args.user,'--pwfile='+join(dir,'proof'),'--auth=scram-sha-256','--encoding=UTF8','--locale=C','--no-sync'])
+ initialized=true
+ await pgTool('pg_ctl',['-D',instance,'-l',join(dir,'server.log'),'-o','-h 127.0.0.1 -p '+port+' -c wal_level=logical -c log_min_error_statement=panic','-w','start'])
+ started=true
+ rootClient=new pg.Client(args)
+ await rootClient.connect()
+ assert.equal((await rootClient.query("select current_setting('data_directory') as dir")).rows[0].dir.replaceAll('\\','/'),instance.replaceAll('\\','/'))
+ console.log('Isolated PostgreSQL '+(await rootClient.query('show server_version')).rows[0].server_version)
+ await rootClient.query('create role installer nologin createrole nosuperuser nobypassrls;grant create on database postgres to installer;create role anon;create role authenticated;create publication supabase_realtime; set role installer;')
+ await rootClient.query(setupSql)
+ await rootClient.query('reset role')
+ assert.equal((await rootClient.query('select count(*)::int as count from pm.versions')).rows[0].count,migrations.length)
+ await assert.rejects(()=>rootClient.query('set role installer;'+setupSql),/dedicated empty database/)
+ await rootClient.query("rollback;reset role;create role clinic_api noinherit login password '"+key+"';grant pm_runtime,pm_worker to clinic_api")
+ const res=await rootClient.query("select relname,relrowsecurity from pg_class where relnamespace='pm'::regnamespace and relkind='r'")
+ assert.deepEqual(res.rows.filter(t=>!t.relrowsecurity&&t.relname!=='versions'),[])
+ const exposure=await rootClient.query("select * from pg_publication_tables where schemaname='pm'")
+ assert.equal(exposure.rows.length,0)
+ for(const role of ['anon','authenticated','clinic_api']){
+  await rootClient.query('set role '+role)
+  await assert.rejects(()=>rootClient.query('select * from pm.patients'),{code:'42501'})
+  await rootClient.query('reset role')
+ }
+ console.log(migrations.length+' migrations installed as non-superuser, re-run refused, '+(res.rows.length-1)+' tables with row security, zero published tables')
+ backend=postgres('postgresql://clinic_api:'+key+'@127.0.0.1:'+port+'/postgres')
+ const f=await fixture({database:backend})
+ const [owner,other]=await Promise.all([f.practice('testingA'),f.practice('testingB')])
+ const clerk=await f.join(owner,'testingC','secretary'),pract=await f.join(owner,'testingD','senior')
+ await owner.post('patients',{practitioner:pract.id,name:'Synthetic record',condition:'Private sample'}).expect(403)
+ const p=(await pract.post('patients',{practitioner:pract.id,name:'Synthetic record',condition:'Private sample'}).expect(201)).body
+ const a={day:'2025-04-14',time:'09:30',duration:55,patient_id:p.id,practitioner:pract.id,status:'completed'}
+ const bookings=await Promise.all(Array.from({length:6},()=>clerk.post('appointments',a)))
+ assert.deepEqual(bookings.map(q=>q.status).sort(),[201,409,409,409,409,409])
+ const booking=bookings.find(q=>q.status===201).body[0]
+ const visit=(await pract.post('visits',{patient_id:p.id,appointment_id:booking.id,session_date:a.day,status:'complete',treatment:'Private note',pain_score:0}).expect(201)).body
+ const slot={appointment_id:booking.id,visit_id:null,payment:{amount_cents:3300,payment_received:false,method:null,paid_at:null,version:null}}
+ const charge=(await clerk.post('payments',slot).expect(201)).body
+ assert.equal(charge.visit_id,visit.id)
+ const part={action:'collect',version:charge.version,receipt:{paid_at:today,amount_cents:1600,method:'cash'}}
+ const split=await Promise.all([owner.patch('payments/'+charge.id,part),clerk.patch('payments/'+charge.id,part)])
+ assert.deepEqual(split.map(s=>s.status).sort(),[200,409])
+ const stock=(await owner.post('stock',{kind:'supply',name:'Test',quantity:3,unit:'units',recorded_on:today}).expect(201)).body
+ const movement={version:stock.version,action:'used',amount:2,recorded_on:today}
+ const taking=await Promise.all(Array.from({length:4},()=>owner.post('stock/'+stock.id+'/moves',movement)))
+ assert.deepEqual(taking.map(m=>m.status).sort(),[201,409,409,409])
+ for(const u of [other,clerk,owner]){
+  const data=await u.as(c=>c.rows('select * from visits'))
+  assert.equal(data.length,0)
+ }
+ await Promise.all(Array.from({length:32},async(_,n)=>{
+  const u=[owner,clerk,pract,other][n%4]
+  const {who,count}=await u.as(c=>c.need('select pm.actor() as who,count(*)::int as count from visits'))
+  assert.equal(who,u.id)
+  assert.equal(count,u===pract?1:0)
+ }))
+ const report=(await owner.get('reports?period=week&anchor='+a.day).expect(200)).body
+ assert.equal(report.clinical.signed,1)
+ assert.equal(report.clinical.patients,0)
+ assert.equal(report.finance.due,1700)
+ const outsider=(await other.get('reports?period=week&anchor='+a.day).expect(200)).body
+ assert.equal(outsider.activity.visits,0)
+ assert.equal(outsider.finance.due,0)
+ console.log('Concurrent appointments, payment collection and inventory serialized. Verified separate pool identities and report access.')
+ const dump=join(dir,'synthetic.dump')
+ await pgTool('pg_dump',['--format=custom','--schema=pm','--file='+dump,'postgres'])
+ await rootClient.query('create database restored')
+ await pgTool('pg_restore',['--exit-on-error','--single-transaction','--dbname=restored',dump])
+ restore=new pg.Client({...args,database:'restored'})
+ await restore.connect()
+ assert.equal((await restore.query('select count(*)::int as n from pm.visits')).rows[0].n,1)
+ await restore.query('set role pm_runtime')
+ assert.equal((await restore.query('select count(*)::int as n from pm.visits')).rows[0].n,0)
+ await restore.query("select set_config('pm.actor',$1,false)",[pract.id])
+ assert.equal((await restore.query('select count(*)::int as n from pm.visits')).rows[0].n,1)
+ console.log('Backup restored in a separate disposable database. Authorized reader verified after restore.')
+} catch(e) {
+ // Omit SQL, connection data and child-process arguments.
+ console.error('PostgreSQL verification failed',e.code||e.name,e.position||'',String(e.stderr||e.message).replaceAll(password,'[redacted]').replaceAll(key,'[redacted]').slice(0,440),e.stack?.split('\n').find(s=>s.includes('test-postgres.js:'))||'')
+ process.exitCode=1
+} finally{
+ await Promise.allSettled([backend?.close(),rootClient?.end(),restore?.end()])
+ if(started||initialized){
+   try{await pgTool('pg_ctl',['-D',instance,'-w','-m','fast','stop']);started=false}
+   catch{if(started)throw Error('Failed to stop the isolated PostgreSQL test server in '+dir)}
+ }
+ const target=await realpath(dir)
+ if(!started&&target===dir&&dirname(target)===root&&/^test-postgres-[a-zA-Z0-9]+$/.test(basename(target)))
+  await rm(target,{recursive:true,force:false,maxRetries:5,retryDelay:400})
+}

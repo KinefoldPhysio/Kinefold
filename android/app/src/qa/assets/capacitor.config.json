@@ -1,0 +1,9 @@
+{
+  "appId": "app.physiomanager.clinic.qa",
+  "appName": "Physio QA",
+  "webDir": "dist",
+  "server": {"url": "http://127.0.0.1:5189", "cleartext":true},
+  "android":{"allowMixedContent":false,"webContentsDebuggingEnabled":true},
+  "plugins":{"SystemBars":{"insetsHandling":"native","initialViewportFitValueHint":"cover"},"Keyboard":{"resize":"native","resizeOnFullScreen":true}},
+  "loggingBehavior":"none"
+}

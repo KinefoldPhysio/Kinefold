@@ -89,3 +89,11 @@ Reuse the original date helpers, USD logic and period types. Allow day, calendar
 
 Use actual collection dates and expense dates. Show rent separately, no duplicate expenses, no hidden assumption about missing prices, unknown payment status or unrecorded collection dates. Define net cash clearly, excluding outstanding balances and future reminders. Limit budget comparison to a single billing month. Do not allocate clinic-wide overhead to individual practitioners. Display evidence-backed observations with links, denominators and no diagnostic inference. Export structured numbers with no patient identity or clinical free text, following [OWASP spreadsheet guidance](https://owasp.org/www-community/attacks/CSV_Injection). Check print layout and mobile sharing.
 
+
+## Release verification sequence
+
+1. Apply the one-file schema to a new local PostgreSQL 15+ cluster with a non-superuser installing role. Run the backend under a separate login without inherited privileges. Verify actual simultaneous requests, tenant and role isolation, publication restrictions, compound foreign keys and rollback. Restore a disposable dump. Leave hosted projects untouched.
+2. Supply production and sandbox configuration checks. Audit auth, request size, permissions, offline, expiry and sign-out, private asset serving and export. Verify legacy migration integrity. Use the industry references in the release docs as engineering guidance. Require operator decisions for live medical data and retention.
+3. Configure separate Android and iOS app identifiers, native styling and safe release gates, then build locally with the available SDK. Check touch devices and native interactions separately from browser simulations.
+4. Verify repository status, lint and type coverage. Complete cross-browser and accessibility QA for main roles, empty/data/error states, phone/tablet/desktop and light/dark. Recheck original project snapshots. Document run, backup/restore, migration, deployment, external inputs and exact remaining limits.
+
