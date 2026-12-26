@@ -1,0 +1,139 @@
+@media (prefers-reduced-motion: no-preference) {
+  .app-shell .main-column {
+    overflow-x: clip;
+  }
+  .app-shell .dialog[open] {
+    animation: open-sheet 220ms cubic-bezier(0.2, 0.85, 0.3, 1);
+  }
+  .app-shell .dialog[open]::backdrop {
+    animation: dim-workspace 180ms ease-out;
+  }
+  .app-shell .patient-profile-panel:not([hidden]),
+  .app-shell .settings-panels > [role='tabpanel']:not([hidden]),
+  .app-shell .agenda-list,
+  .app-shell .toast {
+    animation: reveal-section 190ms cubic-bezier(0.22, 0.8, 0.26, 1);
+  }
+  .app-shell
+    :is(
+      .clinic-rows,
+      .sessions-list,
+      .dashboard-session-list,
+      .patient-grid,
+      .intake-table tbody,
+      .recovery-compare tbody
+    ) {
+    animation: rows-in 160ms ease-out;
+  }
+  .app-shell :is(.intake-table, .recovery-compare) tbody tr,
+  .app-shell
+    :is(
+      .clinic-tabs a,
+      .clinic-filters button,
+      .chart-views button,
+      .patient-profile-tabs button,
+      .settings-section-tabs button,
+      .intake-tabs button,
+      .clinic-row,
+      .desk-row
+    ) {
+    transition:
+      background-color 145ms ease,
+      color 145ms ease,
+      border-color 145ms ease;
+  }
+  .app-shell .day-button,
+  .app-shell .desk-tabs button {
+    transition:
+      background-color 180ms ease,
+      color 160ms ease,
+      transform 150ms ease;
+  }
+  .app-shell .day-button:active,
+  .app-shell .desk-tabs button:active {
+    transform: scale(0.96);
+  }
+  @media (max-width: 760px) {
+    .app-shell .dialog[open] {
+      animation-name: open-mobile-sheet;
+      animation-duration: 260ms;
+    }
+  }
+}
+@keyframes rows-in {
+  from {
+    opacity: 0.76;
+  }
+}
+@media (hover: hover) {
+  .app-shell :is(.intake-table, .recovery-compare) tbody tr:hover,
+  .app-shell :is(.desk-row, .clinic-row):hover {
+    background-color: #f7f8fa;
+  }
+}
+.app-shell .intake-table tbody tr:focus-within {
+  background-color: #f7f8fa;
+}
+@keyframes reveal-section {
+  from {
+    opacity: 0.65;
+    translate: 0 4px;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes open-sheet {
+  from {
+    transform: translateY(7px) scale(0.986);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes open-mobile-sheet {
+  from {
+    transform: translateY(22px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes dim-workspace {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Native disclosures keep keyboard, focus and toggling semantics.
+   Animate intrinsic height where available. Older webviews only fade in. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports selector(details::details-content) and (interpolate-size: allow-keywords) {
+    .app-shell details::details-content {
+      interpolate-size: allow-keywords;
+      block-size: 0;
+      opacity: 0;
+      overflow: clip;
+      overflow-clip-margin: 4px;
+      transition:
+        block-size 225ms cubic-bezier(0.22, 0.8, 0.26, 1),
+        opacity 165ms ease,
+        content-visibility 225ms allow-discrete;
+    }
+    .app-shell details[open]::details-content {
+      block-size: auto;
+      opacity: 1;
+    }
+  }
+  @supports not (selector(details::details-content) and (interpolate-size: allow-keywords)) {
+    .app-shell details[open] > :not(summary, dialog) {
+      animation: reveal-section 185ms cubic-bezier(0.22, 0.8, 0.26, 1);
+    }
+  }
+}

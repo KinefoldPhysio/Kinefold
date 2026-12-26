@@ -1,8 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
-import { HttpError } from './errors.js'
-import { createCalendarService } from './google-calendar.js'
-import { matchAppointment, normalizeName } from './patient-matching.js'
-import { createIntakeService, summarizeIntake } from './intake.js'
+import { HttpError } from '../../server/errors.js'
+import { createCalendarService } from '../../server/google-calendar.js'
+import { matchAppointment, normalizeName } from '../../server/patient-matching.js'
+import { createIntakeService, summarizeIntake } from '../../server/intake.js'
 
 const patientColumns =
   'id,owner_id,name,phone,referred_by,age,symptoms,imaging_findings,assessment,pain_management,condition,underlying_conditions,medication,history,goals,intake,archived,created_at,updated_at'

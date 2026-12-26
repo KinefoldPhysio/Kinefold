@@ -1,0 +1,67 @@
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --paper: #202326;
+  --page: #151719;
+  --wash: #292d31;
+  --mint: #25433f;
+  --glass: #202326ef;
+  --line: #3b4145;
+  --ink: #f0f2f3;
+  --muted: #bfc6ca;
+  --accent: #85dfc2;
+  --warn: #ffc891;
+  --danger: #ffabae;
+}
+:root[data-theme='dark'] .brand img,
+:root[data-theme='dark'] .mobile-account img,
+:root[data-theme='dark'] .care-paper img {
+  filter: brightness(1.85);
+}
+:root[data-theme='dark'] .login-page .login-story {
+  background: #22272a;
+}
+:root[data-theme='dark'] .session-pain-chart svg text {
+  fill: var(--muted);
+}
+:root[data-theme='dark'] .session-pain-chart svg polyline {
+  stroke: var(--accent);
+}
+:root[data-theme='dark'] .session-pain-chart svg circle {
+  fill: var(--accent);
+}
+:root[data-theme='dark'] .session-pain-chart svg line {
+  stroke: var(--line);
+}
+:root[data-theme='dark'] .select-trigger,
+:root[data-theme='dark'] :is(input, textarea, select) {
+  color: var(--ink);
+}
+:root[data-theme='dark'] .button.primary,
+:root[data-theme='dark'] .desk-tabs [aria-pressed='true'],
+:root[data-theme='dark'] .nav-link.active:hover {
+  background: #176957;
+  color: white;
+}
+:root[data-theme='dark'] .login-form .activate-link {
+  background: #292d31;
+}
+:root[data-theme='dark'] ::selection {
+  background: #315e53;
+  color: white;
+}
+:root[data-theme='dark'] .app-shell .mobile-nav {
+  background: linear-gradient(165deg, rgb(56 61 68 / 46%), rgb(21 23 25 / 35%));
+  border-color: rgb(255 255 255 / 16%);
+  border-top-color: rgb(255 255 255 / 32%);
+  box-shadow:
+    inset 0 1px 2px rgb(255 255 255 / 10%),
+    0 8px 26px rgb(0 0 0 / 35%);
+}
+:root[data-theme='dark'] .mobile-nav:before {
+  background: rgb(72 163 143 / 25%);
+  box-shadow: inset 0 1px 1px rgb(255 255 255 / 12%);
+  border-color: #85dfc244;
+}
+:root[data-theme='dark'] .mobile-nav a.active {
+  color: #abf2da;
+}

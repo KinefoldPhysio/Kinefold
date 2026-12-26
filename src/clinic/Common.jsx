@@ -1,0 +1,22 @@
+import {ChevronRight,AlertCircle} from 'lucide-react'
+import Loading from '../components/Loading'
+export function PageTitle({children,description,actions}){
+ return <div className="pm-title"><div><h1>{children}</h1>{description&&<p>{description}</p>}</div><div className="actions">{actions}</div></div>
+}
+export function Warning({error,retry}){
+ return error?<div role="alert" className="inline-warning"><AlertCircle size={17}/><span>{error}</span>{retry&&<button className="text-link" onClick={retry} type="button">Retry</button>}</div>:null
+}
+export function Result({state,label,children}){
+ if(!state.value)return state.error?<Warning {...state}/>:<Loading label={label}/>
+ return <><Warning {...state}/>{children(state.value)}</>
+}
+export function Choice({items,value,onChange,label}){
+ return <div className="choice" role="group" aria-label={label}>{items.map(([key,title])=><button key={key} type="button" aria-pressed={value===key} onClick={e=>{onChange(key);e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'})}}>{title}</button>)}</div>
+}
+export function Row({icon:Icon,title,sub,children,onClick,href}){
+ const T=href?'a':onClick?'button':'div'
+ return <T className="pm-row" {...(href?{href}:onClick?{onClick,type:'button'}:{})}>{Icon&&<Icon size={19}/>}<span className="row-detail"><strong>{title}</strong>{sub&&<small>{sub}</small>}</span>{children}{(href||onClick)&&<ChevronRight size={17}/>}</T>
+}
+export function Submit({action,children,secondary}){
+ return <><Warning error={action.error}/><div className="form-end">{secondary}<button type="submit" className="button primary" disabled={action.busy}>{action.busy?'Saving…':children}</button></div></>
+}

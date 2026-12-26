@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { once } from 'node:events'
-import { createServices } from '../server/services.js'
+import { createServices } from './legacy/services.js'
 
 test('the real Express service validates tokens with Supabase and rechecks the doctor allowlist', async () => {
   const calls = []

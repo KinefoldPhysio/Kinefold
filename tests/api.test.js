@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import request from 'supertest'
-import { createApp } from '../server/app.js'
+import { createApp } from './legacy/app.js'
 import { HttpError } from '../server/errors.js'
 
 const doctorId = '11111111-1111-4111-8111-111111111111'

@@ -1,3 +1,4 @@
+import './Select.css'
 import { Children, Fragment, useCallback, useState } from 'react'
 import * as SelectPrimitive from '@radix-ui/react-select'
 import { Check, ChevronDown, ChevronUp } from 'lucide-react'
@@ -45,6 +46,10 @@ export default function Select({
           position="popper"
           sideOffset={6}
           collisionPadding={12}
+          onCloseAutoFocus={(event) => {
+            // On iOS the user may already have focused the next field while the menu closes.
+            if (document.activeElement?.matches('input, textarea')) event.preventDefault()
+          }}
           onEscapeKeyDown={(event) => event.stopPropagation()}
         >
           <SelectPrimitive.ScrollUpButton className="select-scroll">

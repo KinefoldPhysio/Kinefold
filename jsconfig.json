@@ -1,0 +1,1 @@
+{"compilerOptions":{"allowJs":true,"checkJs":true,"noEmit":true,"target":"esnext","skipLibCheck":true,"module":"nodenext","strict":false},"include":["src/lib/dates.js","src/lib/roles.js","src/lib/patient-progress.js","src/lib/revenue.js"]}

@@ -1,0 +1,121 @@
+import {useCallback,useEffect,useLayoutEffect,useRef,useState,Suspense} from 'react'
+import {Settings2,UsersRound,Search,Ellipsis,LogOut,PanelLeft,CheckCircle2,X} from 'lucide-react'
+import {Brand,Dialog,Avatar} from './components/UI'
+import Loading,{BootScreen,RefreshIndicator} from './components/Loading'
+import PageMotion from './components/PageMotion'
+import {useResource,Practice,go} from './clinic/context'
+import {StartPractice,Team,Settings} from './clinic/Team'
+import {Warning} from './clinic/Common'
+import {permissions,roleNames} from './lib/roles'
+import {signOutDevice} from './lib/supabase'
+import {tap} from './platform/runtime'
+import './clinic/shell.css'
+
+function pages(_rights){
+ return [
+ ['team','Team',UsersRound,Team],
+ ['settings','Settings',Settings2,Settings]
+ ].filter(Boolean)
+}
+function locationRoute(){return location.hash.slice(2).split('?')[0]||'day'}
+
+function Launcher({links,close,search}){
+ const [q,setQ]=useState('')
+ const term=q.trim().toLowerCase()
+ const matches=links.filter(([,label])=>label.toLowerCase().includes(term))
+ return <Dialog title={search?'Find anything':'More'} onClose={close} focusField={search}>
+ {search&&<input className="pm-search" aria-label="Search workspace" value={q} onChange={e=>setQ(e.target.value)} placeholder="Find a screen" onKeyDown={e=>{if(e.key==='Enter'&&matches.length===1){go('/'+matches[0][0]);close()}}}/>}
+ <div className="launcher">{matches.length===0&&<p>No matches. Try a shorter search.</p>}{matches.map(([key,label,Icon])=><a href={'#/'+key} key={key} onClick={close}><Icon size={18}/>{label}</a>)}</div>
+ </Dialog>
+}
+function Office({value,context,notice,dismiss,refreshing}){
+ const {member,practice}=value
+ const rights=permissions(member)
+ const links=pages(rights)
+ const [route,setRoute]=useState(locationRoute)
+ const [launcher,open]=useState('')
+ const [compact,collapse]=useState(false)
+ const main=useRef(null)
+ const key=route.split('/')[0]
+ const selected=links.find(([path])=>path===key)||links[0]
+ const [,title,,Screen]=selected
+ const dock=links.length>5?links.slice(0,4):links
+ const more=dock.length<links.length
+ const active=links.indexOf(selected)
+ const guards=context.guards
+ useLayoutEffect(()=>{
+   function change(){
+     const next=locationRoute()
+     if(next===route)return
+     if(guards.size&&!confirm('Leave this page and discard unsaved changes?')){
+       history.replaceState(null,'','#/'+route)
+       return
+     }
+     guards.clear()
+     open('')
+     setRoute(next)
+     tap()
+   }
+   function shortcut(e){
+     if(e.key.toLowerCase()==='k'&&(e.metaKey||e.ctrlKey)&&!document.querySelector('dialog[open]')){
+       e.preventDefault();open('search')
+     }
+   }
+   window.addEventListener('hashchange',change)
+   window.addEventListener('keydown',shortcut)
+   return ()=>{window.removeEventListener('hashchange',change);window.removeEventListener('keydown',shortcut)}
+ },[route,guards])
+ useEffect(()=>{document.title=title+' · '+practice.name},[title,practice.name])
+ const nav=([path,label,Icon])=><a key={path} href={'#/'+path} className={selected[0]===path?'on':''} aria-current={selected[0]===path?'page':undefined} title={label} aria-label={label}><Icon size={19} strokeWidth={1.85}/><span>{label}</span></a>
+ return <Practice.Provider value={{...value,...context,route,rights}}>
+ <div className={'app-shell pm-frame'+(compact?' collapsed':'')}>
+ <aside className="pm-rail">
+ <div><Brand/><button className="icon-button" aria-label={compact?'Expand menu':'Collapse menu'} onClick={()=>collapse(v=>!v)}><PanelLeft size={17}/></button></div>
+ <nav aria-label="Main menu">{links.map(nav)}</nav>
+ <a className="pm-account" href="#/settings" title={member.name}><Avatar name={member.name}/><span>{member.name}<small>{roleNames[member.job]}</small></span></a>
+ </aside>
+ <div className="pm-body">
+ <header className="pm-top">
+ <a href="#/day" className="clinic-name"><img src="/app-icon.svg" width="27" height="27" alt="Physio Manager"/>{practice.name}</a>
+ <button aria-label="Search workspace" className="pm-find" onClick={()=>open('search')}><Search size={17}/><span>Search</span><kbd>{navigator.platform?.includes('Mac')?'⌘':'Ctrl'} K</kbd></button>
+ <a href="#/settings" aria-label="Account settings" className="pm-face"><Avatar name={member.name}/></a>
+ </header>
+ <main ref={main}>
+ {refreshing&&<RefreshIndicator/>}
+ <Suspense fallback={<Loading label={'Opening '+title}/>}>
+ <PageMotion route={'/'+route} main={main} tabIndex={active}/>
+ <Screen key={selected[0]}/>
+ </Suspense>
+ </main></div>
+ <nav aria-label="Mobile menu" className="pm-dock" style={{'--count':dock.length+Number(more),'--index':Math.min(active,4)}}>
+ {dock.map(nav)}{more&&<button onClick={()=>open('more')} className={active>=4?'on':''}><Ellipsis size={19}/>More</button>}
+ </nav>
+ {launcher&&<Launcher links={launcher==='search'?links:links.slice(4)} close={()=>open('')} search={launcher==='search'}/>}
+ {notice&&<div className="pm-notice" role="status"><CheckCircle2 size={18}/>{notice}<button aria-label="Dismiss" onClick={dismiss}><X size={17}/></button></div>}
+ </div></Practice.Provider>
+}
+
+export default function Workspace({auth}){
+ const [revision,bump]=useState(0)
+ const [notice,setNotice]=useState(null)
+ const [guards]=useState(()=>new Set())
+ const refresh=useCallback(()=>bump(n=>n+1),[])
+ const state=useResource('/access',revision)
+ const value=state.value
+ useEffect(()=>{
+  const resume=()=>{if(!document.hidden)refresh()}
+  window.addEventListener('online',resume)
+  window.addEventListener('focus',resume)
+  const interval=setInterval(resume,60000)
+  return ()=>{window.removeEventListener('online',resume);window.removeEventListener('focus',resume);clearInterval(interval)}
+ },[refresh])
+ useEffect(()=>{
+  if(!notice)return
+  const timeout=setTimeout(()=>setNotice(null),3800)
+  return ()=>clearTimeout(timeout)
+ },[notice])
+ const context={auth,revision,refresh,notify:setNotice,guards}
+ if(!value)return state.error?<div className="entry-screen"><div className="stack"><Brand/><Warning {...state}/><button className="button secondary" onClick={signOutDevice}><LogOut size={17}/>Sign out</button></div></div>:<BootScreen/>
+ if(!value.member)return <Practice.Provider value={{...context,...value}}><StartPractice/></Practice.Provider>
+ return <><Warning error={state.error} retry={state.retry}/><Office key={[value.member.org_id,value.member.job,value.member.prescribe].join('-')} context={context} value={value} notice={notice} dismiss={()=>setNotice(null)} refreshing={state.loading}/></>
+}

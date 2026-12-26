@@ -1,0 +1,144 @@
+import {useState} from 'react'
+import {LogOut,Plus,Mail,UserRound,ChevronDown} from 'lucide-react'
+import {api} from '../lib/api'
+import {roleNames,days,defaultHours} from '../lib/roles'
+import {Brand,Dialog,Field} from '../components/UI'
+import Select from '../components/Select'
+import {usePractice,useAction,useResource,useGuard} from './context'
+import {PageTitle,Row,Submit,Warning,Result} from './Common'
+import {signOutDevice} from '../lib/supabase'
+import {usd} from '../lib/revenue'
+import {chooseTheme,useTheme} from '../platform/preferences'
+const termsText=v=>v.terms==='percentage'?v.rate/100+'% of collections':usd(v.rate)+' per month'
+const toNumbers=hours=>Object.fromEntries(Object.entries(hours).map(([k,v])=>[Number(k),v]))
+function Hours({value,set}){
+ return <div className="week-hours">{[1,2,3,4,5,6,0].map(n=>{
+ const pair=value[n]
+ function change(i,v){const next=[...pair];next[i]=v;set({...value,[n]:next})}
+ return <div key={n}>
+ <label><input type="checkbox" checked={!!pair} onChange={()=>{const next={...value};if(pair)delete next[n];else next[n]=['09:00','17:00'];set(next)}}/>{days[n]}</label>
+ {pair?<><input type="time" required aria-label={days[n]+' opens'} value={pair[0]} onChange={e=>change(0,e.target.value)}/><input type="time" required aria-label={days[n]+' closes'} value={pair[1]} onChange={e=>change(1,e.target.value)}/></>:<small>Closed</small>}
+ </div>
+ })}</div>
+}
+function Zone({value,onChange}){
+ const zones=new Set([value,'UTC','Asia/Beirut',...(Intl.supportedValuesOf?.('timeZone')||[])])
+ return <Field label="Clinic time zone"><select value={value} onChange={e=>onChange(e.target.value)}>{[...zones].map(z=><option key={z}>{z}</option>)}</select></Field>
+}
+export function Invitations(){
+ const {invitations}=usePractice()
+ const act=useAction()
+ const respond=(i,accept)=>act.run(()=>api('/invitations/'+i.id+'/respond',{method:'POST',body:{accept}}),accept?'Invitation accepted':'Invitation declined')
+ return invitations.length?<div className="stack">{invitations.map(i=><div key={i.id} className="sheet stack"><h2>Join {i.clinic}</h2>
+ <p>{roleNames[i.job]}{i.terms?' · '+termsText(i):''}</p>
+ {i.terms&&<p>Your patients and finances stay in your own practice. The host sees your agreement and shared resource reservations.</p>}
+ <div className="actions"><button className="button primary" disabled={act.busy} onClick={()=>respond(i,true)}>Accept invitation</button><button className="button secondary" disabled={act.busy} onClick={()=>respond(i,false)}>Decline</button></div></div>)}<Warning error={act.error}/></div>:null
+}
+export function StartPractice(){
+ const {auth,invitations}=usePractice()
+ const act=useAction()
+ const [zone,setZone]=useState(Intl.DateTimeFormat().resolvedOptions().timeZone||'Asia/Beirut')
+ return <main className="entry-screen"><div className="entry-wrap"><Brand/>
+ <div className="entry-form stack">
+ <header><h1>{invitations.length?'Clinic invitations':'Set up your practice'}</h1><p>{auth.user.email}</p></header>
+ <Invitations/>
+ {!invitations.length&&<form className="stack" onSubmit={e=>{e.preventDefault();const body={...Object.fromEntries(new FormData(e.currentTarget)),zone};act.run(()=>api('/practice',{method:'POST',body}))}}>
+ <Field label="Your name"><input name="name" required maxLength={90}/></Field>
+ <Field label="Practice name" hint="Working independently? You can use your own name."><input name="practice" required maxLength={90}/></Field>
+ <Zone value={zone} onChange={setZone}/>
+ <Submit action={act}>Create practice</Submit>
+ <p>Joining a team? Ask the clinic to invite this email and <button type="button" className="text-link" onClick={()=>location.reload()}>check again</button> before creating a practice.</p>
+ </form>}
+ <button className="text-link" onClick={signOutDevice}>Sign out</button></div></div></main>
+}
+function MemberDialog({person,close}){
+ const {practice}=usePractice()
+ const act=useAction()
+ const [job,setJob]=useState(person?.job||'senior')
+ const [availability,setAvailability]=useState(person?.availability??null)
+ const [terms,setTerms]=useState('fixed')
+ const [suspended,setSuspended]=useState(person?.suspended||false)
+ const editing=!!person
+ async function submit(e){
+  e.preventDefault()
+  const form=new FormData(e.currentTarget)
+  const body={name:form.get('name'),job}
+  if(editing)Object.assign(body,{suspended,availability:job==='secretary'?null:availability,prescribe:form.has('prescribe'),color:String(form.get('color')||person.color)})
+  else{
+   body.email=form.get('email')
+   if(job==='independent')Object.assign(body,{terms,rate:Math.round(Number(form.get('rate'))*100)})
+  }
+  if(await act.run(()=>api(editing?'/members/'+person.id:'/invitations',{method:editing?'PUT':'POST',body}),editing?'Staff updated':'Invitation ready. Ask the recipient to sign in with this email.'))close()
+ }
+ return <Dialog title={editing?'Edit team member':'Invite a colleague'} onClose={close}><form className="stack" onSubmit={submit}>
+ <Field label="Full name"><input name="name" required defaultValue={person?.name} maxLength={90}/></Field>
+ {!editing&&<Field label="Email address" hint="An invitation appears in their account for seven days. Send the sign-in address yourself."><input type="email" required name="email"/></Field>}
+ <Field label="Role"><Select value={job} onChange={e=>setJob(e.target.value)}>{Object.entries(roleNames).filter(([k])=>!editing||k!=='independent').map(([k,v])=><option value={k} key={k}>{v}</option>)}</Select></Field>
+ <p className="hint">{({admin:'Manages staff, templates, schedules and finances. Clinical access is limited to assigned patients.',secretary:'Registration, scheduling, payments and administrative messages. No clinical notes.',junior:'Documents assigned patients. Prescribing requires additional authorization.',senior:'Assesses assigned patients, documents visits and prescribes programs.',independent:'Keeps a private practice. Shares only agreed resources and rental arrangements.'})[job]}</p>
+ {job==='independent'&&<><Field label="Space rental"><Select value={terms} onChange={e=>setTerms(e.target.value)}><option value="fixed">Fixed monthly</option><option value="percentage">Percentage of collections</option></Select></Field>
+ <Field label={terms==='fixed'?'Monthly rent ($)':'Percentage (%)'}><input name="rate" type="number" required min={0} step=".01" max={terms==='fixed'?1000000:100}/></Field></>}
+ {editing&&<>
+ {job==='junior'&&<label className="tick"><input type="checkbox" name="prescribe" defaultChecked={person.prescribe}/>Allow exercise prescriptions</label>}
+ {job!=='secretary'&&<><Field label="Calendar color"><input type="color" name="color" defaultValue={person.color}/></Field><label className="tick"><input type="checkbox" checked={!!availability} onChange={()=>setAvailability(availability?null:toNumbers(practice.hours))}/>Limit working hours</label>{availability&&<Hours value={availability} set={setAvailability}/>}</>}
+ <label className="tick"><input type="checkbox" checked={suspended} onChange={e=>setSuspended(e.target.checked)}/>Suspend access</label>
+ </>}
+ <Submit action={act}>{editing?'Save changes':'Create invitation'}</Submit>
+ </form></Dialog>
+}
+export function Team(){
+ const {team,member,practice,agreements,outgoing,rights,revision}=usePractice()
+ const [modal,setModal]=useState(null)
+ const act=useAction()
+ const [logs,showLogs]=useState(false)
+ const activity=useResource(logs?'/activity':null,revision)
+ function remove(path,question){
+  if(confirm(question))act.run(()=>api(path,{method:'DELETE'}),'Updated')
+ }
+ return <div className="stack">
+ <PageTitle description={practice.name} actions={rights.admin&&<button className="button primary" onClick={()=>setModal({})}><Plus size={17}/>Invite member</button>}>Team</PageTitle>
+ <Invitations/>
+ <div className="sheet rows">{team.map(m=><Row key={m.id} title={m.name+(member.id===m.id?' (you)':'')} sub={roleNames[m.job]+(m.suspended?' · Suspended':'')} onClick={rights.admin&&m.id!==practice.founder&&m.id!==member.id?()=>setModal({person:m}):null} icon={UserRound}/>)}</div>
+ {outgoing.length>0&&<section className="sheet rows"><h2>Waiting for acceptance</h2><p>Share this site’s address with your colleague. They must use the invited email.</p>{outgoing.map(i=><Row key={i.id} icon={Mail} title={i.name} sub={i.email+' · '+roleNames[i.job]}><button className="text-link" disabled={act.busy} onClick={()=>remove('/invitations/'+i.id,'Withdraw invitation?')}>Withdraw</button></Row>)}</section>}
+ {agreements.length>0&&<section className="sheet rows"><h2>Independent agreements</h2>{agreements.map(a=><Row key={a.id} title={a.practitioner===member.id?a.clinic:a.name} sub={termsText(a)}><button className="text-link" onClick={()=>remove('/agreements/'+a.id,'End this agreement? Private practice records will stay separate.')}>End link</button></Row>)}</section>}
+ <Warning error={act.error}/>
+ {rights.admin&&<section className="sheet rows"><button className="expand-line" aria-expanded={logs} onClick={()=>showLogs(!logs)}>Recent activity <ChevronDown size={17}/></button>
+ {logs&&<Result state={activity} label="Loading activity">{items=><>{items.length===0&&<p>Changes will appear here.</p>}{items.map((i,n)=><Row key={n} title={(team.find(m=>m.id===i.actor)?.name||'System')+' · '+i.action.toLowerCase()+' · '+i.entity.replaceAll('_',' ')} sub={new Date(i.happened_at).toLocaleString()}/>)}</>}</Result>}</section>}
+ {modal&&<MemberDialog {...modal} close={()=>setModal(null)}/>}
+ </div>
+}
+export function Settings(){
+ const {member,practice,rights,auth}=usePractice()
+ const theme=useTheme()
+ const action=useAction()
+ const [hours,setHours]=useState(practice.hours||defaultHours)
+ const [zone,setZone]=useState(practice.zone)
+ const [dirty,mark]=useState(false)
+ const clear=useGuard(dirty)
+ async function save(e){
+  e.preventDefault()
+  const f=new FormData(e.currentTarget)
+  const body={...Object.fromEntries(f),zone,hours,reminder_hours:Number(f.get('reminder_hours')),reminders:f.has('reminders')}
+  if(await action.run(()=>api('/practice',{method:'PUT',body}),'Settings saved')){mark(false);clear()}
+ }
+ return <div className="stack">
+ <PageTitle description={practice.name}>Settings</PageTitle>
+ <section className="sheet stack">
+ <Row title={member.name} sub={auth.user.email}><button className="button secondary" onClick={()=>{if(!dirty||confirm('Discard changes and sign out?')){clear();void signOutDevice()}}}><LogOut size={16}/>Sign out</button></Row>
+ <Field label="Appearance"><Select value={theme} onChange={e=>chooseTheme(e.target.value)}><option value="light">Light</option><option value="dark">Dark</option><option value="system">Use device setting</option></Select></Field>
+ </section>
+ {rights.admin?<form className="sheet stack" onSubmit={save} onChange={()=>mark(true)}>
+ <h2>Clinic details</h2><div className="pm-grid">
+ <Field label="Practice name"><input name="name" required maxLength={90} defaultValue={practice.name}/></Field>
+ <Zone value={zone} onChange={v=>{mark(true);setZone(v)}}/>
+ <Field label="Address"><input name="address" defaultValue={practice.address} maxLength={300}/></Field>
+ <Field label="Public phone"><input name="phone" defaultValue={practice.phone} maxLength={50}/></Field>
+ </div>
+ <Field label="Administrative FAQ" hint="Public reply for general inquiries. Keep personal and medical details out."><textarea name="faq" defaultValue={practice.faq} maxLength={1200}/></Field>
+ <h2>Weekly availability</h2><Hours value={hours} set={next=>{mark(true);setHours(next)}}/>
+ <label className="tick"><input type="checkbox" name="reminders" defaultChecked={practice.reminders}/>Request confirmations for opted-in patients</label>
+ <Field label="Hours before the appointment"><input type="number" name="reminder_hours" min="1" max="168" required defaultValue={practice.reminder_hours}/></Field>
+ <Field label="Partnership terms" hint="Optional note for administrators only. This does not affect collections or create payouts."><textarea name="partnership" defaultValue={practice.partnership||''} maxLength={1000}/></Field>
+ <Submit action={action}>Save settings</Submit>
+ </form>:<section className="sheet stack"><h2>{practice.name}</h2><p>{[practice.address,practice.phone,practice.zone].filter(Boolean).join(' · ')}</p></section>}
+ </div>
+}

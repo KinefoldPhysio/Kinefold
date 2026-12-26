@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createServices } from '../server/services.js'
+import { createServices } from './legacy/services.js'
 
 test('automatic links preserve manual choices, blocks and invalidate changed titles without reassignment', async () => {
   const rows = {

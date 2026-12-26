@@ -1,0 +1,18 @@
+# Progress
+
+## 2026-12-26 • Foundation
+
+- Active brief copied from C:\CS\PhysioManager\PHYSIO_REQUIREMENTS.md. New project C:\CS\physio-manager-clinic. No original repo writes. No remote attached. Read IMPLEMENTATION_PLAN.md before resuming.
+- Audited original, commercial and automation projects. Original source copy saved in local git 1f7f8d1 with npm lock. No local secrets or patient data carried across. scripts/sources.py recorded 944 original source tree fingerprints in ignored artifacts/source-hashes.json. Re-run without --capture to compare.
+- Original copy validation before changes: npm ci, all 47 Node tests pass, Vite production build successful. Logs in artifacts/initial-*.log. Node 24.14, PostgreSQL 18 tools, npm 11 and Python available.
+- External release dependencies will include a new dedicated database and Supabase Auth, a deployed HTTPS origin, approved Google client, messaging credentials/templates/consent, optional Gemini configuration and mobile signing. No production connections or messages authorized.
+- In progress: milestone 1 database and app setup. Later milestones not yet complete.
+
+## M1 • Identity, practice, invitations and device shell
+
+- Added private schema pm, mandatory per-transaction pm_runtime role, pg verified identity boundary, PostgreSQL security policies and explicit service role pm_worker. The production identity provider checks Supabase Auth on each request. Membership by verified email, multiple admins, founder/self guard, secretary/senior/junior capabilities, independent private practice with separate terms, opening hours, optional partnership note, activity history and immediate suspension on the next request.
+- Local-only sandbox uses PGlite, scrypt and short-lived in-memory sessions, loopback, no email verification and no external services. Never use real data in this mode. Login, registration, settings, team, dark theme, compact tablet navigation and mobile dock implemented. Remote mail delivery is separate. Invitees sign in using the exact invited address.
+- Baseline API/adapter fixtures live in tests/legacy for comparison. Production uses server/app.js with direct SQL. Browser regression fixtures from the old product are being replaced with real local HTTP + PostgreSQL flows in tests/flows because the old tests intercepted the entire API and assumed single-user routing.
+- node --test tests/clinic/identity.test.js passed through Express with two tenants and direct SQL denial checks. Browser identity.spec passed desktop, phone, tablet and iPhone-sized WebKit. Screenshots reviewed in output/playwright. Fixed cramped mobile time controls, refined brand spacing, removed lint warnings. Build and scoped TS checks passed. No physical mobile or hosted service tests.
+- Found the doctor's original format-only assessment exports on this machine, validated against the original strict definition-only schema. Two identical content exports have 79 questions across seven tabs. An earlier set contains ten. Private copies in ignored private/ for deliberate import into one authorized practice, never distributed in client code.
+- Next M2 clinical directory, assignment and publishing. Continue reading PHYSIO_REQUIREMENTS.md. All work stays inside C:\CS\physio-manager-clinic.

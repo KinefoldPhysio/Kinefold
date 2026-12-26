@@ -1,17 +1,12 @@
 import { cloneElement, useId, useLayoutEffect, useRef } from 'react'
-import { Activity, FileText, X } from 'lucide-react'
+import { FileText, X } from 'lucide-react'
 import { initials } from '../lib/dates'
 
 export function Brand() {
   return (
-    <a className="brand" href="#/calendar">
-      <span className="brand-mark">
-        <Activity size={24} strokeWidth={2.2} />
-      </span>
-      <span>
-        physio<span className="brand-light">manager</span>
-        <small aria-hidden="true">CLINICAL WORKSPACE</small>
-      </span>
+    <a className="brand" href="#/day">
+      <img src="/app-icon.svg" width="34" height="34" alt="" />
+      <span>Physio<span className="brand-light">Manager</span></span>
     </a>
   )
 }
@@ -60,19 +55,28 @@ export function Field({ label, children, wide = false, hint, action }) {
     </div>
   )
 }
-export function Dialog({ title, subtitle, onClose, children, wide = false, className = '' }) {
+export function Dialog({
+  title,
+  subtitle,
+  onClose,
+  children,
+  wide = false,
+  className = '',
+  focusField = true,
+  onBack = onClose,
+}) {
   const ref = useRef(null)
   const titleId = useId()
   useLayoutEffect(() => {
     const previous = document.activeElement
     const dialog = ref.current
     dialog.showModal()
-    dialog.querySelector('input, [role="combobox"], textarea')?.focus()
+    if (focusField) dialog.querySelector('input, [role="combobox"], textarea')?.focus()
     return () => {
       dialog.close()
       previous?.focus()
     }
-  }, [])
+  }, [focusField])
   return (
     <dialog
       ref={ref}
@@ -80,7 +84,7 @@ export function Dialog({ title, subtitle, onClose, children, wide = false, class
       onCancel={(event) => {
         event.preventDefault()
         event.stopPropagation()
-        onClose()
+        onBack()
       }}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
