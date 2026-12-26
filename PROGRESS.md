@@ -16,3 +16,15 @@
 - node --test tests/clinic/identity.test.js passed through Express with two tenants and direct SQL denial checks. Browser identity.spec passed desktop, phone, tablet and iPhone-sized WebKit. Screenshots reviewed in output/playwright. Fixed cramped mobile time controls, refined brand spacing, removed lint warnings. Build and scoped TS checks passed. No physical mobile or hosted service tests.
 - Found the doctor's original format-only assessment exports on this machine, validated against the original strict definition-only schema. Two identical content exports have 79 questions across seven tabs. An earlier set contains ten. Private copies in ignored private/ for deliberate import into one authorized practice, never distributed in client code.
 - Next M2 clinical directory, assignment and publishing. Continue reading PHYSIO_REQUIREMENTS.md. All work stays inside C:\CS\physio-manager-clinic.
+
+## M2 • Directory and questionnaires, in progress
+
+- Built separate patient directory and confidential charts with assignment and additional clinician access, optimistic saves, immutable chart history, clinical query filters, versioned drafts, publishing, per-patient supplements and original format import. Existing original intake summary is review-gated. Doctor-specific export available to the sandbox or one explicitly configured destination practice.
+- Direct SQL + API isolation and assessment tests passed. Browser clinical.spec passed desktop and phone with individual questions and previous versions. Second visual pass improved mobile long questions, assignment changes and summary visibility. Running full questionnaire checks, then source migration verification before proceeding.
+
+## M2 • Preserved clinical data and intake complete
+
+- All 8 assessment browser tests passed in desktop, tablet, mobile and iPhone-sized WebKit, including all 79 questions across seven tabs with 14 required responses. Reviewed screenshots, wrapped long questions, separated reorder controls, improved consent controls and guard against a chart overwrite on reassignment. No external AI calls.
+- Added pm.visits, pm.charges and pm.appointment_links to support archival transfer and subsequent scheduling and clinical flows. A new read-only importer compares both directions in PostgreSQL. Requires one verified destination founder, no existing staff, invitations or records and the expected source schema and doctor. Failure or default dry run rolls back all writes. Credentials never transferred. See docs/IMPORT.md.
+- API/SQL tests passed for identity, patient forms and a synthetic original schema mapped to the new practice. Tested failure on unexpected column, incorrect owner/email and repeat import. Production build and typecheck passed. Resolved two lint-only React export warnings. Subsequent edits will be rechecked at final regression. No production data accessed or moved.
+- M3 next. Continue within the new project only.

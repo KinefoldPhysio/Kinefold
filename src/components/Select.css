@@ -63,8 +63,11 @@
   color: #294738;
   transform-origin: var(--radix-select-content-transform-origin);
 }
+.select-content[data-side='top'] {
+  --menu-shift: 7px;
+}
 .select-content[data-state='open'] {
-  animation: select-open 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: select-open 210ms cubic-bezier(0.19, 0.9, 0.23, 1);
 }
 .select-content[data-state='closed'] {
   animation: select-close 0.12s ease-in;
@@ -90,8 +93,8 @@
   transition: background 0.12s;
 }
 .select-option[data-highlighted] {
-  background: #f1f6f3;
-  color: #183d2c;
+  background: #f2f4f7;
+  color: #24383f;
 }
 .select-option[data-disabled] {
   opacity: 0.45;
@@ -109,7 +112,7 @@
 .select-separator {
   height: 1px;
   margin: 3px 8px;
-  background: #e5eae7;
+  background: #e5e9ed;
 }
 .select-scroll {
   display: flex;
@@ -122,7 +125,7 @@
 @keyframes select-open {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
+    transform: translateY(var(--menu-shift, -7px)) scale(0.99, 0.955);
   }
   to {
     opacity: 1;
@@ -136,7 +139,7 @@
   }
   to {
     opacity: 0;
-    transform: translateY(-3px) scale(0.98);
+    transform: translateY(var(--menu-shift, -7px)) scale(0.99, 0.97);
   }
 }
 @media (max-width: 760px) {

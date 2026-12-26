@@ -1,7 +1,16 @@
 export const CLINIC_ZONE = 'Asia/Beirut'
 
+const formats = new Map()
+function formatter(locale, options) {
+  const key = locale + JSON.stringify(options)
+  if (!formats.has(key)) {
+    if (formats.size >= 64) formats.clear()
+    formats.set(key, new Intl.DateTimeFormat(locale, options))
+  }
+  return formats.get(key)
+}
 export function dateKey(value = new Date(), timeZone = CLINIC_ZONE) {
-  const parts = new Intl.DateTimeFormat('en-CA', {
+  const parts = formatter('en-CA', {
     timeZone,
     year: 'numeric',
     month: '2-digit',
@@ -16,7 +25,7 @@ export function addDays(key, count) {
   return date.toISOString().slice(0, 10)
 }
 export function formatDate(key, options = {}) {
-  return new Intl.DateTimeFormat('en', {
+  return formatter('en', {
     timeZone: 'UTC',
     month: 'long',
     day: 'numeric',
@@ -30,7 +39,7 @@ export function weekDates(key) {
 }
 export function eventTime(event, timeZone = CLINIC_ZONE) {
   if (event.start.date) return 'All day'
-  return new Intl.DateTimeFormat('en', { timeZone, hour: 'numeric', minute: '2-digit' }).format(
+  return formatter('en', { timeZone, hour: 'numeric', minute: '2-digit' }).format(
     new Date(event.start.dateTime),
   )
 }

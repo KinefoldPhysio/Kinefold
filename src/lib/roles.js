@@ -11,3 +11,6 @@ export const defaultHours=Object.fromEntries(['1','2','3','4','5'].map(n=>[n,['0
 export function hoursText(hours) {
  return Object.entries(hours).map(([day,[start,end]])=>days[Number(day)].slice(0,3)+' '+start+'–'+end).join(', ')
 }
+
+export function clinicianList(team){return team.filter(m=>m.job!=='secretary'&&!m.suspended)}
+export const canRead=(person,ctx)=>ctx.rights.clinical&&[person.practitioner,person.cover].includes(ctx.member.id)

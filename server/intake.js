@@ -8,6 +8,7 @@ const question = z
     label: z.string().trim().min(1).max(240),
     type: z.enum(['boolean', 'text', 'number', 'choice']),
     required: z.boolean(),
+    disabled:z.boolean().optional(),
     options: z.array(z.string().trim().min(1).max(100)).max(12),
   })
   .strict()

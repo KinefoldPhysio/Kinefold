@@ -134,3 +134,36 @@ export function revenueSummary(sessions, period, today, custom) {
     range,
   }
 }
+
+export function dailyCsv(rows) {
+  const days = new Map()
+  for (const row of rows) {
+    const date = row.session_date
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw Error('Invalid visit date')
+    if (!days.has(date)) days.set(date, [0, 0, 0, 0, 0, 0])
+    const totals = days.get(date)
+    totals[0]++
+    if (row.amount_cents == null) {
+      totals[1]++
+      continue
+    }
+    if (!Number.isSafeInteger(row.amount_cents) || row.amount_cents < 0)
+      throw Error('Invalid recorded amount')
+    totals[2] += row.amount_cents
+    totals[row.payment_received === true ? 3 : row.payment_received === false ? 4 : 5] +=
+      row.amount_cents
+  }
+  return (
+    [
+      'Visit date,Visits,Unpriced,Recorded USD,Received USD,Not received USD,Unknown status USD',
+      ...[...days.keys()].sort().map((date) => {
+        const totals = days.get(date)
+        return [
+          date,
+          ...totals.slice(0, 2),
+          ...totals.slice(2).map((value) => (value / 100).toFixed(2)),
+        ].join(',')
+      }),
+    ].join('\r\n') + '\r\n'
+  )
+}

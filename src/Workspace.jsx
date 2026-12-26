@@ -1,9 +1,9 @@
-import {useCallback,useEffect,useLayoutEffect,useRef,useState,Suspense} from 'react'
+import {lazy,useCallback,useEffect,useLayoutEffect,useRef,useState,Suspense} from 'react'
 import {Settings2,UsersRound,Search,Ellipsis,LogOut,PanelLeft,CheckCircle2,X} from 'lucide-react'
 import {Brand,Dialog,Avatar} from './components/UI'
 import Loading,{BootScreen,RefreshIndicator} from './components/Loading'
 import PageMotion from './components/PageMotion'
-import {useResource,Practice,go} from './clinic/context'
+import {usePractice,useResource,Practice,go} from './clinic/context'
 import {StartPractice,Team,Settings} from './clinic/Team'
 import {Warning} from './clinic/Common'
 import {permissions,roleNames} from './lib/roles'
@@ -11,8 +11,14 @@ import {signOutDevice} from './lib/supabase'
 import {tap} from './platform/runtime'
 import './clinic/shell.css'
 
-function pages(_rights){
+const Patients=lazy(()=>import('./clinic/Patients'))
+const Forms=lazy(()=>import('./clinic/Forms'))
+import {Users,ClipboardList} from 'lucide-react'
+import {patientMatcher} from './lib/practice'
+function pages(rights){
  return [
+ ['patients','Patients',Users,Patients],
+ rights.admin&&['assessments','Assessments',ClipboardList,Forms],
  ['team','Team',UsersRound,Team],
  ['settings','Settings',Settings2,Settings]
  ].filter(Boolean)
@@ -20,17 +26,21 @@ function pages(_rights){
 function locationRoute(){return location.hash.slice(2).split('?')[0]||'day'}
 
 function Launcher({links,close,search}){
+ const ctx=usePractice()
+ const patients=ctx.records?.value?.patients||[]
  const [q,setQ]=useState('')
  const term=q.trim().toLowerCase()
- const matches=links.filter(([,label])=>label.toLowerCase().includes(term))
+ const matches=[...links.filter(([,label])=>label.toLowerCase().includes(term)),...(term&&search?patients.filter(patientMatcher(q)).slice(0,8).map(p=>['patients/'+p.id,p.name+' · '+(p.phone||'No phone')+(p.archived?' · Archived':''),Users]):[])]
  return <Dialog title={search?'Find anything':'More'} onClose={close} focusField={search}>
- {search&&<input className="pm-search" aria-label="Search workspace" value={q} onChange={e=>setQ(e.target.value)} placeholder="Find a screen" onKeyDown={e=>{if(e.key==='Enter'&&matches.length===1){go('/'+matches[0][0]);close()}}}/>}
+ {search&&<input className="pm-search" aria-label="Search workspace" value={q} onChange={e=>setQ(e.target.value)} placeholder="Patient, phone or page" onKeyDown={e=>{if(e.key==='Enter'&&matches.length===1){go('/'+matches[0][0]);close()}}}/>}
  <div className="launcher">{matches.length===0&&<p>No matches. Try a shorter search.</p>}{matches.map(([key,label,Icon])=><a href={'#/'+key} key={key} onClick={close}><Icon size={18}/>{label}</a>)}</div>
  </Dialog>
 }
 function Office({value,context,notice,dismiss,refreshing}){
  const {member,practice}=value
  const rights=permissions(member)
+ const records=useResource('/records',context.revision)
+ const [searchState,search]=useState({})
  const links=pages(rights)
  const [route,setRoute]=useState(locationRoute)
  const [launcher,open]=useState('')
@@ -52,6 +62,7 @@ function Office({value,context,notice,dismiss,refreshing}){
        return
      }
      guards.clear()
+     dismiss()
      open('')
      setRoute(next)
      tap()
@@ -64,10 +75,10 @@ function Office({value,context,notice,dismiss,refreshing}){
    window.addEventListener('hashchange',change)
    window.addEventListener('keydown',shortcut)
    return ()=>{window.removeEventListener('hashchange',change);window.removeEventListener('keydown',shortcut)}
- },[route,guards])
+ },[route,guards,dismiss])
  useEffect(()=>{document.title=title+' · '+practice.name},[title,practice.name])
  const nav=([path,label,Icon])=><a key={path} href={'#/'+path} className={selected[0]===path?'on':''} aria-current={selected[0]===path?'page':undefined} title={label} aria-label={label}><Icon size={19} strokeWidth={1.85}/><span>{label}</span></a>
- return <Practice.Provider value={{...value,...context,route,rights}}>
+ return <Practice.Provider value={{...value,...context,route,rights,records,searchState,search}}>
  <div className={'app-shell pm-frame'+(compact?' collapsed':'')}>
  <aside className="pm-rail">
  <div><Brand/><button className="icon-button" aria-label={compact?'Expand menu':'Collapse menu'} onClick={()=>collapse(v=>!v)}><PanelLeft size={17}/></button></div>
@@ -84,7 +95,7 @@ function Office({value,context,notice,dismiss,refreshing}){
  {refreshing&&<RefreshIndicator/>}
  <Suspense fallback={<Loading label={'Opening '+title}/>}>
  <PageMotion route={'/'+route} main={main} tabIndex={active}/>
- <Screen key={selected[0]}/>
+ <Screen key={key==='assessments'?route:selected[0]}/>
  </Suspense>
  </main></div>
  <nav aria-label="Mobile menu" className="pm-dock" style={{'--count':dock.length+Number(more),'--index':Math.min(active,4)}}>

@@ -12,7 +12,7 @@ export default function PatientEditor({ title, subtitle, onClose, children }) {
     <section className="patient-editor-page" aria-label="Patient details editor">
       <header className="patient-editor-heading">
         <div>
-          <span className="eyebrow">PATIENT RECORD</span>
+
           <h1 tabIndex={-1} ref={heading}>
             {title}
           </h1>

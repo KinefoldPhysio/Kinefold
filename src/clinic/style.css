@@ -79,3 +79,10 @@ a.pm-row:hover,.pm-row:is(button):hover{color:var(--pm-brand)}
  .entry-wrap{margin-top:6dvh}
  .pm-title h1{font-size:26px}
 }
+
+.visually-hidden{position:absolute!important;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap;margin:-1px;padding:0}
+.tick input[type=checkbox]{appearance:none;flex:none;width:19px;height:19px;border-radius:5px;display:grid;place-content:center;background:var(--pm-paper);color:var(--pm-paper);border:1.5px solid color-mix(in srgb,var(--pm-dim) 60%,var(--pm-rule));cursor:pointer}
+.tick input[type=checkbox]:checked{background:var(--pm-brand);border-color:var(--pm-brand)}
+.tick input[type=checkbox]:checked::before{content:'';display:block;width:10px;height:6px;transform:translateY(-1px) rotate(-45deg);border-left:2px solid currentColor;border-bottom:2px solid currentColor}
+.tick input[type=checkbox]:disabled{opacity:.65}
+@media(forced-colors:active){.tick input[type=checkbox]{appearance:auto}}

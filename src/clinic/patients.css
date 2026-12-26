@@ -1,0 +1,101 @@
+.directory-tools,.pm-query,.person>div,.patient-title,.record-actions,.back-action,.publish-row,.source-form,.revision-info,.supplement summary,.duplicate-note{display:flex;align-items:center;gap:14px}
+.directory-tools{flex-wrap:wrap}
+.pm-query{position:relative;flex:1 1 250px;max-width:580px;min-width:0}
+.pm-query>svg{position:absolute;left:14px;color:var(--pm-dim)}
+.pm-query .pm-search{padding-left:40px}
+.directory-tools .field{flex-direction:row;align-items:center}
+.directory-tools .select-trigger{min-height:44px}
+.directory.sheet{padding:0}
+.directory-head,.person{display:grid;grid-template-columns:minmax(0,2fr) 1fr 1.2fr 1fr;gap:18px;align-items:center;min-width:0;padding:14px 22px;font-size:14px;color:var(--pm-dim)}
+.directory-head{background:color-mix(in srgb,var(--pm-base) 60%,var(--pm-paper));border-radius:14px 14px 0 0;font-size:13px;font-weight:500}
+.person{border-top:1px solid var(--pm-rule);overflow-wrap:anywhere}
+.person:last-child{border-radius:0 0 14px 14px}
+.person>div{color:var(--pm-ink);min-width:0}
+.person .avatar,.patient-title .avatar{flex-shrink:0}
+.directory>.button{margin:12px}
+.directory .avatar,.pm-account .avatar,.pm-face .avatar,.patient-title .avatar{color:var(--pm-brand);background:var(--pm-hover);font-weight:560}
+@media(hover:hover){.person:hover,.intake-table tbody tr:hover{background:var(--pm-base)}}
+@media(prefers-reduced-motion:no-preference){.person{transition:background-color .15s}.profile-split,.directory,.intake-table tbody{animation:pm-appear 180ms ease-out}}
+@keyframes pm-appear{from{opacity:.78}}
+.pm-body main:has(.patient-editor-page){background:var(--pm-paper);max-width:none}
+.pm-body .patient-editor-page{max-width:1000px;background:var(--pm-paper)}
+.pm-body .patient-editor-heading{align-items:center;margin-bottom:16px;padding-bottom:18px}
+.pm-body .patient-editor-heading h1{font-size:26px;margin:0}
+.pm-body .patient-details-section>h2{font-size:18px;margin:0 0 16px}
+.pm-body .patient-core-details{display:grid;gap:26px}
+.clinical-fields>h2{margin-bottom:14px}
+.duplicate-note{align-items:flex-start;flex-direction:column;gap:5px;background:var(--pm-hover);padding:14px;border-radius:10px;font-size:14px}
+.duplicate-note a,.back-action,.supplement summary{color:var(--pm-brand)}
+.supplement{margin-block:14px}
+.supplement summary{cursor:pointer;gap:6px;min-height:40px}
+.supplement input{flex:1 1 220px}
+.add-forms>.field{width:min(100%,360px)}
+.edit-footer{position:sticky;bottom:0;z-index:8;padding:14px 0;background:var(--pm-paper);border-top:1px solid var(--pm-rule);margin-top:18px}
+.back-action{width:fit-content;min-height:36px;font-size:14px;gap:8px;background:none}
+.patient-title,.patient-title>div,.pm-title{min-width:0;overflow-wrap:anywhere}
+.patient-title .avatar{width:58px;height:58px;border-radius:18px;font-size:20px}
+.record-fields{margin:0;display:grid;gap:16px}
+.record-fields div{display:grid;gap:3px;min-width:0}
+.record-fields dt{font-size:13px;color:var(--pm-dim)}
+.record-fields dd,.chief p,.reminder p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
+.record-fields dd{font-size:15px;line-height:1.6}
+.chief strong{font-size:22px;letter-spacing:-.03em;font-weight:620;overflow-wrap:anywhere}
+.chief p,.reminder p{margin-top:3px}
+.reminder{border-radius:12px;padding:16px 20px;background:color-mix(in srgb,var(--pm-brand) 7%,var(--pm-paper))}
+.reminder strong{color:var(--pm-brand);font-weight:600}
+.record-actions{justify-content:flex-end;flex-wrap:wrap}
+.record-actions .button{min-height:44px}
+.danger,.button.danger{color:var(--pm-danger)}
+.source-form{gap:18px}
+.source-form>div{flex:1;min-width:0}
+.source-form p{color:var(--pm-dim);margin-top:4px;font-size:14px}
+.publish-row{justify-content:space-between;flex-wrap:wrap;align-items:flex-end}
+.publish-row .field{flex:1 1 300px}
+.revision-info{justify-content:space-between;flex-wrap:wrap;margin-block:8px 20px;color:var(--pm-dim);font-size:14px}
+.pm-body .intake-settings .intake-row-actions{flex-wrap:wrap;justify-content:flex-start;gap:4px 12px}
+.pm-body .intake-settings .intake-row-actions button{min-width:36px;min-height:40px}
+.pm-body .intake-table,.pm-body .intake-table thead th,.pm-body .intake-tabs button{font-size:14px}
+.pm-body .intake-table thead th,.pm-body .intake-table tbody tr:focus-within{background:var(--pm-base)}
+.pm-body .intake-table th,.pm-body .intake-table td{vertical-align:middle}
+.pm-body .intake-template-table td{vertical-align:top}
+.pm-body .intake-template-table th:last-child,.pm-body .intake-template-table td:last-child{width:26%}
+.pm-body .intake-table .field input,.pm-body .intake-table .field textarea,.pm-body .select-trigger{font-size:14px}
+.pm-body .intake-patient-table .field textarea{min-height:48px;height:52px;line-height:1.45;resize:vertical}
+.pm-body .intake-table tbody tr{transition:background-color 140ms ease}
+.pm-body .patient-core-details .field>label{font-size:14px}
+@media(max-width:980px){.directory-head,.person{gap:12px;grid-template-columns:minmax(0,2fr) 1fr 1fr;padding:14px 16px}.directory-head>span:nth-child(2),.person>span:nth-child(2){display:none}}
+@media(max-width:760px){
+ .pm-frame:has(.patient-editor-page) .pm-dock{display:none}
+ .pm-frame .patient-editor-page .field :is(input,textarea),.pm-frame .intake-table .field :is(input,textarea){font-size:16px}
+ .pm-body .patient-editor-heading{gap:8px}
+ .pm-body .patient-editor-heading h1{font-size:23px}
+ .edit-footer{padding-bottom:max(14px,env(safe-area-inset-bottom))}
+ .source-form{flex-wrap:wrap}
+ .source-form>div{flex-basis:80%}
+ .directory-tools{gap:10px;justify-content:space-between}
+ .directory-tools .pm-query{flex-basis:100%;max-width:none}
+ .directory-tools .choice button{padding-inline:10px}
+ .directory-tools .field>label{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+ .directory-head,.person>span:nth-child(3){display:none}
+ .person{grid-template-columns:minmax(0,1fr) auto;padding:15px 13px;gap:8px}
+ .person>span:last-child{font-size:12px}
+ .person:first-child{border-top:0}
+ .person>div{gap:10px}
+ .pm-body .intake-template-table td:last-child{width:auto}
+ .record-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .record-actions .button{padding-inline:6px;white-space:normal;font-size:13px}
+ .patient-title .avatar{width:48px;height:48px;border-radius:14px;font-size:17px}
+}
+
+.pm-body .prompt-buttons{display:flex;align-items:center;gap:8px;width:100%}
+.pm-body .intake-settings .prompt-buttons button{width:42px;height:42px}
+.pm-body .intake-settings .prompt-buttons button:last-child{margin-left:auto}
+.pm-body .intake-settings .field .prompt-editor{field-sizing:content;min-height:46px;max-height:230px;line-height:1.5;resize:vertical;height:auto}
+.pm-body .patient-editor-page :is(button,input,textarea,.select-trigger,summary){scroll-margin-block:100px 120px}
+.pm-body .intake-row-actions label{min-height:36px}
+.pm-body .intake-answer-details p{overflow-wrap:anywhere}
+
+.sheet>.intake-settings.settings-section{border-top:none;padding-top:0;margin-top:0}
+.pm-frame:has(.intake-settings) .pm-dock{display:none}
+.pm-frame .patient-assessments-heading p,.pm-frame .intake-save-hint{color:var(--pm-dim);font-size:14px}
+.pm-frame .intake-patient-table .select-trigger,.pm-frame .intake-template-table .select-trigger{color:var(--pm-ink);border-color:var(--pm-rule)}

@@ -14,6 +14,10 @@ const database=configured?postgres(env.DATABASE_URL,env.PG_CA_FILE&&readFileSync
 const verify=configured?supabaseIdentity({supabaseUrl:env.SUPABASE_URL,publishableKey:env.SUPABASE_PUBLISHABLE_KEY}):null
 const app=createApp({
  ...urls,database,verify,
+ source:env.CLINIC_TEMPLATE_ORG_ID&&env.CLINIC_TEMPLATE_FILE?{
+   available:me=>me.org_id===env.CLINIC_TEMPLATE_ORG_ID,
+   load:()=>JSON.parse(readFileSync(env.CLINIC_TEMPLATE_FILE,'utf8'))
+ }:null,
  clinicalAssistant:env.GEMINI_API_KEY?createClinicalAssistant({key:env.GEMINI_API_KEY,model:env.GEMINI_MODEL||undefined,fallbackModels:env.GEMINI_FALLBACK_MODELS?.split(',')}):null,
  distPath:fileURLToPath(new URL('../dist',import.meta.url)),
  trustProxy:env.TRUST_PROXY_HOPS?Number(env.TRUST_PROXY_HOPS):false

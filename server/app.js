@@ -1,3 +1,4 @@
+import {recordRoutes,formRoutes} from './records.js'
 import express from 'express'
 import cors from 'cors'
 import helmet from 'helmet'
@@ -9,7 +10,7 @@ import { HttpError } from './errors.js'
 import {identityRoutes,routes,scope} from './identity.js'
 import {clinicalInput} from './clinical-assistant.js'
 
-export function createApp({database,verify,publicRoutes,clinicalAssistant,origin='http://localhost:5173',publicApiUrl='http://localhost:3001',distPath,trustProxy=false,limit=300,debug=false}={}) {
+export function createApp({database,verify,publicRoutes,source,clinicalAssistant,origin='http://localhost:5173',publicApiUrl='http://localhost:3001',distPath,trustProxy=false,limit=300,debug=false}={}) {
   const app = express()
 
   app.disable('x-powered-by')
@@ -63,6 +64,8 @@ export function createApp({database,verify,publicRoutes,clinicalAssistant,origin
   })
   const route=routes(app,database)
   identityRoutes(app,database,route)
+  recordRoutes(route)
+  formRoutes(route,source)
   app.post('/api/clinical-assistant',rateLimit({windowMs:60000,limit:3,keyGenerator:req=>req.actor.id,message:{error:'Please wait a minute and try again.'}}),async(req,res)=>{
     await scope(database,req.actor.id,'clinical',async()=>{})
     if(!clinicalAssistant) throw new HttpError(503,'Clinical AI is unavailable. You can still document the visit manually.')

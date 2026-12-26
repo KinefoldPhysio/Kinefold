@@ -1,6 +1,8 @@
+import Loading, { RefreshIndicator } from './Loading'
+import { native, shareTemplate } from '../platform/runtime'
 import { useEffect, useRef, useState } from 'react'
 import {
-  ArrowLeft,
+  ArrowUp, ArrowDown, ArrowLeft,
   ArrowRight,
   Check,
   ChevronDown,
@@ -51,13 +53,18 @@ const answerText = (value) =>
       : value === false
         ? 'No'
         : String(value)
-export function IntakeSettings({ onDirty }) {
-  const [tabs, setTabs] = useState([])
-  const [busy, setBusy] = useState(true)
+export function IntakeSettings({ onDirty,template,afterPublish }) {
+  const [revision,setRevision]=useState(template.revision)
+  const [name,setName]=useState(template.name)
+  const [published,setPublished]=useState(template.published)
+  const [preferred,setPreferred]=useState(template.preferred)
+  const endpoint='/forms/'+template.id
+  const [tabs, setTabs] = useState(template.tabs)
+  const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [dirty, setDirty] = useState(false)
   const [saved, setSaved] = useState(false)
-  const [loaded, setLoaded] = useState(false)
+  const loaded=true
   const [activeId, setActiveId] = useState(null)
   const [preview, setPreview] = useState(null)
   const [importMode, setImportMode] = useState('append')
@@ -72,37 +79,31 @@ export function IntakeSettings({ onDirty }) {
       ?.querySelector('[aria-pressed="true"]')
       ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [currentId])
-  async function load() {
-    setBusy(true)
-    setError('')
-    try {
-      setTabs((await api('/intake-template')).tabs)
-      setLoaded(true)
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setBusy(false)
-    }
+  async function load(){
+   if(dirty&&!confirm('Reload and lose your draft changes?'))return
+   setBusy(true)
+   try {
+    const item=await api(endpoint)
+    setName(item.name);setTabs(item.tabs);setRevision(item.revision)
+    setError('');setDirty(false);onDirty(false)
+   }catch(e){setError(e.message)}
+   finally{setBusy(false)}
   }
-  useEffect(() => {
-    let alive = true
-    api('/intake-template')
-      .then((data) => {
-        if (alive) {
-          setTabs(data.tabs)
-          setLoaded(true)
-        }
-      })
-      .catch((e) => {
-        if (alive) setError(e.message)
-      })
-      .finally(() => {
-        if (alive) setBusy(false)
-      })
-    return () => {
-      alive = false
-    }
-  }, [])
+  function moveQuestion(tab,index,step) {
+    const questions=[...tab.questions]
+    questions.splice(index+step,0,...questions.splice(index,1))
+    tabChange(tab.id,{questions})
+  }
+  async function publish(){
+    if(dirty&&!(await save()))return
+    setBusy(true);setError('')
+    try{
+     const result=await api(endpoint+'/publish',{method:'POST',body:{revision:dirty?revision+1:revision,preferred}})
+     setPublished(result.revision)
+     afterPublish()
+    }catch(e){setError(e.message)}
+    finally{setBusy(false)}
+  }
   function change(next) {
     onDirty?.(true)
     setTabs(next)
@@ -148,7 +149,9 @@ export function IntakeSettings({ onDirty }) {
     setBusy(true)
     setError('')
     try {
-      setTabs((await api('/intake-template', { method: 'PUT', body: { tabs: next } })).tabs)
+      const updated=await api(endpoint, { method: 'PUT', body: { tabs: next, name, revision } })
+      setTabs(updated.tabs)
+      setRevision(updated.revision)
       setDirty(false)
       onDirty?.(false)
       setSaved(true)
@@ -194,6 +197,10 @@ export function IntakeSettings({ onDirty }) {
       })
       if (blob.size > 80000)
         throw new Error('The export is too large to import. Reduce the template to below 80 KB.')
+      if (native) {
+        await shareTemplate(blob)
+        return
+      }
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
@@ -281,7 +288,7 @@ export function IntakeSettings({ onDirty }) {
           next.find((tab) => !tabs.some((old) => old.id === tab.id))?.id ?? next[0]?.id ?? null,
         )
         setPreview(null)
-        setTransferNotice('Assessment tabs imported and saved for your practice.')
+        setTransferNotice('Tabs imported into your draft.')
       }
     } catch (e) {
       setError(e.message)
@@ -289,13 +296,22 @@ export function IntakeSettings({ onDirty }) {
   }
   return (
     <section className="intake-settings settings-section">
-      <h3>Patient assessment templates</h3>
-      <p>
-        Create assessment tabs and questions inside Patient details. They appear under Assessments
-        in Add/Edit patient. These are patient questionnaires, separate from the app navigation.
-        Saved patient answers keep their original questions when you change the template.
-      </p>
-      {busy && <p role="status">Loading or saving template…</p>}
+      <div className="publish-row">
+      <Field label="Template name"><input disabled={busy} value={name} maxLength={100} onChange={e=>{setName(e.target.value);change(tabs)}}/></Field>
+      <div className="actions">
+      <button type="button" className="button secondary" disabled={busy||!dirty} onClick={()=>save()}>Save draft</button>
+      <button type="button" className="button primary" disabled={busy||!name.trim()||!tabs.some(t=>t.questions.some(q=>!q.disabled))} onClick={publish}>Publish to clinic</button>
+      </div></div>
+      <div className="actions revision-info">
+      <span>{published?'Published revision '+published:'Unpublished'}{published&&published!==revision?' · Changes in draft':''}</span>
+      <label className="tick"><input type="checkbox" disabled={busy||template.preferred} checked={preferred||template.preferred} onChange={e=>setPreferred(e.target.checked)}/>Default for new patients</label>
+      </div>
+      {busy &&
+        (!loaded ? (
+          <Loading compact label="Loading assessment templates" />
+        ) : (
+          <RefreshIndicator label="Updating template" />
+        ))}
       {error && (
         <p className="form-error" role="alert">
           {error}{' '}
@@ -304,7 +320,7 @@ export function IntakeSettings({ onDirty }) {
           </button>
         </p>
       )}
-      <fieldset disabled={busy || !loaded} className="intake-editor">
+      <fieldset hidden={!loaded} disabled={busy || !loaded} className="intake-editor">
         <div
           className="intake-tabs intake-template-tabs"
           aria-label="Assessment template tabs"
@@ -330,7 +346,7 @@ export function IntakeSettings({ onDirty }) {
             <Plus size={15} /> Add tab
           </button>
         </div>
-        <p className="intake-save-hint">Your current tab saves when you add or switch tabs.</p>
+        <p className="intake-save-hint">Switching tabs saves the draft. Publishing changes future forms only.</p>
         {tabs.map(
           (tab, index) =>
             tab.id === currentId && (
@@ -386,7 +402,7 @@ export function IntakeSettings({ onDirty }) {
                       <tr key={q.id}>
                         <td data-column="Question">
                           <Field label={`Question ${i + 1}`}>
-                            <input
+                            <textarea rows={3} className="prompt-editor"
                               value={q.label}
                               maxLength={240}
                               onChange={(e) => questionChange(tab, q.id, { label: e.target.value })}
@@ -428,6 +444,7 @@ export function IntakeSettings({ onDirty }) {
                         </td>
                         <td data-column="Settings">
                           <div className="intake-row-actions">
+                            <IntakeCheckbox checked={!q.disabled} onChange={e=>questionChange(tab,q.id,{disabled:!e.target.checked})}>Active</IntakeCheckbox>
                             <IntakeCheckbox
                               checked={q.required}
                               onChange={(e) =>
@@ -436,6 +453,9 @@ export function IntakeSettings({ onDirty }) {
                             >
                               Required
                             </IntakeCheckbox>
+<div className="prompt-buttons">
+                            <button className="icon-button" type="button" aria-label={'Move question '+(i+1)+' up'} disabled={!i} onClick={()=>moveQuestion(tab,i,-1)}><ArrowUp size={15}/></button>
+                            <button className="icon-button" type="button" aria-label={'Move question '+(i+1)+' down'} disabled={i===tab.questions.length-1} onClick={()=>moveQuestion(tab,i,1)}><ArrowDown size={15}/></button>
                             <button
                               type="button"
                               className="intake-remove-question"
@@ -449,6 +469,7 @@ export function IntakeSettings({ onDirty }) {
                             >
                               <Trash2 size={16} aria-hidden="true" />
                             </button>
+                            </div>
                           </div>
                         </td>
                       </tr>
@@ -474,7 +495,7 @@ export function IntakeSettings({ onDirty }) {
         )}
         <div className="intake-actions">
           <button type="button" className="button primary" disabled={!dirty} onClick={() => save()}>
-            <Check size={15} /> Save template
+            <Check size={15} /> Save draft changes
           </button>
         </div>
         <details className="intake-ai-options intake-template-helper">
@@ -638,13 +659,15 @@ export function IntakeSettings({ onDirty }) {
         )}
       </fieldset>
       {dirty && <p role="status">Template changes are not saved yet.</p>}
-      {saved && <p role="status">Template saved for your practice.</p>}
+      {saved && <p role="status">Draft saved. Publish when ready.</p>}
       {transferNotice && <p role="status">{transferNotice}</p>}
     </section>
   )
 }
 
 export function PatientIntakeForm({ draft, update, children, sessions = [] }) {
+  const [catalog,setCatalog]=useState([])
+  const [extra,setExtra]=useState('')
   const [active, setActive] = useState('basics')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(!draft.id)
@@ -658,22 +681,22 @@ export function PatientIntakeForm({ draft, update, children, sessions = [] }) {
   useEffect(() => {
     const form = container.current?.closest('form')
     const guard = (event) => {
-      if (!ready) {
+      if (!ready || extra.trim()) {
         event.preventDefault()
         event.stopPropagation()
-        setError('Questions could not be loaded yet. Retry loading them before saving.')
+        setError(extra.trim()?'Add or clear the patient-specific question before saving.':'Questions could not be loaded yet. Retry loading them before saving.')
       }
     }
     form?.addEventListener('submit', guard, true)
     return () => form?.removeEventListener('submit', guard, true)
-  }, [ready])
+  }, [ready,extra])
   useEffect(() => {
-    if (draft.id) return
     let alive = true
     api('/intake-template')
       .then((template) => {
         if (alive) {
-          update('intake', { ...empty(), tabs: template.tabs })
+          setCatalog(template.forms)
+          if(!draft.id)update('intake', prev=>prev.tabs.length?prev:{ ...empty(), tabs: template.tabs },false)
           setReady(true)
         }
       })
@@ -687,8 +710,32 @@ export function PatientIntakeForm({ draft, update, children, sessions = [] }) {
       alive = false
     }
   }, [draft.id, update])
+  function include(form) {
+    if(!form)return
+    try{
+     const tabs=importTabs(intake.tabs,form.tabs,'append')
+     update('intake',{...intake,tabs})
+     setActive(tabs.find(t=>!intake.tabs.some(old=>old.id===t.id))?.id||active)
+     setError('')
+    }catch(e){setError(e.message)}
+  }
+  function supplement(){
+    const tabs=structuredClone(intake.tabs)
+    let target=tabs.find(t=>t.title==='Individual questions')
+    if(!target){
+      target=tabs.length>=10?tabs.find(t=>t.id===activeAssessment)||tabs[0]:{id:uid(),title:'Individual questions',questions:[]}
+      if(!tabs.includes(target))tabs.push(target)
+    }
+    if(target.questions.some(q=>q.label.trim().toLowerCase()===extra.trim().toLowerCase()))return setError('That question already exists.')
+    target.questions.push({id:uid(),label:extra.trim(),type:'text',options:[],required:false})
+    update('intake',{...intake,tabs});setActive(target.id);setExtra('');setError('')
+  }
   function answer(q, value) {
-    update('intake', { ...intake, answers: { ...intake.answers, [q.id]: value }, summary: '' })
+    update('intake', (current) => ({
+      ...current,
+      answers: { ...current.answers, [q.id]: value },
+      summary: '',
+    }))
   }
   async function latest() {
     if (
@@ -741,17 +788,13 @@ export function PatientIntakeForm({ draft, update, children, sessions = [] }) {
             <h3 id="patient-assessments-title">Assessments</h3>
             <p>Questionnaires for this patient, using your practice's assessment templates.</p>
           </div>
-          {loading && (
-            <div className="intake-loading" role="status" aria-label="Loading assessment questions">
-              <div className="intake-loading-label">
-                <LoaderCircle size={17} className="spin" aria-hidden="true" />
-                <span>Getting questions ready</span>
-              </div>
-              <div className="intake-skeleton-row" aria-hidden="true" />
-              <div className="intake-skeleton-row" aria-hidden="true" />
-              <div className="intake-skeleton-row" aria-hidden="true" />
-            </div>
-          )}
+          {loading && <Loading compact label="Loading assessment questions" />}
+          {catalog.length>0&&<div className="actions add-forms">
+            <Field label="Add published questions"><Select value="" onChange={e=>include(catalog.find(t=>t.form_id===e.target.value))}><option value="">Select a template</option>{catalog.map(t=><option key={t.form_id} value={t.form_id}>{t.name}</option>)}</Select></Field>
+          </div>}
+          {ready&&<details className="supplement"><summary>Add a patient-specific question <ChevronDown size={16}/></summary>
+           <div className="actions"><input className="pm-search" aria-label="Patient-specific question" placeholder="Question for this patient only" maxLength={240} value={extra} onChange={e=>setExtra(e.target.value)}/><button type="button" className="button secondary" disabled={!extra.trim()} onClick={supplement}>Add question</button></div>
+          </details>}
           {assessmentTabs.length > 0 && (
             <div
               className="intake-tabs patient-assessment-tabs"
@@ -776,7 +819,7 @@ export function PatientIntakeForm({ draft, update, children, sessions = [] }) {
               hidden={activeAssessment !== tab.id}
               onInvalidCapture={() => setActive(tab.id)}
             >
-              <h4 className="patient-assessment-title">{tab.title}</h4>
+              <h4 className="visually-hidden">{tab.title}</h4>
               <table className="intake-table intake-patient-table">
                 <caption className="visually-hidden">{tab.title} questions and answers</caption>
                 <thead>
@@ -885,6 +928,7 @@ export function PatientIntakeForm({ draft, update, children, sessions = [] }) {
 
 function IntakeSummary({ draft, update, sessions }) {
   const [context, setContext] = useState(() => patientSummaryContext(draft, sessions))
+  const [reviewed, review]=useState(false)
   const [generated, setGenerated] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -898,7 +942,9 @@ function IntakeSummary({ draft, update, sessions }) {
         method: 'POST',
         body: { topic: 'Patient intake summary', context, mode: 'summary', consented: true },
       })
-      update('intake', { ...intake, summary: formatPatientSummary(response) })
+      // A late response must never replace answers edited while the request was in flight.
+      const summary = formatPatientSummary(response)
+      update('intake', (current) => (current === intake ? { ...current, summary } : current))
       setGenerated(true)
     } catch (e) {
       setError(e.message)
@@ -909,22 +955,6 @@ function IntakeSummary({ draft, update, sessions }) {
   return (
     <section className="intake-summary-editor">
       <h3>Patient assessment summary</h3>
-      <p>Generate a brief clinical summary, review it below, then save the patient.</p>
-      <div className="intake-summary-action">
-        <button
-          type="button"
-          className="button secondary"
-          disabled={busy || context.trim().length < 10 || context.length > 200000}
-          onClick={generate}
-        >
-          {busy ? <LoaderCircle size={16} className="spin" /> : <ClipboardList size={16} />}
-          {busy ? 'Generating summary…' : 'Generate summary'}
-        </button>
-        <p>
-          Uses the clinical profile, assessment answers and visit notes. Clicking Generate sends
-          this information to Gemini; name, contact and payment fields are excluded.
-        </p>
-      </div>
       {generated && <p role="status">Summary generated. Review it below, then save the patient.</p>}
       <Field label="Summary for patient profile">
         <textarea
@@ -936,21 +966,33 @@ function IntakeSummary({ draft, update, sessions }) {
       </Field>
       <details className="intake-ai-options intake-summary-context">
         <summary>
-          Review information shared <ChevronDown size={16} aria-hidden="true" />
+          Draft a summary with Gemini <ChevronDown size={16} aria-hidden="true" />
         </summary>
-        <p>Remove any identifying information within clinical notes if needed.</p>
+        <p>Review the exact information below and remove identifiers. The summary is only a draft for your clinical review.</p>
         <Field label="Clinical information to share">
           <textarea
             rows={5}
             maxLength={200000}
             value={context}
-            onChange={(event) => setContext(event.target.value)}
+            onChange={(event) => {review(false);setContext(event.target.value)}}
           />
         </Field>
+        <label className="tick"><input type="checkbox" checked={reviewed} onChange={e=>review(e.target.checked)}/>I reviewed the text, removed identifiers and have permission to share it with Gemini.</label>
+      <div className="intake-summary-action">
+        <button
+          type="button"
+          className="button secondary"
+          disabled={!reviewed || busy || context.trim().length < 10 || context.length > 200000}
+          onClick={generate}
+        >
+          {busy ? <LoaderCircle size={16} className="spin" /> : <ClipboardList size={16} />}
+          {busy ? 'Generating summary…' : 'Generate summary'}
+        </button>
+      </div>
       </details>
       {context.length > 200000 && (
         <p className="form-error">
-          This record is too large for one AI request. Open Review information shared to shorten it.
+          This record is too large for one AI request. Shorten the text in Draft a summary with Gemini.
         </p>
       )}
       {error && (
@@ -965,15 +1007,14 @@ function IntakeSummary({ draft, update, sessions }) {
 
 export function IntakeProfile({ patient, onEdit }) {
   const intake = patient.intake
-  if (!intake?.tabs?.some((tab) => tab.questions.length > 0)) return null
+  const answered=intake?.tabs?.some(tab=>hasIntakeAnswer(intake,tab))
+  if(!answered&&!intake?.summary)return null
   const points = compactSummary(intake)
   return (
     <section className="panel intake-profile">
       <div className="intake-profile-heading">
         <h2>Assessment snapshot</h2>
-        <button className="button secondary" onClick={onEdit}>
-          Edit assessment
-        </button>
+        {onEdit&&<button className="button secondary" onClick={onEdit}>Edit assessment</button>}
       </div>
       {intake.summary ? (
         <div className="intake-snapshot">
@@ -989,7 +1030,8 @@ export function IntakeProfile({ patient, onEdit }) {
       ) : (
         <p>No summary saved yet. Edit the assessment to add one.</p>
       )}
-      <details className="intake-answer-details">
+      {intake.summary&&!profileSummary(intake).startsWith('Answer overview')&&!/^Answer overview/.test(intake.summary)&&intake.summary.length>points.join(' ').length+15&&<details className="intake-answer-details"><summary>Full clinical summary <ChevronDown size={16}/></summary><p style={{whiteSpace:'pre-line'}}>{intake.summary}</p></details>}
+      {answered&&<details className="intake-answer-details">
         <summary>
           View assessment answers <ChevronDown size={16} aria-hidden="true" />
         </summary>
@@ -1018,7 +1060,7 @@ export function IntakeProfile({ patient, onEdit }) {
               </table>
             </section>
           ))}
-      </details>
+      </details>}
     </section>
   )
 }
