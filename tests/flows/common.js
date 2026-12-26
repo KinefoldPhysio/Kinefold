@@ -28,3 +28,29 @@ export async function nav(page,key){
  await page.evaluate(k=>location.hash='/'+k,key)
  await expect(page.locator('[aria-current=page][href="#/'+key+'"]').first()).toBeAttached()
 }
+
+export async function call(page,path,method='GET',data){
+ const token=await page.evaluate(()=>JSON.parse(sessionStorage.getItem('pm-sandbox')).access_token)
+ const result=await page.request.fetch('/api/'+path,{method,headers:{Authorization:'Bearer '+token},data})
+ expect(result.ok(),path+' returned '+result.status()).toBe(true)
+ return result.status()===204?null:result.json()
+}
+export async function createCaseload(page){
+ const {practice,member}=await call(page,'access')
+ const hours=Object.fromEntries(Array.from({length:7},(_,i)=>[i,['08:00','19:00']]))
+ const {name,zone,address,phone,partnership,faq,reminder_hours,reminders}=practice
+ await call(page,'practice','PUT',{name,zone,address,phone,partnership,faq,reminder_hours,reminders,hours})
+ const patients=[]
+ for(const [index,label] of ['Riley Hart','Alex Lee','Chris Park','Robin James'].entries()){
+  patients.push(await call(page,'patients','POST',{name:label,phone:'+1202555012'+index,practitioner:member.id,condition:'Shoulder review',assessment:'Patient goal recorded',contact_allowed:true}))
+ }
+ const {today}=await call(page,'day')
+ const appointments=[]
+ for(const [index,status] of ['pending','confirmed','completed','arrived'].entries()){
+  const data={day:today,time:['09:00','10:00','11:30','16:00'][index],duration:index===0?45:60,patient_id:patients[index].id,practitioner:member.id,status,service:index===0?'Initial visit':'Follow-up'}
+  appointments.push(...await call(page,'appointments','POST',data))
+ }
+ await page.reload()
+ await expect(page.locator('.pm-frame')).toBeVisible()
+ return {today,patients,appointments,member,practice}
+}

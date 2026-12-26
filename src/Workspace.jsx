@@ -11,12 +11,16 @@ import {signOutDevice} from './lib/supabase'
 import {tap} from './platform/runtime'
 import './clinic/shell.css'
 
+const Day=lazy(()=>import('./clinic/Day'))
+const Calendar=lazy(()=>import('./clinic/Calendar'))
 const Patients=lazy(()=>import('./clinic/Patients'))
 const Forms=lazy(()=>import('./clinic/Forms'))
-import {Users,ClipboardList} from 'lucide-react'
+import {Users,ClipboardList,CalendarDays,Sun} from 'lucide-react'
 import {patientMatcher} from './lib/practice'
 function pages(rights){
  return [
+ ['day','My Day',Sun,Day],
+ ['calendar','Calendar',CalendarDays,Calendar],
  ['patients','Patients',Users,Patients],
  rights.admin&&['assessments','Assessments',ClipboardList,Forms],
  ['team','Team',UsersRound,Team],
@@ -41,6 +45,8 @@ function Office({value,context,notice,dismiss,refreshing}){
  const rights=permissions(member)
  const records=useResource('/records',context.revision)
  const [searchState,search]=useState({})
+ const [now,setNow]=useState(Date.now)
+ useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),30000);return ()=>clearInterval(id)},[])
  const links=pages(rights)
  const [route,setRoute]=useState(locationRoute)
  const [launcher,open]=useState('')
@@ -78,7 +84,7 @@ function Office({value,context,notice,dismiss,refreshing}){
  },[route,guards,dismiss])
  useEffect(()=>{document.title=title+' · '+practice.name},[title,practice.name])
  const nav=([path,label,Icon])=><a key={path} href={'#/'+path} className={selected[0]===path?'on':''} aria-current={selected[0]===path?'page':undefined} title={label} aria-label={label}><Icon size={19} strokeWidth={1.85}/><span>{label}</span></a>
- return <Practice.Provider value={{...value,...context,route,rights,records,searchState,search}}>
+ return <Practice.Provider value={{...value,...context,route,rights,records,searchState,search,now}}>
  <div className={'app-shell pm-frame'+(compact?' collapsed':'')}>
  <aside className="pm-rail">
  <div><Brand/><button className="icon-button" aria-label={compact?'Expand menu':'Collapse menu'} onClick={()=>collapse(v=>!v)}><PanelLeft size={17}/></button></div>

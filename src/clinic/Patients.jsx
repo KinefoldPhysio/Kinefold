@@ -1,5 +1,5 @@
 import {useCallback,useState} from 'react'
-import {Archive,ArrowLeft,ChevronDown,FileClock,Phone,Plus,Search,Trash2,Users} from 'lucide-react'
+import {CalendarPlus,Archive,ArrowLeft,ChevronDown,FileClock,Phone,Plus,Search,Trash2,Users} from 'lucide-react'
 import {canRead,clinicianList} from '../lib/roles'
 import {api} from '../lib/api'
 import {possibleDuplicates,directoryRows} from '../lib/practice'
@@ -130,7 +130,7 @@ function Profile({p,data}){
  <a href="#/patients" className="back-action"><ArrowLeft size={16}/>All patients</a>
  <div className="pm-title"><div className="patient-title"><Avatar name={p.name} large/><div><h1>{p.name}</h1>
  <p>{[p.archived?'Archived':'',p.age!=null?p.age+' years':'',team.find(m=>m.id===p.practitioner)?.name].filter(Boolean).join(' · ')}</p></div></div>
- <div className="actions"><button className="button secondary" onClick={edit}>Edit patient</button></div>
+ <div className="actions">{!p.archived&&(clinical||rights.desk)&&<a className="button secondary" href={'#/calendar/new/'+p.id}><CalendarPlus size={16}/>Appointment</a>}<button className="button secondary" onClick={edit}>Edit patient</button></div>
  </div>
  {clinical&&(p.condition||p.pain_management)&&<div className="chief">{p.condition&&<strong>{p.condition}</strong>} {p.pain_management&&<p>Pain management plan · {p.pain_management}</p>}</div>}
  {last?.plan&&<div className="reminder"><strong>Next session reminder</strong><p>{last.plan}</p></div>}

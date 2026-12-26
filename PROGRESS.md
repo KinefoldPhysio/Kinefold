@@ -28,3 +28,13 @@
 - Added pm.visits, pm.charges and pm.appointment_links to support archival transfer and subsequent scheduling and clinical flows. A new read-only importer compares both directions in PostgreSQL. Requires one verified destination founder, no existing staff, invitations or records and the expected source schema and doctor. Failure or default dry run rolls back all writes. Credentials never transferred. See docs/IMPORT.md.
 - API/SQL tests passed for identity, patient forms and a synthetic original schema mapped to the new practice. Tested failure on unexpected column, incorrect owner/email and repeat import. Production build and typecheck passed. Resolved two lint-only React export warnings. Subsequent edits will be rechecked at final regression. No production data accessed or moved.
 - M3 next. Continue within the new project only.
+
+## M3a • Scheduling and personalized day, in progress
+
+- Calendar SQL and API implement UTC appointments, local-time recurrence with atomic conflict rollback, treatment rooms, private rental access, blocked time, attendance status and clinician hours. Scheduling tests passed for overlap, recurring visits, DST, separation of renters and multiple clinics. A partial-update default reset confirmed appointments. Fixed and covered room and status updates.
+- My Day, patient previews, visits, room settings, day/week/month views, practitioner filtering and drag confirmation in browser QA. Fixed missing roster reference and enabled no-undef lint. React compiler generated an unconditional null read of the pending drag value in a production build. Disabled the optional Babel compiler and guarded the handler. Verify flows and compare builds. Next Google calendar connections and conflict-safe sync.
+
+## M3a • Calendar core passed
+
+- Browser registration → room → patient → weekly booking → reschedule → conflict warning → change of view passed on desktop, mobile, tablet and iPhone-sized WebKit. Desktop test drags an event, confirms, verifies its time and prior confirmation status. Visual review corrected week label, centered selected day, adjusted mobile viewport and kept notifications above the time grid. Sandbox build 13.47 s with compiler, 2.40 s without on this machine. No device hardware tests yet.
+- M3b Google integration in progress. Dedicated encrypted server credentials, PKCE with browser binding, per-user calendar visibility, explicit scope elevation and write intent. Use provider fakes for tests and document actual connection requirements.

@@ -1,3 +1,4 @@
+import {bookingRoutes} from './booking.js'
 import {recordRoutes,formRoutes} from './records.js'
 import express from 'express'
 import cors from 'cors'
@@ -65,6 +66,7 @@ export function createApp({database,verify,publicRoutes,source,clinicalAssistant
   const route=routes(app,database)
   identityRoutes(app,database,route)
   recordRoutes(route)
+  bookingRoutes(route)
   formRoutes(route,source)
   app.post('/api/clinical-assistant',rateLimit({windowMs:60000,limit:3,keyGenerator:req=>req.actor.id,message:{error:'Please wait a minute and try again.'}}),async(req,res)=>{
     await scope(database,req.actor.id,'clinical',async()=>{})
@@ -96,6 +98,14 @@ export function createApp({database,verify,publicRoutes,source,clinicalAssistant
     if (error instanceof SyntaxError && error.status === 400)
       return res.status(400).json({ error: 'Invalid JSON request.' })
     if(error.code==='42501') return res.status(403).json({error:'This action is unavailable for your account.'})
+    const bookingIssue={
+      P1002:'Choose a current patient assigned to this practitioner.',
+      P1003:'This time is outside clinic or practitioner hours. Try an available time.',
+      P1004:'The room is unavailable or outside the host clinic’s hours.',
+      P1010:'This appointment already has a visit note. Review the note before rescheduling or cancelling.',
+      '23P01':'The patient, practitioner or room is already booked. No changes were saved.'
+    }[error.code]
+    if(bookingIssue)return res.status(409).json({error:bookingIssue})
     if(['23505','23P01','40001','40P01'].includes(error.code))return res.status(409).json({error:'A matching record or conflicting change exists. Refresh and try again.'})
     if(['23503','23514','23502','22003','22007','22008','22P02'].includes(error.code))return res.status(400).json({error:'Check the selected record, dates and values.'})
     if(debug&&!(error instanceof HttpError))console.warn('local_failure',error.code,error.position,error.stack?.split('\n').filter(line=>line.includes('file:///')).slice(0,3))

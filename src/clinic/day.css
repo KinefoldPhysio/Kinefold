@@ -1,0 +1,52 @@
+.day-screen{gap:28px}
+.day-spread{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,1fr);gap:22px;align-items:start}
+.day-spread>*{min-width:0}
+.day-schedule.sheet{padding:0;overflow:hidden}
+.day-header,.compact-link,.timeline-item,.quiet-state,.work-toggle{display:flex;align-items:center;gap:12px}
+.day-header{justify-content:space-between;flex-wrap:wrap}
+.day-header>div{min-width:0;overflow-wrap:anywhere}
+.day-header small{display:block;margin:4px 0}
+.day-schedule>.day-header{padding:20px var(--pm-space) 16px;border-bottom:1px solid var(--pm-rule)}
+.day-schedule .empty{padding:52px 24px}
+.compact-link{color:var(--pm-brand);background:none;font-weight:530;font-size:14px;gap:4px;min-height:40px}
+.timeline-item,.work-toggle{width:100%;background:none;color:var(--pm-ink);text-align:left}
+.timeline-item{padding:16px var(--pm-space);gap:16px;min-height:80px}
+.timeline-item+.timeline-item,.task-group+.task-group{border-top:1px solid var(--pm-rule)}
+.timeline-item:hover,.work-toggle:hover{background:var(--pm-base)}
+.visit-clock{display:grid;gap:4px;font-variant-numeric:tabular-nums;flex:0 0 68px}
+.visit-clock strong,.work-toggle strong{font-size:14px;font-weight:520}
+.visit-line{width:3px;align-self:stretch;min-height:36px;border-radius:8px;background:var(--line)}
+.muted-entry .visit-line{background:var(--pm-rule)}
+.muted-entry .row-detail{color:var(--pm-dim)}
+.timeline-next .visit-clock strong,.timeline-next .row-detail strong{color:var(--pm-brand);font-weight:640}
+.event-arrow{color:var(--pm-dim)}
+.day-links,.day-tasks{padding-block:22px 6px}
+.day-links h2,.day-tasks h2{margin-bottom:8px}
+.work-toggle{min-height:56px;padding:8px 0}
+.work-toggle strong{flex:1}
+.work-toggle svg{color:var(--pm-dim)}
+.work-toggle span{font-size:14px;font-weight:600}
+.work-toggle[aria-expanded=true] svg:last-child{transform:rotate(90deg)}
+.task-group .timeline-item{padding:12px 0;gap:10px}
+.task-group .appt-status{display:none}
+.task-group .timeline-item .row-detail small{font-size:12px}
+.task-group .pm-row{padding:10px 0}
+.quiet-state{font-size:14px;color:var(--pm-dim);padding:12px 0 18px}
+.quiet-state svg{color:var(--pm-brand)}
+.upcoming-preview .preparation{border-top:1px solid var(--pm-rule);padding-top:16px}
+@media(max-width:1120px){.day-spread{grid-template-columns:minmax(0,1fr)}.day-spread>aside{grid-template-columns:1fr 1fr;align-items:start}}
+@media(max-width:680px){
+ .day-spread>aside{grid-template-columns:1fr}
+ .day-screen>.pm-title>.actions{width:100%;gap:8px}
+ .day-screen>.pm-title .button{flex:1;padding-inline:8px}
+ .day-screen{gap:18px}
+ .timeline-item{display:grid;grid-template-columns:62px 3px minmax(0,1fr) 16px;gap:5px 10px;padding:14px}
+ .visit-clock{grid-area:1/1/3/2;align-self:start;gap:3px}
+ .visit-line{grid-area:1/2/3/3}
+ .timeline-item .appt-status{grid-column:3;font-size:12px}
+ .timeline-item .row-detail{grid-area:1/3/2/4}
+ .timeline-item .event-arrow{grid-area:1/4/3/5}
+ .day-header .choice button{padding:6px 9px}
+ .day-schedule>.day-header{padding:14px}
+ .day-header h2,.day-tasks h2,.day-links h2{font-size:17px}
+}
