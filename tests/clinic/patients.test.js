@@ -28,7 +28,7 @@ test('front desk can register but cannot retrieve or modify private clinical fie
  }
  await a.patch(path,{version:2,cover:a.id,assessment:'overwritten'}).expect(403)
  await a.patch(path,{version:2,cover:junior.id}).expect(200)
- const before=(await junior.get('records').expect(200)).body.patients[0]
+ const before=(await junior.get('records?view=chart&patient='+row.id).expect(200)).body.patients[0]
  assert.deepEqual(before.intake,intake)
  await junior.patch(path,{version:3,assessment:'Edited'}).expect(200)
  assert.equal((await senior.get(path+'/history')).body[0].content.assessment,'Confidential')

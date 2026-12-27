@@ -1,3 +1,4 @@
+import {chartFields as fields,recordView,preparation} from './record-views.js'
 import {z} from 'zod'
 import {patientSchema,uuid} from './validation.js'
 import {templateFileSchema,templateSchema,summarizeIntake} from './intake.js'
@@ -6,7 +7,6 @@ import {HttpError} from './errors.js'
 
 const person=patientSchema.extend({practitioner:uuid,cover:uuid.nullable().default(null),contact_allowed:z.boolean().default(false)})
 const patch=person.partial().extend({version:z.int().positive()})
-const fields=['condition','referred_by','symptoms','imaging_findings','assessment','pain_management','underlying_conditions','medication','history','goals','intake']
 const administrative=['name','phone','age','archived','practitioner','cover','contact_allowed']
 const project=(list,data)=>list.filter(k=>Object.hasOwn(data,k))
 export async function savePatient({db,rights,me,body,params}){
@@ -35,15 +35,8 @@ export async function savePatient({db,rights,me,body,params}){
  return row
 }
 export function recordRoutes(route){
- route('get','/records',null,async({db,rights})=>{
-  const patients=await db.rows('select * from patients order by lower(name),id')
-  if(!rights.clinical)return {patients,sessions:[],links:[]}
-  const charts=await db.rows('select id,'+fields.join(',')+' from charts')
-  const map=new Map(charts.map(c=>[c.id,c]))
-  const sessions=await db.rows('select v.*,c.amount_cents,c.collected_cents,jsonb_array_length(c.parts) as payment_count,c.payment_received,c.method,c.paid_at,c.id as charge_id,c.version as charge_version from visits v left join charges c on c.visit_id=v.id and c.org_id=v.org_id order by v.session_date desc,v.created_at desc')
-  const links=await db.rows('select calendar_id,event_id,patient_id,source,matched_event_name,matched_patient_name from appointment_links')
-  return {patients:patients.map(p=>({...p,...map.get(p.id)})),sessions,links}
- })
+ route('get','/records',null,recordView)
+ route('get','/appointments/:id/prepare','clinical',preparation)
  route('post','/patients',null,savePatient)
  route('patch','/patients/:id',null,savePatient)
  route('delete','/patients/:id','remove',async({db,params,body})=>{

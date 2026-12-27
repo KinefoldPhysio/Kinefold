@@ -22,6 +22,7 @@ const Calendar=lazy(()=>import('./clinic/Calendar'))
 const Patients=lazy(()=>import('./clinic/Patients'))
 const Forms=lazy(()=>import('./clinic/Forms'))
 import {ChartNoAxesCombined,PackageOpen,ReceiptText,Users,Banknote,MessageSquare,NotebookPen,ClipboardList,CalendarDays,Sun} from 'lucide-react'
+import {recordsPath} from './lib/record-scope'
 import {patientMatcher} from './lib/practice'
 function pages(rights){
  return [
@@ -43,20 +44,19 @@ function locationRoute(){return location.hash.slice(2).split('?')[0]||'day'}
 
 function Launcher({links,close,search}){
  const ctx=usePractice()
- const patients=ctx.records?.value?.patients||[]
  const [q,setQ]=useState('')
+ const results=useResource(search&&q.trim()?'/records?view=search':null,ctx.revision)
+ const patients=results.value?.patients||[]
  const term=q.trim().toLowerCase()
  const matches=[...links.filter(([,label])=>label.toLowerCase().includes(term)),...(term&&search?patients.filter(patientMatcher(q)).slice(0,8).map(p=>['patients/'+p.id,p.name+' · '+(p.phone||'No phone')+(p.archived?' · Archived':''),Users]):[])]
  return <Dialog title={search?'Find anything':'More'} onClose={close} focusField={search}>
  {search&&<input className="pm-search" aria-label="Search workspace" value={q} onChange={e=>setQ(e.target.value)} placeholder="Patient, phone or page" onKeyDown={e=>{if(e.key==='Enter'&&matches.length===1){go('/'+matches[0][0]);close()}}}/>}
- <div className="launcher">{matches.length===0&&<p>No matches. Try a shorter search.</p>}{matches.map(([key,label,Icon])=><a href={'#/'+key} key={key} onClick={close}><Icon size={18}/>{label}</a>)}</div>
+ <div className="launcher">{results.loading&&<Loading compact label="Searching patients"/>}<Warning error={results.error} retry={results.retry}/>{!results.loading&&!results.error&&matches.length===0&&<p>No matches. Try a shorter search.</p>}{matches.map(([key,label,Icon])=><a href={'#/'+key} key={key} onClick={close}><Icon size={18}/>{label}</a>)}</div>
  </Dialog>
 }
 function Office({value,context,notice,dismiss,refreshing}){
  const {member,practice}=value
  const rights=permissions(member)
- const records=useResource('/records',context.revision)
- const google=useResource(rights.clinical?'/google':null,context.revision)
  const [searchState,search]=useState({})
  const [now,setNow]=useState(Date.now)
  useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),30000);return ()=>clearInterval(id)},[])
@@ -67,7 +67,9 @@ function Office({value,context,notice,dismiss,refreshing}){
  const main=useRef(null)
  const key=route.split('/')[0]
  const selected=links.find(([path])=>path===key)||links[0]
- const [,title,,Screen]=selected
+ const [section,title,,Screen]=selected
+ const records=useResource(recordsPath(key===section?route:section),context.revision)
+ const google=useResource(rights.clinical&&['day','calendar','settings'].includes(section)?'/google':null,context.revision)
  const dock=links.length>5?links.slice(0,4):links
  const more=dock.length<links.length
  const active=links.indexOf(selected)

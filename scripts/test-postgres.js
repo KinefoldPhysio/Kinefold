@@ -127,7 +127,12 @@ try{
  await Promise.allSettled([backend?.close(),rootClient?.end(),restore?.end()])
  if(started||initialized){
    try{await pgTool('pg_ctl',['-D',instance,'-w','-m','fast','stop']);started=false}
-   catch{if(started)throw Error('Failed to stop the isolated PostgreSQL test server in '+dir)}
+   catch{
+    if(started){
+      console.error('Failed to stop the isolated PostgreSQL test server in '+dir)
+      process.exitCode=1
+    }
+   }
  }
  const target=await realpath(dir)
  if(!started&&target===dir&&dirname(target)===root&&/^test-postgres-[a-zA-Z0-9]+$/.test(basename(target)))

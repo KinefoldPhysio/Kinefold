@@ -142,13 +142,20 @@ export function bookingRoutes(route){
    const data=await getCalendar(db,today,today,practice)
    const pending=await db.rows("select * from appointments where status='pending' and ends_at>now() and starts_at<now()+interval '2 days' order by starts_at")
    const missing=rights.clinical?await db.rows("select a.* from appointments a where a.status='completed' and a.practitioner=$1 and pm.treat(a.patient_id) and not exists(select from visits where appointment_id=a.id) order by a.starts_at desc",[me.id]):[]
-   const next=await db.rows("select distinct on(patient_id) patient_id,starts_at from appointments where status in ('confirmed','pending','arrived') and ends_at>now() order by patient_id,starts_at")
+   const drafts=rights.clinical?await db.rows("select id,patient_id,session_date from visits where status='draft' and practitioner=$1 order by session_date desc,created_at desc",[me.id]):[]
+   const due=rights.clinical?await db.rows(`select v.patient_id,v.follow_up,v.id from
+   (select distinct on(patient_id) id,patient_id,practitioner,follow_up from visits
+    where status='complete' order by patient_id,session_date desc,created_at desc,id desc) v
+    join patients p on p.id=v.patient_id
+    where v.practitioner=$1 and v.follow_up<=$2 and not p.archived and not exists(
+     select 1 from appointments a where a.patient_id=v.patient_id and a.status in ('confirmed','pending','arrived') and a.ends_at>now())
+    order by v.follow_up,v.id`,[me.id,today]):[]
    const overdue=await db.rows("select * from appointments where ends_at<now() and ends_at>=now()-interval '7 days' and status in('pending','confirmed','arrived') order by starts_at desc")
    const changes=await db.rows("select r.id,r.patient_id,r.kind,r.channel,r.selected,r.created_at,r.previous_start,a.practitioner from change_requests r join appointments a on a.id=r.appointment_id where r.state='pending' order by r.created_at")
    const replies=await db.rows("select patient_id,updated_at from conversations where needs_reply order by updated_at")
    const stock=rights.admin?await db.rows("select id,name,lot,location,quantity,unit,reorder_at,expires_on,service_due from stock_items where not archived and (quantity<=reorder_at or (quantity>0 and (expires_on<=$1::date+30 or service_due<=$1::date+30))) order by name,lot",[today]):[]
    const bills=rights.admin?await db.rows("select id,title,next_due from cost_rules where active and next_due<=$1 order by next_due,title",[today]):[]
    const rent=rights.admin?await db.rows("select a.name,a.id,r.month from agreements a join rent_payments r on r.agreement_id=a.id where a.org_id=pm.org() and r.state='pending' order by r.month"):[] 
-   return {...data,pending,missing,overdue,next,today,changes,replies,stock,bills,rent}
+   return {...data,pending,missing,overdue,drafts,due,today,changes,replies,stock,bills,rent}
  })
 }

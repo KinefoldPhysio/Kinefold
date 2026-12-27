@@ -97,3 +97,8 @@ Use actual collection dates and expense dates. Show rent separately, no duplicat
 3. Configure separate Android and iOS app identifiers, native styling and safe release gates, then build locally with the available SDK. Check touch devices and native interactions separately from browser simulations.
 4. Verify repository status, lint and type coverage. Complete cross-browser and accessibility QA for main roles, empty/data/error states, phone/tablet/desktop and light/dark. Recheck original project snapshots. Document run, backup/restore, migration, deployment, external inputs and exact remaining limits.
 
+
+## Record projections before M9b
+
+The unfiltered endpoint sent 2,439,330 bytes on an isolated fixture of 200 patients and 2,000 visits even on pages with no need for clinical history. Replace that endpoint with strict, RLS-aware query shapes. Default to a registration roster without clinical or financial fields. Patient and visit routes must identify one chart. Preserve duplicate detection on edit using a separate minimal list of names and phone numbers. Return signed visit date and open balance totals for directory sorting, and narrow appointment previews to the relevant visit, previous visit and draft count. Settings, team, operations and reports should issue no general patient request. Search should look up minimal authorized fields when opened. Repeat the same fixture and verify that no scope returns another patient’s clinical details. No historical data or permissions are removed.
+

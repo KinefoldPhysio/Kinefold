@@ -42,7 +42,7 @@ function Agenda({data,records}){
  const google=useResource(active?'/google/events?from='+data.today+'&to='+data.today:null,ctx.revision)
  const [mode,change]=useState(rights.clinical?'mine':'all')
  const mine=mode==='mine'
- const {patients,sessions}=records
+ const {patients}=records
  const people=new Map(patients.map(p=>[p.id,p]))
  const visible=a=>!mine||a.practitioner===member.id
  const appointments=data.appointments.filter(visible)
@@ -51,11 +51,7 @@ function Agenda({data,records}){
  const patient=next&&people.get(next.patient_id)
  const overdue=data.overdue.filter(visible)
  const pending=data.pending.filter(visible)
- const drafts=sessions.filter(s=>s.status==='draft'&&s.practitioner===member.id)
- const last=new Map()
- const scheduled=new Set(data.next.map(n=>n.patient_id))
- for(const s of sessions)if(s.status==='complete'&&!last.has(s.patient_id))last.set(s.patient_id,s)
- const due=[...last.values()].filter(s=>s.follow_up&&s.follow_up<=data.today&&!scheduled.has(s.patient_id)&&!people.get(s.patient_id)?.archived&&s.practitioner===member.id)
+ const {drafts,due}=data
  const outstanding=data.missing
  const changes=data.changes||[]
  const replies=data.replies||[]
@@ -78,7 +74,7 @@ function Agenda({data,records}){
  {!g.events.length&&!g.failed.length&&<p>No additional Google events.</p>}
  {g.events.map(e=><Row key={e.calendar+e.event_id} title={e.title} sub={(e.allDay?'All day':ampm(timeOf(e.start,practice.zone)))+' · '+e.provider} onClick={()=>open({...e,remote:true})}/>)}
  </>}</Result></section>}
- {patient&&canRead(patient,ctx)&&<section className="sheet stack upcoming-preview"><div className="day-header"><div><small>Up next · {ampm(timeOf(next.starts_at,practice.zone))}</small><h2>{patient.name}</h2></div><button className="button secondary" onClick={()=>open(next)}>Prepare <ArrowUpRight size={16}/></button></div><ClinicalPreview person={patient} item={next} sessions={sessions}/></section>}
+ {patient&&canRead(patient,ctx)&&<section className="sheet stack upcoming-preview"><div className="day-header"><div><small>Up next · {ampm(timeOf(next.starts_at,practice.zone))}</small><h2>{patient.name}</h2></div><button className="button secondary" onClick={()=>open(next)}>Prepare <ArrowUpRight size={16}/></button></div><ClinicalPreview person={patient} item={next}/></section>}
  </div>
  <aside className="stack">
  <section className="sheet day-tasks">

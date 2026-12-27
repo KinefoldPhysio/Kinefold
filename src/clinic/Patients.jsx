@@ -89,15 +89,15 @@ function Directory({data}){
  <div className="directory-tools">
  <div className="pm-query"><Search size={17}/><input type="search" className="pm-search" aria-label="Search patients" placeholder={rights.clinical?'Name, phone or diagnosis':'Name or phone number'} value={q} onChange={e=>search({...searchState,q:e.target.value})}/></div>
  <Choice label="Patient status" value={archived} onChange={archived=>search({...searchState,archived})} items={[['active','Active'],['archive','Archived']]}/>
- {rights.clinical&&<Field label="View"><Select value={sort} onChange={e=>search({...searchState,sort:e.target.value})}><option value="name">Name</option><option value="latest">Most recent</option><option value="new">No visits</option><option value="pending">Unpaid visits</option></Select></Field>}
+ {rights.clinical&&<Field label="View"><Select value={sort} onChange={e=>search({...searchState,sort:e.target.value})}><option value="name">Name</option><option value="latest">Most recent</option><option value="new">No visits</option>{rights.payments&&<option value="pending">Unpaid visits</option>}</Select></Field>}
  </div>
  <div className="sheet directory">
  {!rows.length?<Empty icon={Users} title={q?'No matching patients':archived==='archive'?'No archived patients':sort==='name'?'No patients yet':'No patients in this view'}>{q?'Search by name or phone.':member.job==='junior'?'Your assigned patients will appear here.':'New registrations and assignments appear here.'}</Empty>:<>
  <div className="directory-head"><span>Patient</span><span>Phone</span><span>Practitioner</span>{rights.clinical&&<span>Last visit</span>}</div>
- {rows.slice(0,limit).map(({person:p,records},i)=><a href={'#'+recordPath(p)} className="person" key={p.id}>
+ {rows.slice(0,limit).map(({person:p,lastVisit},i)=><a href={'#'+recordPath(p)} className="person" key={p.id}>
  <div><Avatar name={p.name} index={i}/><div className="row-detail"><strong>{p.name}</strong><small>{p.condition||p.phone||'No phone recorded'}</small></div></div>
  <span>{p.phone||'—'}</span><span>{team.find(m=>m.id===p.practitioner)?.name||'Inactive'}</span>
- {rights.clinical&&<span>{!canRead(p,{rights,member})?'Registration':records.length?formatDate(records[0].session_date,{month:'short',year:'numeric'}):'No visits'}</span>}
+ {rights.clinical&&<span>{!canRead(p,{rights,member})?'Registration':lastVisit?formatDate(lastVisit,{month:'short',year:'numeric'}):'No visits'}</span>}
  </a>)}
  {rows.length>limit&&<button className="button secondary" onClick={()=>more(n=>n+60)}>Show more patients</button>}
  </>}

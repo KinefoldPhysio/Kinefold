@@ -84,24 +84,26 @@ function ScheduleForm({item,close,onDone,rooms,people}){
  <Submit action={act} secondary={<button type="button" className="button secondary" onClick={cancel}>Cancel</button>}>{editing?'Save changes':blocked?'Block time':repeat?'Schedule series':'Schedule visit'}</Submit>
  </form></Dialog>
 }
-export function ClinicalPreview({person,item,sessions}){
+export function ClinicalPreview({person,item}){
  const ctx=usePractice()
- if(!person||!canRead(person,ctx))return null
- const day=item?.starts_at?dateKey(item.starts_at,ctx.practice.zone):dateKey(ctx.now,ctx.practice.zone)
- const records=sessions.filter(s=>s.patient_id===person.id&&s.appointment_id!==item?.id)
- const previous=records.find(s=>s.status==='complete'&&s.session_date<=day)
- const pending=records.filter(s=>s.status==='draft')
+ const state=useResource('/appointments/'+item.id+'/prepare',ctx.revision)
+ return <Result state={state} label="Checking the last visit">{data=><ClinicalBackground person={person} data={data}/>}</Result>
+}
+function ClinicalBackground({person:contact,data}){
+ if(!data||!contact||data.patient_id!==contact.id)return null
+ const person={...contact,...data.patient}
+ const {previous,pending}=data
  const lines=[['Assessment',previous?.assessment||person.assessment||person.symptoms],['Treatment',previous?.treatment],['Response',previous?.progress],['Next session',previous?.plan||person.goals]].filter(([,s])=>s)
  return <section className="preparation">
  <div className="actions"><h3>{previous?'Previous visit · '+formatDate(previous.session_date,{month:'short'}):'Clinical background'}</h3>{previous?.pain_score!=null&&<small>Pain {previous.pain_score}/10</small>}</div>
  {person.condition&&<strong>{person.condition}</strong>}
  <dl>{lines.map(([label,text])=><div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
  {!previous&&!person.condition&&!lines.length&&<small>No previous findings recorded.</small>}
- {pending.length>0&&<a className="text-link" href={'#/patients/'+person.id}>{pending.length} unfinished {pending.length===1?'note':'notes'}</a>}
+ {pending>0&&<a className="text-link" href={'#/patients/'+person.id}>{pending} unfinished {pending===1?'note':'notes'}</a>}
  </section>
 }
 
-function Preview({item,people,rooms,sessions,edit,close,done}){
+function Preview({item,people,rooms,edit,close,done}){
  const ctx=usePractice()
  const {team,practice}=ctx
  const act=useAction()
@@ -111,7 +113,10 @@ function Preview({item,people,rooms,sessions,edit,close,done}){
  const {day,time,duration}=calendarTime(item,practice.zone)
  const details=[item.service,clinician?.name,room?.name].filter(Boolean).join(' · ')
  const canEdit=!inactive(item)
- const visit=sessions.find(s=>s.appointment_id===item.id)
+ const clinical=person&&canRead(person,ctx)
+ const state=useResource(clinical?'/appointments/'+item.id+'/prepare':null,ctx.revision)
+ const changed=clinical&&state.value&&state.value.patient_id!==person.id
+ const visit=clinical&&state.value?.visit
  const document=person&&canRead(person,ctx)&&canEdit&&item.practitioner===ctx.member.id
  async function status(status,future=false){
    if((status==='cancelled'||status==='no_show')&&!confirm(future?'Cancel this and all later unstarted visits in the series?':status==='no_show'?'Mark this as a no-show?':'Cancel this appointment?'))return
@@ -122,17 +127,17 @@ function Preview({item,people,rooms,sessions,edit,close,done}){
  <div className="stack">
  <div className="booking-when"><CalendarDays size={20}/><div className="row-detail"><strong>{formatDate(day,{weekday:'long',month:'short'})}</strong><small>{ampm(time)} – {ampm(timeOf(item.ends_at,practice.zone))} · {duration} min</small></div><Status status={item.status}/></div>
  {person&&<div className="actions">{person.phone&&<a className="button secondary" href={'tel:'+person.phone.replace(/[^+\d]/g,'')}><Phone size={16}/>{person.phone}</a>}<a className="button secondary" href={'#/patients/'+person.id}>Open patient<ArrowUpRight size={16}/></a><a className="button secondary" href={'#/messages/'+person.id}>Messages</a></div>}
- <ClinicalPreview person={person} item={item} sessions={sessions}/>
- {document&&<a href={'#'+recordLink(visit,item)} className="button primary">{visit?.status==='complete'?'View visit note':visit?'Continue note':item.status==='completed'?'Complete missing note':'Start visit'}</a>}
+ {clinical&&<Result state={state} label="Checking the last visit">{data=>changed?<Warning error="The appointment has changed. Reopen it to see current details."/>:<ClinicalBackground person={person} data={data}/>}</Result>}
+ {document&&state.value&&!changed&&<a href={'#'+recordLink(visit,item)} className="button primary">{visit?.status==='complete'?'View visit note':visit?'Continue note':item.status==='completed'?'Complete missing note':'Start visit'}</a>}
  <SyncAppointment appointment={item}/>
  <Warning error={act.error}/>
  <div className="actions">
  {item.status==='pending'&&<button className="button primary" disabled={act.busy} onClick={()=>status('confirmed')}>Confirm visit</button>}
  {['pending','confirmed'].includes(item.status)&&<button className="button secondary" disabled={act.busy} onClick={()=>status('arrived')}>Check in</button>}
  {person&&canEdit&&item.status!=='completed'&&<button className={'button '+(item.status==='arrived'?'primary':'secondary')} disabled={act.busy} onClick={()=>status('completed')}>Mark completed</button>}
- {!visit&&item.status!=='completed'&&<button className="button secondary" disabled={act.busy} onClick={edit}><CalendarClock size={16}/>{canEdit?'Reschedule':'Edit status'}</button>}
+ {!visit&&!changed&&item.status!=='completed'&&<button className="button secondary" disabled={act.busy} onClick={edit}><CalendarClock size={16}/>{canEdit?'Reschedule':'Edit status'}</button>}
  </div>
- {canEdit&&!visit&&item.status!=='completed'&&<details className="change-status"><summary>Other actions <ChevronDown size={16}/></summary>
+ {canEdit&&!changed&&!visit&&item.status!=='completed'&&<details className="change-status"><summary>Other actions <ChevronDown size={16}/></summary>
  <div className="actions">
  {person&&<button className="button secondary" disabled={act.busy} onClick={()=>status('no_show')}>Mark no-show</button>}
  <button className="button secondary danger" disabled={act.busy} onClick={()=>status('cancelled')}>{item.patient_id?'Cancel visit':'Release time'}</button>
@@ -144,7 +149,7 @@ export default function Appointment({item,rooms,close,onSave}){
  const ctx=usePractice()
  const [editing,edit]=useState(!item.id||item.edit)
  const done=result=>{close();onSave?.(result)}
- return <Result state={ctx.records} label="Opening appointment">{({patients,sessions})=>editing?
+ return <Result state={ctx.records} label="Opening appointment">{({patients})=>editing?
  <ScheduleForm item={item} people={patients} rooms={rooms} close={close} onDone={done}/>:
- <Preview item={item} people={patients} sessions={sessions} rooms={rooms} edit={()=>edit(true)} close={close} done={done}/>}</Result>
+ <Preview item={item} people={patients} rooms={rooms} edit={()=>edit(true)} close={close} done={done}/>}</Result>
 }

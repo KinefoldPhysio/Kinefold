@@ -36,7 +36,7 @@ test('desk records a split before clinical completion, attaches it once and cont
  assert.equal((await get(secondary)).charges.length,0)
  assert.equal((await get(other)).charges.length,0)
  assert.equal((await get(therapist)).charges.length,1)
- assert.equal((await therapist.get('records')).body.sessions[0].payment_count,1)
+ assert.equal((await therapist.get('records?view=chart&patient='+patient.id)).body.sessions[0].payment_count,1)
  const path='payments/'+charge.id
  const collect={action:'collect',receipt:{...portion,method:'transfer',amount_cents:2332,paid_at:'2025-07-01'},version:bill.charges[0].version}
  await clerk.patch(path,{...collect,version:charge.version}).expect(409)
@@ -65,6 +65,6 @@ test('desk records a split before clinical completion, attaches it once and cont
  const fee=(await clerk.post('payments',{appointment_id:null,visit_id:clinical.id,payment:{...price,payment_received:true,method:'cash',paid_at}}).expect(201)).body
  assert.equal(fee.collected_cents,price.amount_cents)
  await clerk.patch('payments/'+fee.id,{version:fee.version,action:'correct',payment:price}).expect(403)
- assert.equal((await jr.get('records')).body.sessions.find(s=>s.id===clinical.id).amount_cents,null)
+ assert.equal((await jr.get('records?view=chart&patient='+patient.id)).body.sessions.find(s=>s.id===clinical.id).amount_cents,null)
  assert.equal((await get(owner)).unpriced.length,0)
 })

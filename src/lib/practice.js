@@ -220,15 +220,16 @@ export function directoryRows(patients, sessions, search, archived, sort) {
     .filter((person) => Boolean(person.archived) === archived && matches(person))
     .map((person) => {
       const records = patientProgress(visits.get(person.id) || []).chronological.reverse()
-      return { person, records, pending: paymentSummary(records).pendingTotal }
+      const lastVisit = person.last_visit ?? records[0]?.session_date
+      return { person, records, lastVisit, pending: person.pending_cents ?? paymentSummary(records).pendingTotal }
     })
     .filter((row) =>
-      sort === 'new' ? !row.records.length : sort === 'pending' ? row.pending > 0 : true,
+      sort === 'new' ? !row.lastVisit : sort === 'pending' ? row.pending > 0 : true,
     )
     .sort((a, b) => {
       const recent =
         sort === 'latest'
-          ? (b.records[0]?.session_date || '').localeCompare(a.records[0]?.session_date || '')
+          ? (b.lastVisit || '').localeCompare(a.lastVisit || '')
           : 0
       return (
         recent ||
