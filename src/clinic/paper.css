@@ -4,6 +4,7 @@
 .pm-paper h2{font-size:21pt;margin:14pt 0 8pt;font-weight:650;letter-spacing:-.03em}
 .pm-paper h3{font-size:13pt;font-weight:620;margin:0 0 5pt}
 .pm-paper p{font-size:11pt;line-height:1.55;white-space:pre-line}
+.paper-brand{display:block;float:right;margin:3pt 0 6pt 12pt;font:600 11pt/1.4 'Outfit',Arial,sans-serif;letter-spacing:-.03em;color:#0c695e}
 .pm-paper header{border-bottom:1.4pt solid #173d3c;padding-bottom:10pt}
 .pm-paper header p{color:#445b5e;margin:3pt 0 0}
 .pm-paper .paper-lead{margin-bottom:12pt}

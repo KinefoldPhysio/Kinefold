@@ -39,7 +39,7 @@ const app=createApp({
  distPath:fileURLToPath(new URL('../dist',import.meta.url)),
  trustProxy
 })
-const server=app.listen(urls.port,host,()=>console.log('Physio Manager listening on port '+urls.port+(configured?'':' (unconfigured)')))
+const server=app.listen(urls.port,host,()=>console.log('Kinefold listening on port '+urls.port+(configured?'':' (unconfigured)')))
 const stopDelivery=startDelivery(database,transport)
 const cleanReceipts=()=>expireReceipts(database).catch(()=>console.warn('receipt_cleanup_interrupted'))
 if(database)void cleanReceipts()

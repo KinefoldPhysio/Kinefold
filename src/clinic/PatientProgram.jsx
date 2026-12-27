@@ -62,7 +62,7 @@ function Page({token}){
  },[plan])
  const total=plan?.program.items.length
  return <main className="handout">
- <header><img src="/app-icon.svg" width="31" height="31" alt=""/>{plan?.practice||'PhysioManager'}</header>
+ <header><img src="/app-icon.svg" width="31" height="31" alt=""/>{plan?.practice||'Kinefold'}</header>
  {plan===undefined&&!error&&<Loading label="Opening your exercises"/>}
  {error&&<div className="handout-error" role="alert">{error}<button type="button" onClick={()=>refresh()}><RefreshCw size={17}/>Refresh</button></div>}
  {plan===null&&<div className="sheet stack">
@@ -83,7 +83,7 @@ export default function PatientProgram(){
  useEffect(()=>{
     const swap=()=>change(location.hash.slice(1))
     window.addEventListener('hashchange',swap)
-    document.title='Home exercises · PhysioManager'
+    document.title='Home exercises · Kinefold'
     return ()=>window.removeEventListener('hashchange',swap)
  },[])
  return <Page key={token} token={token}/>

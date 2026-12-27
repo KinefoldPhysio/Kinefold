@@ -101,7 +101,7 @@ function Office({value,context,notice,dismiss,refreshing}){
    window.addEventListener('keydown',shortcut)
    return ()=>{window.removeEventListener('hashchange',change);window.removeEventListener('keydown',shortcut)}
  },[route,guards,dismiss])
- useEffect(()=>{document.title=title+' · '+practice.name},[title,practice.name])
+ useEffect(()=>{document.title=title+' · Kinefold'},[title])
  /** @param {ReturnType<typeof pages>[number]} link */
  const nav=([path,label,Icon])=><a key={path} href={'#/'+path} className={selected[0]===path?'on':''} aria-current={selected[0]===path?'page':undefined} title={label} aria-label={label}><Icon size={19} strokeWidth={1.85}/><span>{label}</span></a>
  return <Practice.Provider value={{...value,...context,route,rights,records,searchState,search,now,google}}>
@@ -114,7 +114,7 @@ function Office({value,context,notice,dismiss,refreshing}){
  </aside>
  <div className="pm-body">
  <header className="pm-top">
- <a href="#/day" className="clinic-name"><img src="/app-icon.svg" width="27" height="27" alt="Physio Manager"/>{practice.name}</a>
+ <a href="#/day" className="clinic-name"><img src="/app-icon.svg" width="27" height="27" alt="Kinefold"/>{practice.name}</a>
  <button title="Search workspace" aria-keyshortcuts="Control+K Meta+K" className="pm-find" onClick={()=>open('search')}><Search size={17}/><span>Search</span><kbd>{shortcutKey}</kbd><span className="visually-hidden"> workspace</span></button>
  <a href="#/settings" aria-label={'Account settings · '+initials(member.name)} className="pm-face" ><Avatar name={member.name}/></a>
  </header>

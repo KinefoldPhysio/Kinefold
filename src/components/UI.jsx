@@ -4,9 +4,9 @@ import { initials } from '../lib/dates'
 
 export function Brand() {
   return (
-    <a className="brand" href="#/day" aria-label="PhysioManager · My Day">
+    <a className="brand" href="#/day" aria-label="Kinefold · My Day">
       <img src="/app-icon.svg" width="34" height="34" alt="" />
-      <span>Physio<span className="brand-light">Manager</span></span>
+      <span>Kinefold</span>
     </a>
   )
 }

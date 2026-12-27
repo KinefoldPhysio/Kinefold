@@ -22,7 +22,7 @@ function DownloadReport({report:r,section,close,scope}){
   if(await action.run(async()=>{
    const text=reportCsv(r,section)
    const file=new Blob([text],{type:'text/csv;charset=utf-8;'})
-   const filename='physio-'+section+'-'+r.start+'-'+r.end+'.csv'
+   const filename='kinefold-'+section+'-'+r.start+'-'+r.end+'.csv'
    if(native)return shareTextFile(file,filename,'Daily totals')
    const a=document.createElement('a')
    const url=URL.createObjectURL(file)
@@ -46,7 +46,7 @@ function DownloadReport({report:r,section,close,scope}){
  <button onClick={exportDaily} className="button primary" disabled={action.busy}><Table2 size={17}/>{native?'Share daily CSV':'Download daily CSV'}</button>
  <button onClick={print} className="button secondary" disabled={action.busy}><Printer size={17}/>{native?'Print daily totals':'Print or save PDF'}</button>
  {native&&<section className="pm-paper paper-report" hidden ref={paper}>
-  <header><h1>{practice.name}</h1><p>{scope} · {practice.zone}</p></header>
+  <header><span className="paper-brand">Kinefold</span><h1>{practice.name}</h1><p>{scope} · {practice.zone}</p></header>
   <h2>{reportTitles[section]} · Daily totals</h2><p>{dateRange(r)}{r.partial?' · Period to date':''}</p>
   <table><thead><tr>{columns.map(c=><th key={c}>{c}</th>)}</tr></thead>
   <tbody>{rows.map(row=><tr key={row[0]}>{row.map((cell,i)=><td key={i}>{cell||'—'}</td>)}</tr>)}</tbody></table>
@@ -63,7 +63,7 @@ function ReportPanel({report,section,practitioner,change,exporting,close}){
  const current=team.find(p=>p.id===report.practitioner)
  const scope=current?.name||'All practitioners'
  return <>
- <header className="report-print">
+ <header className="report-print"><span className="paper-brand">Kinefold</span>
  <h1>{practice.name}</h1><h2>{title} · {scope}</h2>
  <p>{practice.zone} · Prepared {formatDate(report.today,{year:'numeric'})}</p>
  </header>

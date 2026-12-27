@@ -2,6 +2,7 @@ import {Component,lazy,Suspense,useEffect,useState} from 'react'
 import {CloudOff} from 'lucide-react'
 import {supabase,signOutDevice,needsAuthenticator} from './lib/supabase'
 import {BootScreen} from './components/Loading'
+import {usbReview} from './platform/runtime'
 import {Brand,Empty} from './components/UI'
 import SignIn from './components/SignIn'
 import './App.css'
@@ -44,7 +45,7 @@ function Account(){
  if(!supabase)return <div className="access-page"><Brand/><Empty title="Set up your practice">Connect Supabase Auth and the Express server using README.md. For local evaluation with synthetic data use npm run local.</Empty></div>
  if(session===undefined)return <BootScreen/>
  return <>
- {!online&&<div className="network-status" role="status"><CloudOff size={17} aria-hidden="true"/>Offline · Reconnect before saving changes</div>}
+ {!online&&!usbReview&&<div className="network-status" role="status"><CloudOff size={17} aria-hidden="true"/>Offline · Reconnect before saving changes</div>}
  {session&&challenge?<Authenticator/>:session?<Workspace key={session.user.id} auth={session}/>:<SignIn expired={expired}/>}
  </>
 }

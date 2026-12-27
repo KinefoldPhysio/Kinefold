@@ -8,7 +8,6 @@
 .pm-rail>div{justify-content:space-between;padding:0 0 20px 7px;gap:8px}
 .pm-rail .brand,.entry-screen .brand{font-size:19px;letter-spacing:-.65px;color:var(--pm-ink);font-weight:670}
 .pm-rail .brand img{width:30px;height:30px}
-.pm-rail .brand-light,.entry-screen .brand-light{font-weight:430}
 .pm-rail nav{display:grid;gap:3px;padding-bottom:24px}
 .pm-rail nav a,.launcher a{padding:12px 14px;color:var(--pm-dim);border-radius:9px;min-height:44px;font-size:14px;font-weight:460;white-space:nowrap}
 .pm-rail nav a.on,.pm-rail nav a:hover,.launcher a:hover,.pm-find:hover{background:var(--pm-hover);color:var(--pm-brand)}

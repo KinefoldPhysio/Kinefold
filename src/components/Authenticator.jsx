@@ -79,7 +79,7 @@ export function SecuritySettings({notify}){
   if(busy)return
   mark(true);warn('')
   try{
-    const {error,data:factor}=await auth.mfa.enroll({factorType:'totp',issuer:'Physio Manager'})
+    const {error,data:factor}=await auth.mfa.enroll({factorType:'totp',issuer:'Kinefold'})
     if(error||!factor?.totp?.qr_code||!factor?.totp?.secret)throw Error()
     configure(factor)
   }catch{warn('Couldn’t add an authenticator. Check your connection and that your provider supports verification.')}

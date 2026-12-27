@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Physio Manager</string>
-    <string name="title_activity_main">Physio Manager</string>
+    <string name="app_name">Kinefold</string>
+    <string name="title_activity_main">Kinefold</string>
     <string name="package_name">app.physiomanager.clinic</string>
     <string name="custom_url_scheme">app.physiomanager.clinic</string>
 </resources>

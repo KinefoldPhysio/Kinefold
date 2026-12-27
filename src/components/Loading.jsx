@@ -1,6 +1,6 @@
 export function BootScreen() {
   return (
-    <div role="status" aria-label="Opening Physio Manager" className="boot-wait">
+    <div role="status" aria-label="Opening Kinefold" className="boot-wait">
       <img src="/app-icon.svg" alt="" width="48" height="48" />
     </div>
   )

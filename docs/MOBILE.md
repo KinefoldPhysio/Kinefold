@@ -1,6 +1,39 @@
 # Mobile installation and verification
 
-The clinic edition uses Capacitor 8 with the same clinical screens as the browser. Native code handles keyboard adjustments, status bars, protected credential storage, Back, haptics, provider sign-in in the system browser and sharing. The original application identifiers and deployments stay separate. A phone needs the new Express service to reach a hosted workspace. The hosted sign-in service by itself cannot open patient records.
+Kinefold uses Capacitor 8 with the same clinical screens as the browser. Native code handles keyboard adjustments, status bars, protected credential storage, Back, haptics, provider sign-in in the system browser and sharing. The original application identifiers and deployments stay separate. A phone needs the new Express service to reach a hosted workspace. The hosted sign-in service by itself cannot open patient records.
+
+## Try the local practice on an Android phone
+
+All preview information must be fictional. These flows use Android's [USB port forwarding](https://developer.android.com/develop/ui/views/layout/webapps/access-local-server) and the loopback server on this computer. No public URL, Wi-Fi listener, Supabase or provider account is needed.
+
+1. In the clinic project, run `npm run local` if the preview at http://127.0.0.1:5187 is not already open. Keep it running. Create a synthetic account.
+2. Install Android SDK Platform Tools. Connect one unlocked Android phone via a data cable. [Enable USB debugging](https://developer.android.com/tools/adb#Enabling), allow this trusted computer and keep it connected. Never authorize someone else's workstation.
+3. In a second terminal in this project choose one of the commands below. The app option requires a built preview APK. The browser option has no APK requirement.
+4. Sign in with the same synthetic account. If disconnected, reconnect the cable and run `npm run phone:connect`. Retry in the existing screen.
+5. When done, sign out, run `npm run phone:disconnect`, unplug the device, disable USB debugging and remove the preview when no longer needed. Forwarding exposes the local test service to apps on that device while connected. Do not use this setup with clinical data or production credentials.
+
+| Command | Result |
+| --- | --- |
+| `npm run phone:android` | Open the local preview in the Android browser. Choose the browser if Android asks. |
+| `npm run phone:app` | Install or update **Kinefold Preview** and open it. Updates restart the preview app. |
+| `npm run phone:connect` | Reconnect port 5187 without relaunching. |
+| `npm run phone:disconnect` | Remove just this matching port mapping. |
+
+The helper uses the SDK from ANDROID_HOME, ANDROID_SDK_ROOT, the usual per-user SDK location or PATH. It requires a single authorized USB device. It leaves an unrelated port forwarding rule untouched. Kinefold Preview has its own identifier ending in `.preview` and is signed for local development. It packages its interface locally with native debugging disabled. Only the synthetic preview targets HTTP loopback. Never upload this variant to a store or public download link.
+
+### Build a new preview
+
+After npm ci and Android toolchain setup, run these from the clinic root for a fresh APK or after a UI change. On macOS or Linux use `./android/gradlew`.
+
+```powershell
+npm run mobile:sync
+npm run build:phone
+& ./android/gradlew.bat -p android :app:assemblePreview
+```
+
+The APK is `android/app/build/outputs/apk/preview/app-preview.apk`. Re-run `npm run phone:app` to update it. The browser preview can be refreshed without reinstalling an APK. The isolated automated check `npm run test:usb -- emulator-5592 5147` uses an already booted PhysioQA emulator, this APK and `npm run build:sandbox`. It tests missing connectivity and connection to a disposable fixture on a separate server. It requires the emulator's reverse port 5187 to be free and never registers an account on the review server.
+
+iPhone and iPad require an HTTPS hosted deployment for Safari on a different device, or a configured build with a Mac, Xcode and signing for the native app. The PC preview address points to the device itself when opened there. Do not forward the local clinic preview onto a public network.
 
 ## Run a configured build
 
@@ -12,7 +45,7 @@ The clinic edition uses Capacitor 8 with the same clinical screens as the browse
 
 ## Local Android check with no cloud connection
 
-Only synthetic data may be entered. Use a fresh disposable AVD named `PhysioQA`. The QA variant has its own ID ending in `.qa` and only this variant loads a loopback page from the development machine. The test starts an ephemeral SQL sandbox on port 5189. It never needs a Supabase or Google key. A development WebView can be inspected via ADB. Keep the emulator local to a trusted workstation and never distribute its APK.
+Only synthetic data may be entered. Use a fresh disposable AVD named `PhysioQA`. The QA variant has its own ID ending in `.qa` and only this variant loads the web page itself from the development machine. The test starts an ephemeral SQL sandbox on port 5189. It never needs a Supabase or Google key. A development WebView can be inspected via ADB. Keep the emulator local to a trusted workstation and never distribute its APK.
 
 Example on Windows, from the clinic project root, with an unused pair of emulator ports and a newly created emulator in Android Studio Device Manager. If you created the emulator in a project-local AVD directory, set `ANDROID_AVD_HOME` to it first.
 
@@ -32,7 +65,7 @@ Start-Process -FilePath $emu -WindowStyle Hidden -ArgumentList "-avd","PhysioQA"
 
 Wait for `PhysioQA` and `1`. Use `npm run test:android -- emulator-5592 5147`. The test verifies the emulator before installing the QA variant, sets up a single reverse tunnel, drives the actual app WebView, removes the tunnels, stops the QA activity, and closes the local server. The native policy test APK is a separate test. When finished, close **only the disposable emulator** with `& $adb -P 5147 -s emulator-5592 emu kill` after confirming the name. Stop the dedicated server using `& $adb -P 5147 kill-server` if nothing else uses that port.
 
-For manual testing on that same isolated emulator, run `npm run local:device` in a separate terminal with the QA APK installed, create the tunnel using `& $adb -P 5147 -s emulator-5592 reverse --no-rebind tcp:5189 tcp:5189`, and open Physio QA. Create a synthetic account. Records disappear when this server stops. Remove the tunnel with `& $adb -P 5147 -s emulator-5592 reverse --remove tcp:5189`.
+For manual testing on that same isolated emulator, run `npm run local:device` in a separate terminal with the QA APK installed, create the tunnel using `& $adb -P 5147 -s emulator-5592 reverse --no-rebind tcp:5189 tcp:5189`, and open Kinefold QA. Create a synthetic account. Records disappear when this server stops. Remove the tunnel with `& $adb -P 5147 -s emulator-5592 reverse --remove tcp:5189`.
 
 Run the policy test after installing the QA application on the disposable emulator and before closing it. Confirm again that the serial belongs to PhysioQA.
 

@@ -6,12 +6,14 @@ import { defineConfig, loadEnv } from 'vite'
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const {supabaseUrl,publishableKey,apiUrl}=clientConfig(env,{sandbox:mode==='sandbox',local:['development','authqa'].includes(mode)})
+  const sandbox=['sandbox','usb'].includes(mode)
+  const {supabaseUrl,publishableKey,apiUrl}=clientConfig(env,{sandbox,local:['development','authqa'].includes(mode)})
   return {
     css: { postcss: { plugins: [themeTokens()] } },
     envPrefix: 'PUBLIC_PLATFORM_UNUSED_',
     define: {
-      'import.meta.env.CLINIC_LOCAL': JSON.stringify(mode === 'sandbox'),
+      'import.meta.env.CLINIC_LOCAL': JSON.stringify(sandbox),
+      'import.meta.env.CLINIC_USB': JSON.stringify(mode === 'usb'),
       'import.meta.env.VITE_API_URL': JSON.stringify(apiUrl),
       'import.meta.env.VITE_SUPABASE_URL': JSON.stringify(supabaseUrl),
       'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(publishableKey),
@@ -28,8 +30,11 @@ export default defineConfig(({ mode }) => {
           '**/test-results/**',
         ],
       },
-      proxy: mode==='sandbox'?{}:{ '/api': 'http://127.0.0.1:' + (env.PORT || 3001) },
+      proxy: sandbox?{}:{ '/api': 'http://127.0.0.1:' + (env.PORT || 3001) },
     },
-    plugins: [react()],
+    plugins: [react(),sandbox&&{
+     name:'identify-isolated-review',
+     transformIndexHtml:html=>html.replace('<html lang="en">','<html lang="en" data-kinefold-sandbox>')
+    }],
   }
 })

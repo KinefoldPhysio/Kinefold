@@ -135,3 +135,8 @@ Patient, visit and financial revisions already protect saved edits. Apply the sa
 
 Generate a reproducible, credential-free Supabase installer from the ordered private schema files. Require a fresh application database with a readable Supabase session catalog and no existing clinic roles. Create a dedicated clinic_api NOINHERIT login without a password in the transaction. A separate administrator sets the password with psql before starting the service. Keep the database owner and authentication roles out of application settings. Allow a separately generated additive release upgrade only when pm.versions matches a known ordered prefix. Test the exact shipping setup, failed preconditions, incremental transaction and restore on a disposable PostgreSQL instance. Keep all live databases untouched.
 
+
+## M9j · Kinefold and phone review
+
+The owner requested Kinefold by name using the existing icon. Use the same supplied SVG mark for the web workspace and public documents and derive launch icons on a plain light field with safe inset for masking. Keep the separate application identifier app.physiomanager.clinic, database names and original assessment interchange format so this build cannot replace the previous Kinefold or break form transfers. Verify device labels, small and large icons, login, My Day, portal, print previews and both themes. Provide a user-operated Android USB preview with explicit device and disconnected-phone handling, without using the physical device or exposing the loopback service to a network. Preserve the normal HTTPS release path.
+

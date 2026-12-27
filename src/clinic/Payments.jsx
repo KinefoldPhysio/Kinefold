@@ -31,7 +31,7 @@ function Revisions({charge}){
 function PrintReceipt({charge:s,patient,practitioner,paper}){
  const {practice}=usePractice()
  return <section ref={paper} className={native?"pm-paper receipt-print":"receipt-print"} hidden={native}>
- <h1>{practice.name}</h1>
+ <span className="paper-brand">Kinefold</span><h1>{practice.name}</h1>
  <p>{[practice.address,practice.phone].filter(Boolean).join(' · ')}</p>
  <h2>Payment receipt</h2>
  <p>{patient.name}</p>

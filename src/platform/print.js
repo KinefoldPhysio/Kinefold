@@ -1,4 +1,5 @@
 import {native} from './runtime'
+import '../clinic/paper.css'
 import printCSS from '../clinic/paper.css?inline'
 
 // Only serialize the deliberately limited document. The WebView also contains

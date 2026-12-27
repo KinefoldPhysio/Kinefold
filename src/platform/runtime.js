@@ -4,7 +4,10 @@ import { Browser } from '@capacitor/browser'
 import { SecureStorage, KeychainAccess } from '@aparajita/capacitor-secure-storage'
 
 export const native = Capacitor.isNativePlatform()
-export const apiOrigin = native&&!import.meta.env.CLINIC_LOCAL ? import.meta.env.VITE_API_URL : ''
+// Only the separate synthetic Android review build uses the USB loopback.
+// Keep its code packaged in the APK. Never load remote JS into the native bridge.
+export const usbReview=import.meta.env.CLINIC_LOCAL&&import.meta.env.CLINIC_USB&&native
+export const apiOrigin = usbReview?'http://127.0.0.1:5187':native&&!import.meta.env.CLINIC_LOCAL ? import.meta.env.VITE_API_URL : ''
 export const storage = native
   ? {
       getItem: async (key) => {
@@ -67,7 +70,7 @@ export function installDeviceEvents() {
   })
 }
 
-export const shareTemplate=blob=>shareTextFile(blob,'physiomanager-assessment-tabs.json','Assessment tabs')
+export const shareTemplate=blob=>shareTextFile(blob,'kinefold-assessment-tabs.json','Assessment tabs')
 export async function shareTextFile(blob,filename,title) {
   const { Filesystem, Directory, Encoding } = await import('@capacitor/filesystem')
   const { Share } = await import('@capacitor/share')

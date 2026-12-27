@@ -1,7 +1,9 @@
 {
-  "name": "Physio Manager",
-  "short_name": "Physio",
-  "description": "Appointments, patient records, and session notes for your practice.",
+  "name": "Kinefold",
+  "short_name": "Kinefold",
+  "description": "Appointments, clinical records and home exercise programs for your physiotherapy practice.",
+  "id": "/",
+  "scope": "/",
   "start_url": "/#/day",
   "display": "standalone",
   "background_color": "#f6f8f9",

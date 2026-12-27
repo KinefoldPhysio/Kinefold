@@ -2,11 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <!-- Dedicated synthetic build. The local address requires adb reverse. -->
     <application
-        android:label="Physio QA"
+        android:label="Kinefold QA"
         android:networkSecurityConfig="@xml/qa_loopback"
         tools:replace="android:label">
         <activity android:name=".MainActivity"
-            android:label="Physio QA"
+            android:label="Kinefold QA"
             tools:replace="android:label"/>
     </application>
 </manifest>

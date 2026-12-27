@@ -204,7 +204,7 @@ export function IntakeSettings({ onDirty,template,afterPublish }) {
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = 'physiomanager-assessment-tabs.json'
+      link.download = 'kinefold-assessment-tabs.json'
       document.body.append(link)
       link.click()
       link.remove()

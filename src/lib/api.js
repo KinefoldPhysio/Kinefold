@@ -1,12 +1,12 @@
 import { supabase } from './supabase'
 
-import { apiOrigin, native } from '../platform/runtime'
+import { apiOrigin, native, usbReview } from '../platform/runtime'
 /**
  * @param {string} path
  * @param {{method?:string, body?:unknown, version?:number|string, attempt?:string, signal?:AbortSignal}} [options]
  */
 export async function api(path, { method = 'GET', body, version, attempt, signal } = {}) {
-  if (!navigator.onLine)
+  if (!navigator.onLine&&!usbReview)
     throw new Error(method==='GET'?'Reconnect to load this page.':'Offline. Reconnect and try again. Your changes have not been saved.')
   const {
     data: { session },
@@ -39,6 +39,7 @@ export async function api(path, { method = 'GET', body, version, attempt, signal
     if(signal?.aborted)throw new DOMException('Closed','AbortError')
     if(attempt)throw new Error('The save could not be confirmed. Reconnect and retry here with the same details to check the original save.')
     if(method!=='GET')throw new Error('The change could not be confirmed. Reconnect and review the latest record before trying again.')
+    if(usbReview)throw new Error('Reconnect the USB cable and run npm run phone:connect on your computer. Then retry.')
     throw new Error('The service could not be reached. Check your connection and try again.')
   }finally {
     clearTimeout(timeout)

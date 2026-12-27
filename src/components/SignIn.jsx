@@ -1,5 +1,6 @@
 import {lazy,useState} from 'react'
 import {ArrowRight,Eye,EyeOff} from 'lucide-react'
+import {usbReview} from '../platform/runtime'
 import {Brand,Field} from './UI'
 import {supabase,beginRecovery,hostedAuth} from '../lib/supabase'
 
@@ -66,7 +67,7 @@ export default function SignIn({expired}){
      if(mode==='reset')switchTo('verify')
    }catch(error){
      if(error.code==='email_not_confirmed')switchTo('confirm')
-     else setMessage(local&&error.message&&navigator.onLine?error.message:messageFor(error,mode))
+     else setMessage(local&&error.message&&(usbReview||navigator.onLine)?error.message:messageFor(error,mode))
    }finally{setBusy(false)}
  }
  async function resend(){
@@ -86,7 +87,7 @@ export default function SignIn({expired}){
  <Brand/>
  <form className="entry-form stack" key={mode} onSubmit={send}>
  <header><h1>{title}</h1><p>{subtitle}</p></header>
- {local&&<p className="sandbox-note">Local practice · Use fictional details only</p>}
+ {local&&<p className="sandbox-note">{usbReview?'USB preview · Use fictional details only. Keep the cable connected.':'Local practice · Use fictional details only'}</p>}
  <Field label="Email address"><input required type="email" autoComplete="username" spellCheck="false" autoCapitalize="none" readOnly={code||mode==='replace'} value={email} onChange={e=>setEmail(e.target.value)}/></Field>
  {code&&<Field label="Email code"><input autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" maxLength={10} name="code" required/></Field>}
  {password&&<div className="password-field">

@@ -1,1 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#258878"/><path d="M90 262h94l40-112 62 220 42-108h94" fill="none" stroke="#fff" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="512" height="512">
+<title>Kinefold</title>
+<path fill="#0c695e" d="M1 10Q1 2 9 2H28Q35 2 35 10V27L57 5Q60 2 65 2H96C99 2 100 5 97 8L78 27Q70 35 62 39L26 58C21 61 20 66 24 70L41 87Q39 98 33 98H9Q1 98 1 90Z"/>
+<path fill="#2ba98e" d="M58 48 97 90C100 94 98 98 93 98H62Q58 98 55 95L34 70Q30 65 36 61Z"/>
+</svg>

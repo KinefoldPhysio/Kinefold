@@ -1,6 +1,6 @@
 {
   "appId":"app.physiomanager.clinic",
-  "appName":"Physio Manager",
+  "appName":"Kinefold",
   "webDir":"dist",
   "server":{"androidScheme":"https"},
   "android":{"allowMixedContent":false,"webContentsDebuggingEnabled":false},

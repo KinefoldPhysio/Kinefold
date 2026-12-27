@@ -25,13 +25,31 @@ android {
             matchingFallbacks = ['debug']
             debuggable true
         }
+        preview {
+            initWith debug
+            applicationIdSuffix ".preview"
+            versionNameSuffix "-preview"
+            matchingFallbacks = ['debug']
+            debuggable false
+        }
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+    sourceSets {
+        preview.assets.srcDir file('../../artifacts/phone')
+    }
 }
 
+// Never silently package the release client as a USB preview.
+tasks.matching { it.name == 'prePreviewBuild' }.configureEach {
+    doFirst {
+        if (!file('../../artifacts/phone/public/index.html').isFile()) {
+            throw new GradleException('Run npm run build:phone before assembling a preview.')
+        }
+    }
+}
 
 dependencies {
     implementation fileTree(include: ['*.jar'], dir: 'libs')

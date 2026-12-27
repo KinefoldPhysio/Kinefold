@@ -155,3 +155,12 @@ The generated setup/clinic-setup.sql contains all 15 current migration files in 
 
 Two installer tests passed. Disposable PostgreSQL 18.1 verified rollback on absent Auth, accepted an upgrade from 014 to 015, refused a mismatched release and a duplicate setup, installed as a non-superuser, and tested both direct and indirect grants and restoration. All 37 application tables had RLS and none was published. The local sandbox also refuses version gaps.
 
+
+## M9j · Kinefold branding and phone preview
+
+Used the owner’s original Kinefold mark, wordmark and icons. Updated launch screens, capacitor labels, sign-in, working pages, export names and printed documents. Existing installation IDs stay separate from the prior Kinefold platform. Patient assessment interchange stays compatible. Reviewed the refreshed desktop and phone sign-in screens in both themes. The public operator and privacy pages still need release copy.
+
+Added an isolated Android Preview APK with local web assets, USB-only development transport and disabled WebView debugging. It does not use hosted credentials. The user-invoked phone commands require a single connected phone. They do not replace unrelated tunnels. The emulator variant of the helper accepts only a named QA AVD on the separate server. See docs/MOBILE.md.
+
+Android debug, preview, QA and instrumentation APKs built and Capacitor native assets matched. An initial emulator launch stalled during startup and required waiting for Android System UI. The subsequent native preview install reached the sign-in screen and recovered after tunnel removal and reconnection. The packaged app signed in to a second disposable synthetic practice through a separate emulator test. Three USB tests, two installer tests, type check and lint passed. The 944-file check still matched. No physical device was touched. A combined Android browser-handler diagnostic command was blocked by automatic review, so the default Android browser is not claimed as visually verified. The native preview was tested directly.
+

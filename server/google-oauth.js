@@ -49,7 +49,7 @@ export function oauthRoutes(app,database,client,origin,apiUrl){
     },row.practitioner)
     result='connected'
    }catch{result='failed'}
-   if(row.native)return res.type('html').send('<!doctype html><meta name="viewport" content="width=device-width"><title>Physio Manager</title><main style="padding:2rem;font:18px system-ui"><h2>'+(result==='connected'?'Google Calendar connected':'Calendar connection failed')+'</h2>Close this window and return to Physio Manager.</main>')
+   if(row.native)return res.type('html').send('<!doctype html><meta name="viewport" content="width=device-width"><title>Kinefold</title><main style="padding:2rem;font:18px system-ui"><h2>'+(result==='connected'?'Google Calendar connected':'Calendar connection failed')+'</h2>Close this window and return to Kinefold.</main>')
    res.redirect(origin+'/#/settings/google-'+result)
  })
 }

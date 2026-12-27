@@ -106,7 +106,8 @@
  body:has(.pm-reports) :is(.pm-rail,.pm-top,.pm-dock,.pm-notice,.pm-title,.report-controls,.rep-filter,.rep-guide,.report-link,.trend-detail .icon-button,.rep-observe h3){display:none!important}
  body:has(.pm-reports) :is(.pm-frame,.pm-body,main,.pm-reports,.report-body){display:block;margin:0!important;padding:0!important;max-width:none;width:100%;height:auto;overflow:visible!important}
  body:has(.pm-reports),.pm-reports{--pm-paper:#fff;--pm-base:#fff;--pm-dim:#48595f;--pm-ink:#13272f;--pm-rule:#d7dee0;--pm-brand:#176957;--rep-ink:#425fa4;color:#13272f;background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
- .report-print{display:grid;gap:4px;color:#13272f}
+ .report-print{display:block;color:#13272f}
+ .report-print h2{margin-top:4px}
  .report-print h1{font-size:19pt}
  .rep-comparison{margin:10pt 0}
  .rep-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding-bottom:12px}
