@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {lazy,Suspense,useState} from 'react'
 import {LogOut,Plus,Mail,UserRound,ChevronDown} from 'lucide-react'
 import {api} from '../lib/api'
 import {roleNames,days,defaultHours} from '../lib/roles'
@@ -10,6 +10,7 @@ import {PageTitle,Row,Submit,Warning,Result} from './Common'
 import {signOutDevice} from '../lib/supabase'
 import {usd} from '../lib/revenue'
 import {chooseTheme,useTheme} from '../platform/preferences'
+const SecuritySettings=lazy(()=>import('../components/Authenticator').then(m=>({default:m.SecuritySettings})))
 const termsText=v=>v.terms==='percentage'?v.rate/100+'% of collections':usd(v.rate)+' per month'
 const toNumbers=hours=>Object.fromEntries(Object.entries(hours).map(([k,v])=>[Number(k),v]))
 function Hours({value,set}){
@@ -112,7 +113,7 @@ export function Team(){
 import {GoogleSettings} from './Google'
 import Rooms from './Rooms'
 export function Settings(){
- const {member,practice,rights,auth}=usePractice()
+ const {member,practice,rights,auth,notify}=usePractice()
  const theme=useTheme()
  const action=useAction()
  const [hours,setHours]=useState(practice.hours||defaultHours)
@@ -130,6 +131,7 @@ export function Settings(){
  <section className="sheet stack">
  <Row title={member.name} sub={auth.user.email}><button className="button secondary" onClick={()=>{if(!dirty||confirm('Discard changes and sign out?')){clear();void signOutDevice()}}}><LogOut size={16}/>Sign out</button></Row>
  <Field label="Appearance"><Select value={theme} onChange={e=>chooseTheme(e.target.value)}><option value="light">Light</option><option value="dark">Dark</option><option value="system">Use device setting</option></Select></Field>
+ {!import.meta.env.CLINIC_LOCAL&&<Suspense fallback={<p role="status">Checking verification…</p>}><SecuritySettings notify={notify}/></Suspense>}
  </section>
  {rights.clinical&&<GoogleSettings/>}
  {rights.admin&&<Rooms/>}

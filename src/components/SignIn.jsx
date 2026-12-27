@@ -1,63 +1,105 @@
-import {useState} from 'react'
+import {lazy,useState} from 'react'
 import {ArrowRight,Eye,EyeOff} from 'lucide-react'
 import {Brand,Field} from './UI'
-import {supabase,recover} from '../lib/supabase'
+import {supabase,beginRecovery} from '../lib/supabase'
+
+const Authenticator=lazy(()=>import('./Authenticator'))
 const stages={
  login:['Welcome back','Sign in to your clinic workspace.','Sign in'],
  register:['Create your account','Use your invited email to join a clinic, or start your own practice.','Create account'],
- reset:['Recover access','Request a one-time recovery code.','Send code'],
- verify:['Reset your password','Enter the code sent to your email and choose a new password.','Update password'],
+ reset:['Recover access','Request a one-time recovery code by email.','Send code'],
+ verify:['Check your inbox','Enter the recovery code from your email.','Verify code'],
+ replace:['Reset your password','Choose a new password for your clinic account.','Update password'],
  confirm:['Check your inbox','Enter the confirmation code from your email.','Verify email']
+}
+function messageFor(error,mode){
+ if(!navigator.onLine)return 'You’re offline. Reconnect and try again.'
+ if(error.status===429)return 'Too many attempts. Please wait a moment and try again.'
+ if(error.code==='weak_password')return 'Choose a longer, unique password that meets your clinic’s security requirements.'
+ if(mode==='login')return 'Check your email, password and internet connection.'
+ if(mode==='register')return 'Unable to create this account. Check your email and password or sign in if already registered.'
+ if(mode==='reset')return 'Unable to request a code. Try again shortly.'
+ if(mode==='replace')return 'Try a different password. If the code has expired, restart recovery.'
+ return 'Check your code or request a new one.'
 }
 export default function SignIn({expired}){
  const [mode,setMode]=useState('login')
  const [email,setEmail]=useState('')
+ const [recovery,setRecovery]=useState(null)
  const [busy,setBusy]=useState(false)
  const [message,setMessage]=useState(expired)
+ const [notice,setNotice]=useState('')
  const [visible,setVisible]=useState(false)
  const local=import.meta.env.CLINIC_LOCAL
- const [title,subtitle,submit]=stages[mode]
- function switchTo(value,notice=''){setMode(value);setVisible(false);setMessage(notice)}
+ const address=email.trim().toLowerCase()
+ const code=['verify','confirm'].includes(mode)
+ const password=['login','register','replace'].includes(mode)
+ function switchTo(value,info=''){setMode(value);setVisible(false);setMessage('');setNotice(info)}
+ function back(){
+   if(recovery)void recovery.cancel()
+   setRecovery(null)
+   switchTo('login')
+ }
  async function send(event){
    event.preventDefault()
    if(busy)return
-   setBusy(true);setMessage('')
+   setBusy(true);setMessage('');setNotice('')
    const form=new FormData(event.currentTarget)
-   const credentials={email:email.trim(),password:form.get('password')}
+   const credentials={email:address,password:form.get('password')}
    try {
      if(mode==='verify'){
-       await recover(credentials.email,form.get('code'),credentials.password)
+       const reset=await beginRecovery(address,form.get('code').trim())
+       setRecovery(reset)
+       switchTo(reset.challenge?'challenge':'replace')
+       return
+     }
+     if(mode==='replace'){
+       await recovery.finish(credentials.password)
+       setRecovery(null)
        switchTo('login','Password updated. Please sign in.')
        return
      }
      const auth=supabase.auth
-     const result=mode==='login'?await auth.signInWithPassword(credentials):mode==='register'?await auth.signUp(credentials):mode==='reset'?await auth.resetPasswordForEmail(credentials.email):await auth.verifyOtp({email:credentials.email,token:form.get('code'),type:'email'})
+     const result=mode==='login'?await auth.signInWithPassword(credentials):mode==='register'?await auth.signUp(credentials):mode==='reset'?await auth.resetPasswordForEmail(address):await auth.verifyOtp({email:address,token:form.get('code').trim(),type:'email'})
      if(result.error)throw result.error
      if(mode==='register'&&!result.data.session)switchTo('confirm')
      if(mode==='reset')switchTo('verify')
    }catch(error){
      if(error.code==='email_not_confirmed')switchTo('confirm')
-     else setMessage(local?error.message:mode==='login'?'Check your email, password and internet connection.':mode==='register'?'Unable to create the account. Check the address and password or sign in if already registered.':mode==='reset'?'Unable to request a code. Try again shortly.':'Check your code or request a new one.')
+     else setMessage(local&&error.message&&navigator.onLine?error.message:messageFor(error,mode))
    }finally{setBusy(false)}
  }
+ async function resend(){
+  if(busy)return
+  setBusy(true);setMessage('');setNotice('')
+  try{
+    const result=mode==='confirm'?await supabase.auth.resend({type:'signup',email:address}):await supabase.auth.resetPasswordForEmail(address)
+    if(result.error)throw result.error
+    setNotice('Check your inbox for the latest code.')
+  }catch(error){setMessage(messageFor(error,'reset'))}
+  finally{setBusy(false)}
+ }
+ if(mode==='challenge')return <Authenticator auth={recovery.auth} recovery cancel={back} after={()=>switchTo('replace')}/>
+ const [title,subtitle,submit]=stages[mode]
  return <main className="entry-screen">
  <div className="entry-wrap">
  <Brand/>
  <form className="entry-form stack" key={mode} onSubmit={send}>
  <header><h1>{title}</h1><p>{subtitle}</p></header>
  {local&&<p className="sandbox-note">Local practice · Use fictional details only</p>}
- <Field label="Email address"><input required type="email" autoComplete="username" value={email} onChange={e=>setEmail(e.target.value)}/></Field>
- {['verify','confirm'].includes(mode)&&<Field label="Email code"><input autoComplete="one-time-code" inputMode="numeric" name="code" required/></Field>}
- {!['reset','confirm'].includes(mode)&&<div className="password-field">
- <Field label={mode==='verify'?'New password':'Password'} hint={mode==='login'?null:'Use at least 12 characters.'}><input name="password" required type={visible?'text':'password'} minLength={mode==='login'?1:12} maxLength={256} autoComplete={mode==='login'?'current-password':'new-password'}/></Field>
+ <Field label="Email address"><input required type="email" autoComplete="username" spellCheck="false" autoCapitalize="none" readOnly={code||mode==='replace'} value={email} onChange={e=>setEmail(e.target.value)}/></Field>
+ {code&&<Field label="Email code"><input autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" maxLength={10} name="code" required/></Field>}
+ {password&&<div className="password-field">
+ <Field label={mode==='replace'?'New password':'Password'} hint={mode==='login'?null:'Use at least 12 characters.'}><input name="password" required type={visible?'text':'password'} minLength={mode==='login'?1:12} maxLength={256} autoComplete={mode==='login'?'current-password':'new-password'}/></Field>
  <button className="icon-button" type="button" aria-label={visible?'Hide password':'Show password'} onClick={()=>setVisible(v=>!v)}>{visible?<EyeOff size={18}/>:<Eye size={18}/>}</button>
  </div>}
  {message&&<p className="inline-warning" role="alert">{message}</p>}
+ {notice&&<p role="status">{notice}</p>}
  <button className="button primary" disabled={busy}>{busy?'Please wait…':submit}<ArrowRight size={17}/></button>
  <div className="entry-links">
- {mode==='login'&&!local&&<button type="button" onClick={()=>switchTo('reset')}>Forgot password?</button>}
- <button type="button" onClick={()=>switchTo(mode==='login'?'register':'login')}>{mode==='login'?'Create account':'Back to sign in'}</button>
- {mode==='confirm'&&<button type="button" onClick={async()=>{try{const result=await supabase.auth.resend({type:'signup',email:email.trim()});setMessage(result.error?'Try again later.':'Check your inbox.')}catch{setMessage('Unable to resend.')}}}>Resend code</button>}
+ {mode==='login'&&!local&&<button type="button" disabled={busy} onClick={()=>switchTo('reset')}>Forgot password?</button>}
+ <button type="button" disabled={busy} onClick={mode==='login'?()=>switchTo('register'):back}>{mode==='login'?'Create account':'Back to sign in'}</button>
+ {code&&<button type="button" disabled={busy} onClick={resend}>Resend code</button>}
  </div>
  </form>
  </div>

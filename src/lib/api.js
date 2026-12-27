@@ -34,6 +34,8 @@ export async function api(path, { method = 'GET', body, version } = {}) {
   const latest = await supabase.auth.getSession()
   if (latest.data.session?.user.id !== session.user.id)
     throw new Error('Your account changed. Reopen the workspace.')
+  if (response.status === 428 && latest.data.session?.access_token === session.access_token)
+    window.dispatchEvent(new Event('authenticator-required'))
   if (response.status === 423)
     window.dispatchEvent(
       new CustomEvent('session-expired', {

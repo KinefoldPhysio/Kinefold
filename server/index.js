@@ -7,29 +7,38 @@ import {readFileSync} from 'node:fs'
 import {createApp} from './app.js'
 import {postgres} from './db.js'
 import {supabaseIdentity} from './identity.js'
-import {resolvePublicUrls} from './config.js'
+import {serverConfig} from './deployment.js'
+import {verifyDatabase} from './readiness.js'
 import {createClinicalAssistant} from './clinical-assistant.js'
 dotenv.config({path:'.env.server',quiet:true})
 const env=process.env
-const urls=resolvePublicUrls(env)
-const configured=Boolean(env.SUPABASE_URL&&env.SUPABASE_PUBLISHABLE_KEY&&env.DATABASE_URL)
-const database=configured?postgres(env.DATABASE_URL,env.PG_CA_FILE&&readFileSync(env.PG_CA_FILE,'utf8')):null
-const verify=configured?supabaseIdentity({supabaseUrl:env.SUPABASE_URL,publishableKey:env.SUPABASE_PUBLISHABLE_KEY}):null
-const google=googleClient({googleClientId:env.GOOGLE_CLIENT_ID,googleClientSecret:env.GOOGLE_CLIENT_SECRET,encryptionKey:env.GOOGLE_TOKEN_ENCRYPTION_KEY||env.TOKEN_ENCRYPTION_KEY,callbackUrl:urls.callbackUrl})
+const urls=serverConfig(env)
+const {configured,supabaseUrl,publishableKey,databaseUrl,encryptionKey,trustProxy,host}=urls
+const database=configured?postgres(databaseUrl,env.PG_CA_FILE&&readFileSync(env.PG_CA_FILE,'utf8')):null
+if(database) {
+ try{await verifyDatabase(database)}
+ catch{
+   await database.close()
+   throw Error('Clinic database verification failed. Check TLS, the server login, session verification, RLS and schema release in README.md.')
+ }
+}
+const verify=configured?supabaseIdentity({supabaseUrl,publishableKey,database}):null
+const google=googleClient({googleClientId:env.GOOGLE_CLIENT_ID,googleClientSecret:env.GOOGLE_CLIENT_SECRET,encryptionKey,callbackUrl:urls.callbackUrl})
 const transport=whatsappConfig(env,urls.publicApiUrl)
 const app=createApp({
  transport,
  google,
- ...urls,database,verify,
+ origin:urls.origin,publicApiUrl:urls.publicApiUrl,supabaseUrl,database,verify,
+ ready:database?()=>verifyDatabase(database):null,
  source:env.CLINIC_TEMPLATE_ORG_ID&&env.CLINIC_TEMPLATE_FILE?{
    available:me=>me.org_id===env.CLINIC_TEMPLATE_ORG_ID,
    load:()=>JSON.parse(readFileSync(env.CLINIC_TEMPLATE_FILE,'utf8'))
  }:null,
  clinicalAssistant:env.GEMINI_API_KEY?createClinicalAssistant({key:env.GEMINI_API_KEY,model:env.GEMINI_MODEL||undefined,fallbackModels:env.GEMINI_FALLBACK_MODELS?.split(',')}):null,
  distPath:fileURLToPath(new URL('../dist',import.meta.url)),
- trustProxy:env.TRUST_PROXY_HOPS?Number(env.TRUST_PROXY_HOPS):false
+ trustProxy
 })
-const server=app.listen(urls.port,env.HOST||'0.0.0.0',()=>console.log('Physio Manager listening on port '+urls.port+(configured?'':' (unconfigured)')))
+const server=app.listen(urls.port,host,()=>console.log('Physio Manager listening on port '+urls.port+(configured?'':' (unconfigured)')))
 const stopDelivery=startDelivery(database,transport)
 let syncing=false
 const interval=google.configured&&database&&setInterval(async()=>{

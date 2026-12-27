@@ -1,3 +1,4 @@
+import {sessionActive} from './readiness.js'
 import {z} from 'zod'
 import {createClient} from '@supabase/supabase-js'
 import {HttpError} from './errors.js'
@@ -13,15 +14,30 @@ const practice=z.strictObject({name,address:z.string().trim().max(300),phone:z.s
 const role=z.enum(['admin','secretary','senior','junior'])
 const invite=z.strictObject({email:z.email().max(254).toLowerCase(),job:z.enum([...role.options,'independent']),name,terms:z.enum(['fixed','percentage']).nullable().default(null),rate:z.int().min(0).max(100000000).nullable().default(null)}).refine(x=>x.job==='independent'?x.terms&&x.rate!=null&&(x.terms==='fixed'||x.rate<=10000):x.terms===null&&x.rate===null)
 const memberSchema=z.strictObject({name,job:role,suspended:z.boolean(),prescribe:z.boolean(),color:z.string().regex(/^#[a-fA-F0-9]{6}$/),availability:hours.nullable()})
-export function supabaseIdentity({supabaseUrl,publishableKey}){
- const client=createClient(supabaseUrl,publishableKey,{auth:{persistSession:false,autoRefreshToken:false}})
+export function supabaseIdentity({supabaseUrl,publishableKey,database}){
+ const client=createClient(supabaseUrl,publishableKey,{
+   auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},
+   global:{fetch:(url,init)=>fetch(url,{...init,redirect:'error',signal:AbortSignal.timeout(10000)})}
+ })
+ const denied=()=>new HttpError(401,'Your session expired. Sign in to continue.')
+ const busy=()=>new HttpError(503,'Account verification is unavailable. Try again.')
  return async token=>{
- const {data,error}=await client.auth.getUser(token)
- if(error&&(error.status>=500||error.status===0||error.status===429)) throw new HttpError(503,'Account verification is unavailable. Try again.')
- const user=data?.user
- if(error||!user)throw new HttpError(401,'Your session expired. Sign in to continue.')
- if(!user.email_confirmed_at||user.is_anonymous||!user.email||user.deleted_at||Date.parse(user.banned_until)>Date.now()) forbidden('Verify your email address before opening the clinic.')
- return {id:id.parse(user.id),email:user.email.toLowerCase()}
+   if(!token||token.length>14000||token.split('.').length!==3)throw denied()
+   const {data,error}=await client.auth.getUser(token).catch(()=>{throw busy()})
+   if(error&&(error.status>=500||!error.status||error.status===429))throw busy()
+   const user=data?.user
+   if(error||!user)throw denied()
+   if(!user.email_confirmed_at||user.is_anonymous||!user.email||user.deleted_at||Date.parse(user.banned_until)>Date.now())
+    forbidden('Verify your email address before opening the clinic.')
+   // Only inspect the claims AFTER Supabase has verified this exact token.
+   let claims
+   try{claims=JSON.parse(Buffer.from(token.split('.')[1],'base64url').toString('utf8'))}catch{throw denied()}
+   if(claims?.sub!==user.id||!id.safeParse(claims.session_id).success||!id.safeParse(user.id).success||
+      !Number.isFinite(claims.exp)||claims.exp*1000<=Date.now())throw denied()
+   if(!await sessionActive(database,user.id,claims.session_id))throw denied()
+   if(user.factors?.some(f=>f.status==='verified')&&claims.aal!=='aal2')
+     throw new HttpError(428,'Verify your authenticator code before opening the clinic.')
+   return {id:user.id,email:user.email.toLowerCase()}
  }
 }
 export function scope(database,actor,permission,fn){

@@ -9,6 +9,7 @@ import {promisify} from 'node:util'
 import assert from 'node:assert/strict'
 import pg from 'pg'
 import {setupSql,migrations} from './schema.js'
+import {sessionActive,verifyDatabase} from '../server/readiness.js'
 import {postgres} from '../server/db.js'
 import {fixture} from '../tests/clinic/fixture.js'
 import {dateKey} from '../src/lib/dates.js'
@@ -53,6 +54,8 @@ try{
  assert.equal((await rootClient.query("select current_setting('data_directory') as dir")).rows[0].dir.replaceAll('\\','/'),instance.replaceAll('\\','/'))
  console.log('Isolated PostgreSQL '+(await rootClient.query('show server_version')).rows[0].server_version)
  await rootClient.query('create role installer nologin createrole nosuperuser nobypassrls;grant create on database postgres to installer;create role anon;create role authenticated;create publication supabase_realtime; set role installer;')
+ // Stand-in for Supabase's private auth catalog, created before the installer runs.
+ await rootClient.query("create schema auth;create table auth.sessions(id uuid primary key,user_id uuid not null)")
  await rootClient.query(setupSql)
  await rootClient.query('reset role')
  assert.equal((await rootClient.query('select count(*)::int as count from pm.versions')).rows[0].count,migrations.length)
@@ -69,8 +72,24 @@ try{
  }
  console.log(migrations.length+' migrations installed as non-superuser, re-run refused, '+(res.rows.length-1)+' tables with row security, zero published tables')
  backend=postgres('postgresql://clinic_api:'+key+'@127.0.0.1:'+port+'/postgres')
+ await verifyDatabase(backend)
+ await rootClient.query('grant usage on schema pm to authenticated')
+ await assert.rejects(()=>verifyDatabase(backend),/private schema/)
+ await rootClient.query('revoke usage on schema pm from authenticated')
+ await rootClient.query('alter publication supabase_realtime add table pm.patients')
+ await assert.rejects(()=>verifyDatabase(backend),/private schema/)
+ await rootClient.query('alter publication supabase_realtime drop table pm.patients')
+ await verifyDatabase(backend)
  const f=await fixture({database:backend})
  const [owner,other]=await Promise.all([f.practice('testingA'),f.practice('testingB')])
+ const {rows:[{id:session}]}=await rootClient.query('insert into auth.sessions values(gen_random_uuid(),$1) returning id',[owner.id])
+ assert.equal(await sessionActive(backend,owner.id,session),true)
+ assert.equal(await sessionActive(backend,other.id,session),false)
+ await assert.rejects(()=>owner.as(db=>db.first('select pm.session_active($1)',[session])),{code:'42501'})
+ await assert.rejects(()=>backend.worker(db=>db.first('select id from auth.sessions')),{code:'42501'})
+ await rootClient.query('delete from auth.sessions where id=$1',[session])
+ assert.equal(await sessionActive(backend,owner.id,session),false)
+ console.log('Readiness gate rejects exposed schemas and publication. Revoked and mismatched sessions denied.')
  const clerk=await f.join(owner,'testingC','secretary'),pract=await f.join(owner,'testingD','senior')
  await owner.post('patients',{practitioner:pract.id,name:'Synthetic record',condition:'Private sample'}).expect(403)
  const p=(await pract.post('patients',{practitioner:pract.id,name:'Synthetic record',condition:'Private sample'}).expect(201)).body

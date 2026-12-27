@@ -1,0 +1,20 @@
+.security-row{display:grid;gap:12px;border-top:1px solid var(--pm-rule);padding-top:20px;min-width:0}
+.security-title,.security-detail,.factor-help summary{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.security-title{justify-content:flex-start}
+.security-title svg{color:var(--pm-brand)}
+.security-title h3{font-size:16px;line-height:1.4}
+.security-detail{font-size:14px;flex-wrap:wrap}
+.security-detail span{overflow-wrap:anywhere}
+.security-detail button{min-height:44px}
+.factor-help{min-width:0;font-size:14px;color:var(--pm-ink)}
+.factor-help summary{color:var(--pm-brand);min-height:44px;font-weight:550;list-style:none;cursor:pointer}
+.factor-help summary::-webkit-details-marker{display:none}
+.factor-help[open] svg{transform:rotate(180deg)}
+.factor-help code{display:block;padding:10px;border-radius:6px;border:1px solid var(--pm-rule);font-size:16px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+.factor-qr{display:block;justify-self:center;background:white;padding:6px;border-radius:8px;max-width:100%;object-fit:contain}
+.verification-code{font-variant-numeric:tabular-nums;letter-spacing:.24em}
+.verification-code::placeholder{letter-spacing:0}
+
+.entry-form .actions>.button.primary{width:100%}
+.entry-form .factor-help+button.text-link{justify-self:start;padding-left:0}
+

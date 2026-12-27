@@ -1,3 +1,4 @@
+import {clientConfig} from './config/public.js'
 import { themeTokens } from './scripts/theme.js'
 import react from '@vitejs/plugin-react'
 import { defineConfig, loadEnv } from 'vite'
@@ -5,25 +6,7 @@ import { defineConfig, loadEnv } from 'vite'
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  // Only these PUBLIC values and notification flags may enter the browser bundle. Keep server secrets out.
-  const supabaseUrl = env.VITE_SUPABASE_URL ?? env.SUPABASE_URL ?? ''
-  const publishableKey = env.VITE_SUPABASE_PUBLISHABLE_KEY ?? env.SUPABASE_PUBLISHABLE_KEY ?? ''
-  const apiUrl = env.VITE_API_URL || ''
-  if (apiUrl && (new URL(apiUrl).origin !== apiUrl || !apiUrl.startsWith('https://')))
-    throw Error('VITE_API_URL must be an HTTPS origin')
-  if (
-    publishableKey &&
-    !publishableKey.startsWith('sb_publishable_') &&
-    !(publishableKey === 'test-publishable-key' && supabaseUrl === 'http://127.0.0.1:54321')
-  ) {
-    let role
-    try {
-      role = JSON.parse(Buffer.from(publishableKey.split('.')[1], 'base64url').toString()).role
-    } catch {
-      role = null
-    }
-    if (role !== 'anon') throw Error('Use a Supabase publishable key, never a server key.')
-  }
+  const {supabaseUrl,publishableKey,apiUrl}=clientConfig(env,{sandbox:mode==='sandbox',local:['development','authqa'].includes(mode)})
   return {
     css: { postcss: { plugins: [themeTokens()] } },
     envPrefix: 'PUBLIC_PLATFORM_UNUSED_',
@@ -34,11 +17,12 @@ export default defineConfig(({ mode }) => {
       'import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY': JSON.stringify(publishableKey),
     },
     server: {
-      fs:{deny:['.env','.env.*','**/private/**','**/artifacts/**','**/server/**','**/.git/**','*.pem','*.key']},
+      fs:{deny:['.env','.env.*','**/private/**','**/artifacts/**','**/server/**','**/database/**','**/android/**','**/ios/**','**/scripts/**','**/config/**','**/output/**','**/tests/**','**/test-results/**','**/.git/**','*.pem','*.key']},
       watch: {
         ignored: [
           '**/.gradle*/**',
           '**/android/**',
+          '**/private/**',
           '**/ios/**',
           '**/artifacts/**',
           '**/test-results/**',

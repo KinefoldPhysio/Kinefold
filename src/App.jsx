@@ -1,10 +1,11 @@
 import {Component,lazy,Suspense,useEffect,useState} from 'react'
-import {supabase,signOutDevice} from './lib/supabase'
+import {supabase,signOutDevice,needsAuthenticator} from './lib/supabase'
 import {BootScreen} from './components/Loading'
 import {Brand,Empty} from './components/UI'
 import SignIn from './components/SignIn'
 import './App.css'
 import './clinic/style.css'
+const Authenticator=lazy(()=>import('./components/Authenticator'))
 const Workspace=lazy(()=>import('./Workspace'))
 class Fallback extends Component {
  state={failed:false}
@@ -15,13 +16,17 @@ function Account(){
  const [session,setSession]=useState(undefined)
  const [online,setOnline]=useState(navigator.onLine)
  const [expired,setExpired]=useState('')
+ const [challenge,setChallenge]=useState(false)
  useEffect(()=>{
    if(!supabase)return
    const {data}=supabase.auth.onAuthStateChange((event,next)=>{
      if(event==='SIGNED_OUT')history.replaceState(null,'',location.pathname)
      if(next)setExpired('')
      setSession(next)
+     setChallenge(needsAuthenticator(next))
    })
+   const requestCode=()=>setChallenge(true)
+   window.addEventListener('authenticator-required',requestCode)
    const network=()=>setOnline(navigator.onLine)
    const expire=e=>{setExpired(e.detail||'Session expired. Please sign in again.');setSession(null);void signOutDevice()}
    window.addEventListener('online',network)
@@ -29,6 +34,7 @@ function Account(){
    window.addEventListener('session-expired',expire)
    return ()=>{
     data.subscription.unsubscribe()
+    window.removeEventListener('authenticator-required',requestCode)
     window.removeEventListener('online',network)
     window.removeEventListener('offline',network)
     window.removeEventListener('session-expired',expire)
@@ -38,7 +44,7 @@ function Account(){
  if(session===undefined)return <BootScreen/>
  return <>
  {!online&&<div className="network-status" role="status">Offline. Reconnect before saving changes.</div>}
- {session?<Workspace key={session.user.id} auth={session}/>:<SignIn expired={expired}/>}
+ {session&&challenge?<Authenticator/>:session?<Workspace key={session.user.id} auth={session}/>:<SignIn expired={expired}/>}
  </>
 }
 export default function App(){

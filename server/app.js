@@ -21,7 +21,7 @@ import { HttpError } from './errors.js'
 import {identityRoutes,routes,scope} from './identity.js'
 import {clinicalInput} from './clinical-assistant.js'
 
-export function createApp({database,verify,publicRoutes,google,transport,source,clinicalAssistant,origin='http://localhost:5173',publicApiUrl='http://localhost:3001',distPath,trustProxy=false,limit=300,debug=false}={}) {
+export function createApp({database,verify,ready,supabaseUrl,publicRoutes,google,transport,source,clinicalAssistant,origin='http://localhost:5173',publicApiUrl='http://localhost:3001',distPath,trustProxy=false,limit=300,debug=false}={}) {
   const app = express()
 
   app.disable('x-powered-by')
@@ -35,7 +35,7 @@ export function createApp({database,verify,publicRoutes,google,transport,source,
           styleSrc: ["'self'", "'unsafe-inline'"],
           fontSrc: ["'self'"],
           imgSrc: ["'self'", 'data:'],
-          connectSrc: ["'self'", 'https://*.supabase.co'],
+          connectSrc: ["'self'", ...(supabaseUrl?[supabaseUrl]:[])],
           frameAncestors: ["'none'"],
           upgradeInsecureRequests: publicApiUrl.startsWith('https:') ? [] : null,
         },
@@ -65,6 +65,13 @@ export function createApp({database,verify,publicRoutes,google,transport,source,
   )
   app.use(express.json({ limit: '1mb' }))
   app.get('/api/health', (_req,res)=>res.json({status:'ok',configured:!!database&&!!verify}))
+  app.get('/api/ready',async(_req,res)=>{
+    try{
+      if(!database||!verify||!ready)throw Error()
+      await ready()
+      res.json({status:'ready'})
+    }catch{res.status(503).json({status:'unavailable'})}
+  })
   publicRoutes?.(app)
   patientRoutes(app,database)
   whatsappRoutes(app,database,transport)
@@ -100,7 +107,9 @@ export function createApp({database,verify,publicRoutes,google,transport,source,
     app.use(
       express.static(distPath, {
         index: false,
-        setHeaders: (res) => res.set('Cache-Control', 'no-cache'),
+        setHeaders: (res,path) => res.set('Cache-Control',
+          /[\\/]assets[\\/][^\\/]+-[a-zA-Z0-9_-]{8,}\.\w+$/.test(path)
+            ?'public, max-age=31536000, immutable':'no-cache'),
       }),
     )
     app.get('/{*path}', (_req, res) => res.sendFile(join(distPath, 'index.html')))

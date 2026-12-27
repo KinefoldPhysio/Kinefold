@@ -13,8 +13,19 @@ export const supabase = import.meta.env.CLINIC_LOCAL ? localIdentity() :
       })
     : null
 
-// A recovery code must never open the workspace before the password is replaced.
-export async function recover(email, token, password, type = 'recovery') {
+// This hint only decides which form to present. Express checks Supabase's
+// verified session, factor enrollment and assurance level on every request.
+export function needsAuthenticator(session){
+ if(!session?.user?.factors?.some(f=>f.status==='verified'))return false
+ try{
+   const body=session.access_token.split('.')[1].replaceAll('-','+').replaceAll('_','/')
+   return JSON.parse(atob(body))?.aal!=='aal2'
+ }catch{return true}
+}
+
+// A single-use recovery code never signs in to the workspace. The short-lived
+// recovery client has no shared storage or token auto-refresh.
+export async function beginRecovery(email, token) {
   const { auth } = createClient(url, key, {
     auth: {
       persistSession: false,
@@ -23,20 +34,31 @@ export async function recover(email, token, password, type = 'recovery') {
       storageKey: 'password-recovery',
     },
   })
-  const verified = await auth.verifyOtp({ email, token, type })
+  const verified = await auth.verifyOtp({ email, token, type: 'recovery' })
   if (verified.error || !verified.data.session) throw new Error('Invalid code')
-  try {
-    const result = await auth.updateUser({ password })
-    if (result.error) throw result.error
-  } finally {
-    await auth.signOut()
+  return {
+    auth,
+    challenge:needsAuthenticator(verified.data.session),
+    cancel:()=>auth.signOut({scope:'local'}).catch(()=>{}),
+    async finish(password){
+      const result = await auth.updateUser({ password })
+      if (result.error) throw result.error
+      await auth.signOut().catch(()=>{})
+    }
   }
 }
 
-export async function signOutDevice() {
-  const { error } = await supabase.auth.signOut({ scope: 'local' })
-  if (error) {
-    await (storage || localStorage).removeItem(storageKey)
+let signingOut
+export function signOutDevice() {
+  if(signingOut)return signingOut
+  signingOut=(async()=>{
+    try{
+      const {error}=await supabase.auth.signOut({scope:'local'})
+      if(!error)return
+    }catch{ /* A network failure must still clear the local account. */ }
+    const vault=storage||localStorage
+    await Promise.allSettled([storageKey,storageKey+'-code-verifier',storageKey+'-user'].map(k=>Promise.resolve().then(()=>vault.removeItem(k))))
     window.location.replace(window.location.pathname)
-  }
+  })().finally(()=>{signingOut=null})
+  return signingOut
 }
