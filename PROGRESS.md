@@ -143,3 +143,8 @@ Desktop and mobile runs passed exercise, report, receipt and permission checks. 
 - Settings and team edits use the exact existing database revision. An outdated edit cannot revert a suspension, role change or updated hours. A periodic refresh keeps pending values in view until the administrator discards the draft and loads the newer values.
 - Three API tests and eight desktop and mobile role and settings scenarios passed, including a stale save, live edits, suspension, protected owner, cross-clinic and non-admin denial. Reviewed both responsive conflict bars. In a separate PostgreSQL 18.1 cluster two simultaneous administrator updates returned one success and one conflict for both settings and team changes. The rest of the database and restore tests, lint and type checks passed.
 
+
+## Review build
+
+A visitor preview on this computer uses http://127.0.0.1:5187 with its own Vite output at artifacts/review, database in private/clinic-local, and a loopback-only Express listener. Run npm run local to start again after shutdown. Browser verification received HTTP 200 and opened the registration form. No reviewer account or patient data was seeded. Automated tests use separate paths and ports. Preview login, records and messages never register a hosted account or contact an external service. Only enter synthetic details. Google, Gemini and WhatsApp operation require separate configuration and approval.
+

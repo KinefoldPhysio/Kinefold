@@ -12,8 +12,9 @@ const preview=testing||device
 const probe=process.env.PM_LOCAL_PROBE
 if(probe&&(!process.connected||!/^local-smoke-[a-zA-Z0-9]+$/.test(probe)))throw Error('Invalid local test directory.')
 const port=testing?4191:device?5189:probe?5188:5187
-const distPath=resolve('artifacts/browser')
-if(!existsSync(resolve(distPath,'index.html')))throw Error('First build the local client with npm run build:sandbox.')
+// A clinician reviewing the sandbox should not lose assets during automated tests.
+const distPath=resolve(preview||probe?'artifacts/browser':'artifacts/review')
+if(!existsSync(resolve(distPath,'index.html')))throw Error('Build the review client with npm run local or the test client with npm run build:sandbox.')
 if(!preview)await mkdir('private',{recursive:true})
 const database=await localDB(preview?undefined:probe?resolve('artifacts',probe,'store'):resolve('private/clinic-local'))
 const origin='http://127.0.0.1:'+port

@@ -130,3 +130,8 @@ Reuse the assigned exercise program and illustrated library in a printable plan.
 
 Patient, visit and financial revisions already protect saved edits. Apply the same principle to access and scheduling settings. Use an opaque revision from the existing database update timestamps of members and practices. A second administrator saving an outdated form must receive a conflict, with a deliberate way to reload current values. Preserve unsaved settings during background refresh, leaving the server's permission checks in control. No schema or authorization expansion is necessary.
 
+
+## M9i · Installation and upgrade safety
+
+Generate a reproducible, credential-free Supabase installer from the ordered private schema files. Require a fresh application database with a readable Supabase session catalog and no existing clinic roles. Create a dedicated clinic_api NOINHERIT login without a password in the transaction. A separate administrator sets the password with psql before starting the service. Keep the database owner and authentication roles out of application settings. Allow a separately generated additive release upgrade only when pm.versions matches a known ordered prefix. Test the exact shipping setup, failed preconditions, incremental transaction and restore on a disposable PostgreSQL instance. Keep all live databases untouched.
+
