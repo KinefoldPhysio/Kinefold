@@ -99,3 +99,74 @@
 .pm-frame:has(.intake-settings) .pm-dock{display:none}
 .pm-frame .patient-assessments-heading p,.pm-frame .intake-save-hint{color:var(--pm-dim);font-size:14px}
 .pm-frame .intake-patient-table .select-trigger,.pm-frame .intake-template-table .select-trigger{color:var(--pm-ink);border-color:var(--pm-rule)}
+
+.profile-toolbar,.profile-intro,.profile-contact,.profile-next,.patient-background summary,.profile-contact a{display:flex;align-items:center;gap:8px}
+.profile-toolbar,.profile-intro,.patient-background summary{justify-content:space-between}
+.profile-toolbar{margin-block:-8px}
+.profile-toolbar .back-action,.profile-context .back-action{min-height:44px;padding:0;font-weight:500}
+.profile-header .patient-title{flex:1 1 275px}
+.profile-intro{flex-wrap:wrap}
+.profile-intro .chief{min-width:0;flex:1 1 365px}
+.profile-contact{gap:0}
+.profile-contact a{font-weight:500;color:var(--pm-brand);font-size:14px;min-height:44px;justify-content:center;padding-inline:13px;position:relative}
+.profile-contact a+a::before{content:'';height:16px;width:1px;background:var(--pm-rule);position:absolute;left:0}
+.profile-contact a:last-child{padding-right:0}
+.profile-priorities{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.profile-priorities:has(.reminder+.profile-timing){grid-template-columns:minmax(0,1.45fr) minmax(350px,1fr)}
+.profile-priorities .reminder{padding:17px 20px;display:grid;align-content:center}
+.profile-priorities .profile-timing,.patient-space .profile-context{padding:0 18px}
+.profile-timing{display:grid;align-content:center}
+.profile-next,.profile-timing .patient-balance summary{gap:12px;min-height:50px;font-size:14px}
+.profile-next{padding-block:10px}
+.profile-next span,.profile-timing .patient-balance summary span{flex:1;display:grid;gap:2px}
+.profile-next strong{font-weight:570;font-size:16px}
+.profile-timing svg,.patient-background svg{color:var(--pm-dim);flex:none}
+.profile-next+.patient-balance,.profile-context>.back-action{border-top:1px solid var(--pm-rule)}
+.profile-timing .patient-balance[open]{padding-bottom:10px}
+.patient-background summary{min-height:54px;cursor:pointer;font-weight:550}
+.patient-background[open] summary svg{transform:rotate(180deg)}
+.profile-details{display:grid;padding-bottom:18px;gap:8px}
+.profile-details a{color:var(--pm-brand)}
+.profile-details dl:not(:empty){margin-top:10px}
+.profile-details dl:empty{display:none}
+.profile-context>.back-action{width:100%;min-height:50px}
+.profile-split>*{min-width:0}
+@media(hover:hover){
+ .profile-contact a:hover,.patient-space .back-action:hover,.profile-next:hover strong,.patient-background summary:hover{color:var(--pm-brand);text-decoration:underline;text-underline-offset:3px}
+}
+@media(max-width:1120px){
+ .patient-space .profile-split.with-visits{grid-template-columns:minmax(0,1fr);gap:16px}
+ .profile-context:has(.back-action):not(:has([open])){display:grid;grid-template-columns:1fr auto;align-items:center;gap:16px}
+ .profile-context>.back-action{width:auto}
+ .profile-context:not(:has([open]))>.back-action{border-top:0}
+}
+@media(max-width:860px){
+ .profile-priorities:has(.reminder+.profile-timing){grid-template-columns:minmax(0,1fr)}
+ .profile-priorities{gap:12px}
+}
+@media(max-width:760px){
+ .patient-space{gap:14px}
+ .patient-space .profile-header{gap:14px}
+ .profile-header .actions{width:100%;gap:8px}
+ .profile-header .actions .button{flex:1;min-width:0;padding-inline:5px;white-space:normal;font-size:14px}
+ .patient-title>div p{margin-top:2px}
+ .profile-intro{gap:5px}
+ .profile-intro .chief p{font-size:14px}
+ .profile-intro .chief strong{font-size:20px}
+ .profile-contact{width:100%;margin-bottom:-6px}
+ .profile-contact a,.profile-contact a:last-child{flex:1 1 auto;gap:6px;padding-inline:5px;font-size:14px}
+ .profile-priorities .reminder{padding:13px 16px;font-size:14px}
+ .profile-priorities .profile-timing,.patient-space .profile-context{padding-inline:14px}
+ .profile-timing .patient-balance summary,.profile-next{gap:10px}
+ .profile-next strong{font-size:15px}
+ .profile-timing .patient-balance summary{font-size:13px;min-height:46px}
+ .profile-context:has(.back-action):not(:has([open])){gap:12px}
+ .profile-context>.back-action,.patient-background summary{gap:5px;font-size:13px;min-height:48px}
+ .patient-background summary{justify-content:start;font-size:14px}
+}
+@media(max-width:370px){
+ .profile-context:has(.back-action):not(:has([open])){display:block}
+ .profile-context:not(:has([open]))>.back-action{border-top:1px solid var(--pm-rule)}
+ .profile-contact a,.profile-contact a:last-child,.profile-header .actions .button{font-size:13px;gap:4px}
+}
+

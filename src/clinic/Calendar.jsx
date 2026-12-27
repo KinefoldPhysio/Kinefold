@@ -204,12 +204,23 @@ function Planner({data,people,day,change,view,setView,days,today,hidden,hide,can
  <Warning error={act.error}/><div className="form-end"><button className="button secondary" onClick={()=>setMove(null)}>Cancel</button><button className="button primary" disabled={act.busy} onClick={relocate}>Move appointment</button></div></div></Dialog>}
  </>
 }
+function LinkedBooking({id,data,close,change}){
+ const {practice}=usePractice()
+ const [booking]=useState(()=>data.appointments.find(a=>a.id===id))
+ if(!booking)return <div className="actions"><Warning error="This appointment is no longer on your calendar for this date."/><button className="button secondary" onClick={close}>Dismiss</button></div>
+ return <Appointment item={booking} rooms={data.rooms} close={close} onSave={a=>change(dateKey(a.starts_at,practice.zone))}/>
+}
 export default function Calendar(){
  const {practice,revision,records,route,now}=usePractice()
  const today=dateKey(now,practice.zone)
  const [,date,patient]=route.split('/')
  const [day,change]=useState(()=>/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&!isNaN(Date.parse(date))?date:today)
  const [view,setView]=useState(()=>matchMedia('(max-width:760px)').matches?'day':'week')
+ const [linked,focus]=useState(date===day&&patient?patient:null)
+ function closeLinked(){
+  focus(null)
+  history.replaceState(history.state,'','#/calendar/'+day)
+ }
  const [adding,add]=useState(date==='new'&&patient?{day:today,patient_id:patient}:null)
  const [hidden,hide]=useState([])
  const [cancelled,show]=useState(false)
@@ -227,6 +238,7 @@ export default function Calendar(){
  </div>
  <Result state={state} label="Checking your calendar">{data=><Result state={records} label="Loading bookings">{patients=><>
  <Planner {...{hidden,hide,cancelled,show,filters,toggle}} data={data} people={patients.patients} day={day} change={change} view={view} setView={setView} days={days} today={today}/>
+ {linked&&<LinkedBooking id={linked} data={data} close={closeLinked} change={change}/>}
  {adding&&<Appointment item={adding} rooms={data.rooms} close={()=>add(null)} onSave={a=>change(dateKey(a.starts_at,practice.zone))}/>}</>}</Result>}</Result>
  </div>
 }

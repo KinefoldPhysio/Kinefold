@@ -25,7 +25,12 @@ async function chart(db,rights,request) {
  const matches=request.view==='edit'
    ?await db.rows('select id,name,phone,archived from patients where id<>$1',[patientId]):[]
  const patients=[patient,...matches]
- if(!rights.clinical)return {patients,sessions:[]}
+ // Use the same practitioner/desk scope as the calendar. No hidden calendars
+ // or clinical preparation are pulled into the shortcut.
+ const upcoming=request.view==='chart'?await db.first(`select id,starts_at,status
+ from appointments where patient_id=$1 and status in ('pending','confirmed','arrived')
+ and ends_at>now() order by starts_at,id limit 1`,[patientId]):undefined
+ if(!rights.clinical)return {patients,sessions:[],upcoming}
  const medical=await db.first('select '+chartFields.join(',')+' from charts where id=$1',[patientId])
  if(medical)Object.assign(patient,medical)
  const sessions=await db.rows(`select v.*, c.amount_cents,c.collected_cents,
@@ -33,7 +38,7 @@ async function chart(db,rights,request) {
  c.id as charge_id,c.version as charge_version
  from visits v left join charges c on c.visit_id=v.id and c.org_id=v.org_id
  where v.patient_id=$1 order by v.session_date desc,v.created_at desc,v.id desc`,[patientId])
- return {patients,sessions}
+ return {patients,sessions,upcoming}
 }
 
 export async function recordView({db,rights,query}){

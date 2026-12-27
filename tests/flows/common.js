@@ -26,7 +26,7 @@ export async function start(page){
 }
 export async function nav(page,key){
  await page.evaluate(k=>location.hash='/'+k,key)
- await expect(page.locator('[aria-current=page][href="#/'+key+'"]').first()).toBeAttached()
+ await expect(page.locator('[aria-current=page][href="#/'+key.split('/')[0]+'"]').first()).toBeAttached()
 }
 
 export async function call(page,path,method='GET',data){

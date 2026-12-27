@@ -32,6 +32,12 @@ test('chart, search and appointment preparations isolate personal, financial and
  await senior.post('visits',{...prior,patient_id:second.id,follow_up:null,treatment:'Second treatment'}).expect(201)
  await senior.post('visits',{patient_id:first.id,status:'draft',session_date:'2025-04-08',notes:'Draft privacy'}).expect(201)
  const [appt]=(await clerk.post('appointments',{patient_id:first.id,practitioner:senior.id,status:'completed',day:'2025-04-14',time:'10:00',duration:50,service:'Assessment'}).expect(201)).body
+ const due=(await senior.get('day').expect(200)).body.due
+ assert.equal(due[0].patient_id,first.id)
+ const book=async(day,status)=>(await clerk.post('appointments',{patient_id:first.id,practitioner:senior.id,status,day,time:'10:00',duration:45,service:'Private title'}).expect(201)).body[0]
+ await book('2030-03-26','confirmed')
+ const soon=await book('2030-03-25','pending')
+ await book('2030-03-18','cancelled')
  const prep='appointments/'+appt.id+'/prepare'
  const {body}=await senior.get(prep).expect(200)
  assert.equal(body.pending,1)
@@ -46,6 +52,10 @@ test('chart, search and appointment preparations isolate personal, financial and
  for(const viewer of [senior,junior]){
   for(const path of [chart,'records?view=visit&visit='+v.id]){
    const {body:data}=await viewer.get(path).expect(200)
+   if(viewer===senior&&path===chart){
+    assert.equal(data.upcoming.id,soon.id)
+    assert.equal(data.upcoming.service,undefined)
+   }else assert.ok(!data.upcoming)
    assert.equal(data.sessions.length,2)
    assert.equal(data.patients.length,1)
    assert.equal(data.patients[0].history,'First record')
@@ -63,13 +73,15 @@ test('chart, search and appointment preparations isolate personal, financial and
   }
  }
  const {body:agenda}=await senior.get('day').expect(200)
- assert.equal(agenda.due[0].patient_id,first.id)
+ assert.equal(agenda.due.length,0)
  assert.equal(agenda.drafts.length,1)
  assert.doesNotMatch(JSON.stringify(agenda),/privacy|treatment|finding/)
  for(const user of [clerk,a,b]){
    const {body:data}=await user.get(chart).expect(200)
    assert.equal(data.sessions.length,0)
    assert.equal(data.patients.length,user===b?0:1)
+   assert.equal(data.upcoming?.id,user===b?undefined:soon.id)
+   assert.doesNotMatch(JSON.stringify(data),/Private title/)
    assert.doesNotMatch(JSON.stringify(data),/record|privacy|finding/)
  }
  await b.get('records?view=visit&visit='+v.id).expect(404)
