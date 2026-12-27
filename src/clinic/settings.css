@@ -52,3 +52,7 @@
  .settings-index button,.zone-results button{transition:color .16s,background-color .16s}
  .settings-save.changed,.zone-results{animation:pm-appear .16s ease-out}
 }
+.settings-conflict{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:14px;line-height:1.4}
+.settings-conflict span{flex:1 1 290px}
+.settings-conflict .button{min-width:145px}
+

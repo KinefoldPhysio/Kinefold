@@ -39,7 +39,7 @@ export async function createCaseload(page){
  const {practice,member}=await call(page,'access')
  const hours=Object.fromEntries(Array.from({length:7},(_,i)=>[i,['08:00','19:00']]))
  const {name,zone,address,phone,partnership,faq,reminder_hours,reminders}=practice
- await call(page,'practice','PUT',{name,zone,address,phone,partnership,faq,reminder_hours,reminders,hours})
+ await call(page,'practice','PUT',{revision:practice.revision,name,zone,address,phone,partnership,faq,reminder_hours,reminders,hours})
  const patients=[]
  for(const [index,label] of ['Riley Hart','Alex Lee','Chris Park','Robin James'].entries()){
   patients.push(await call(page,'patients','POST',{name:label,phone:'+1202555012'+index,practitioner:member.id,condition:'Shoulder review',assessment:'Patient goal recorded',contact_allowed:true}))

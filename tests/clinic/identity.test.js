@@ -14,15 +14,23 @@ test('clinic membership, founder protection, multiple admins, suspension, privat
  await s.post('invitations/'+inv.id+'/respond',{accept:true}).expect(204)
  await s.post('invitations',{email:'xx@example.test',job:'admin',name:'New'}).expect(403)
  const admin=await f.join(a,'boss','admin')
- const change={name:'Test',job:'senior',color:'#174555',suspended:true,prescribe:false,availability:null}
+ const snapshot=(await admin.get('access')).body
+ const change={revision:snapshot.team.find(m=>m.id===s.id).revision,name:'Test',job:'senior',color:'#174555',suspended:true,prescribe:false,availability:null}
  await admin.put('members/'+a.id,change).expect(403)
  await admin.put('members/'+b.id,change).expect(404)
- await admin.put('members/'+s.id,change).expect(200)
+ const updated=(await admin.put('members/'+s.id,change).expect(200)).body
+ assert.notEqual(updated.revision,change.revision)
+ await a.put('members/'+s.id,{...change,suspended:false}).expect(409)
+ await a.put('members/'+s.id,{...change,revision:undefined}).expect(400)
  await s.get('access').expect(423)
- await admin.put('members/'+s.id,{...change,suspended:false}).expect(200)
+ await admin.put('members/'+s.id,{...change,suspended:false,revision:updated.revision}).expect(200)
  assert.equal((await s.get('access')).body.member.job,'senior')
- const settings={name:'Clinic',zone:'Asia/Beirut',hours:{1:['08:00','12:00']},address:'office',phone:'',faq:'',reminders:false,reminder_hours:24,partnership:'Private agreement'}
- await admin.put('practice',settings).expect(200)
+ const settings={revision:snapshot.practice.revision,name:'Clinic',zone:'Asia/Beirut',hours:{1:['08:00','12:00']},address:'office',phone:'',faq:'',reminders:false,reminder_hours:24,partnership:'Private agreement'}
+ const recent=(await admin.put('practice',settings).expect(200)).body
+ assert.notEqual(recent.revision,settings.revision)
+ await a.put('practice',{...settings,partnership:'Out of date',hours:{}}).expect(409)
+ await a.put('practice',{...settings,revision:undefined}).expect(400)
+ assert.deepEqual((await a.get('access')).body.practice.hours,settings.hours)
  assert.equal((await s.get('access')).body.practice.partnership,null)
  assert.equal((await a.get('access')).body.practice.partnership,settings.partnership)
  await s.put('practice',settings).expect(403)

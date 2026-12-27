@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-import {creds,register,snapshot,start,nav} from './common.js'
+import {call,creds,register,snapshot,start,nav} from './common.js'
 test('join, practice settings, team invitation, suspension and device theme',async({page,browser},info)=>{
  await page.goto('/')
  await expect(page.getByRole('heading',{name:'Welcome back'})).toBeVisible()
@@ -52,6 +52,14 @@ test('join, practice settings, team invitation, suspension and device theme',asy
  await expect(colleague.getByLabel('Practice name')).toHaveCount(0)
  await page.reload()
  await page.getByRole('button',{name:/Sam Secretary/}).click()
+ const edited=(await call(page,'access')).team.find(person=>person.name==='Sam')
+ await page.getByLabel('Full name',{exact:true}).fill('Pending change')
+ await call(page,'members/'+edited.id,'PUT',{name:'Sam Updated',revision:edited.revision,job:edited.job,color:edited.color,availability:null,prescribe:false,suspended:false})
+ await page.evaluate(()=>window.dispatchEvent(new Event('focus')))
+ await expect(page.getByText(/Review their current access/)).toBeVisible()
+ await expect(page.getByLabel('Full name',{exact:true})).toHaveValue('Pending change')
+ await page.getByRole('button',{name:'Load current details'}).click()
+ await expect(page.getByLabel('Full name',{exact:true})).toHaveValue('Sam Updated')
  await page.getByLabel('Suspend access').check()
  await page.getByRole('button',{name:'Save changes'}).click()
  await expect(page.getByText(/Suspended/)).toBeVisible()
@@ -60,3 +68,30 @@ test('join, practice settings, team invitation, suspension and device theme',asy
  await expect(colleague.getByRole('heading',{name:'Welcome back'})).toBeVisible()
  }finally{await colleague.close()}
 })
+
+test('stale settings preserve the visible draft until the administrator chooses to reload',async({page},info)=>{
+ await start(page)
+ await nav(page,'settings')
+ const address=page.getByLabel('Address',{exact:true})
+ const phone=page.getByLabel('Public phone',{exact:true})
+ await address.fill('Local draft')
+ const {revision,name,zone,hours,reminders,reminder_hours,faq,partnership}= (await call(page,'access')).practice
+ await call(page,'practice','PUT',{revision,name,zone,hours,reminders,reminder_hours,faq,partnership,address:'New clinic address',phone:'12345'})
+ const rejected=page.waitForResponse(r=>r.url().endsWith('/api/practice')&&r.request().method()==='PUT')
+ await page.getByRole('button',{name:'Save settings'}).click()
+ expect((await rejected).status()).toBe(409)
+ await expect(page.getByRole('alert').filter({hasText:'Clinic settings changed'})).toBeVisible()
+ await expect(address).toHaveValue('Local draft')
+ await expect(phone).toHaveValue('')
+ await snapshot(page,info,'settings-conflict')
+ await page.getByRole('button',{name:'Discard and reload'}).click()
+ await expect(address).toHaveValue('New clinic address')
+ await expect(phone).toHaveValue('12345')
+ await phone.fill('56789')
+ await page.getByRole('button',{name:'Save settings'}).click()
+ await expect(page.getByRole('status').filter({hasText:'Settings saved'})).toBeVisible()
+ const current=(await call(page,'access')).practice
+ expect(current.phone).toBe('56789')
+ expect(current.address).toBe('New clinic address')
+})
+

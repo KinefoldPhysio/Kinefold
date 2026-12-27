@@ -3,7 +3,7 @@ import {sessionActive} from './readiness.js'
 import {z} from 'zod'
 import {createClient} from '@supabase/supabase-js'
 import {HttpError} from './errors.js'
-import {conflict,forbidden,json} from './db.js'
+import {changed,conflict,forbidden,json} from './db.js'
 import {permissions} from '../src/lib/roles.js'
 import {rateLimit} from 'express-rate-limit'
 export const id=z.uuid()
@@ -11,10 +11,13 @@ const name=z.string().trim().min(1).max(90)
 const zone=z.string().max(80).refine(v=>{try {new Intl.DateTimeFormat('en',{timeZone:v});return true}catch{return false}})
 const clock=z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)
 const hours=z.record(z.string().regex(/^[0-6]$/),z.tuple([clock,clock]).refine(([a,b])=>a<b))
-const practice=z.strictObject({name,address:z.string().trim().max(300),phone:z.string().trim().max(50),faq:z.string().trim().max(1200),partnership:z.string().trim().max(1000),reminders:z.boolean(),reminder_hours:z.int().min(1).max(168),zone,hours})
+// Match the exact database clock value. JSON Date round-trips lose microseconds.
+const revision=z.string().regex(/^\d{1,20}$/)
+const revisionSql='(extract(epoch from updated_at)*1000000)::bigint::text'
+const practice=z.strictObject({revision,name,address:z.string().trim().max(300),phone:z.string().trim().max(50),faq:z.string().trim().max(1200),partnership:z.string().trim().max(1000),reminders:z.boolean(),reminder_hours:z.int().min(1).max(168),zone,hours})
 const role=z.enum(['admin','secretary','senior','junior'])
 const invite=z.strictObject({email:z.email().max(254).toLowerCase(),job:z.enum([...role.options,'independent']),name,terms:z.enum(['fixed','percentage']).nullable().default(null),rate:z.int().min(0).max(100000000).nullable().default(null)}).refine(x=>x.job==='independent'?x.terms&&x.rate!=null&&(x.terms==='fixed'||x.rate<=10000):x.terms===null&&x.rate===null)
-const memberSchema=z.strictObject({name,job:role,suspended:z.boolean(),prescribe:z.boolean(),color:z.string().regex(/^#[a-fA-F0-9]{6}$/),availability:hours.nullable()})
+const memberSchema=z.strictObject({revision,name,job:role,suspended:z.boolean(),prescribe:z.boolean(),color:z.string().regex(/^#[a-fA-F0-9]{6}$/),availability:hours.nullable()})
 export function supabaseIdentity({supabaseUrl,publishableKey,database}){
  const client=createClient(supabaseUrl,publishableKey,{
    auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false},
@@ -62,7 +65,7 @@ export function routes(app,database) {
  return route
 }
 export async function practiceDetails(db){
- return db.need('select id,name,zone,hours,address,phone,faq,reminders,reminder_hours,updated_at,founder,pm.partnership() as partnership from practices where id=pm.org()')
+ return db.need(`select id,name,zone,hours,address,phone,faq,reminders,reminder_hours,updated_at,founder,pm.partnership() as partnership,${revisionSql} as revision from practices where id=pm.org()`)
 }
 export function identityRoutes(app,database,route){
  app.get('/api/access',async({actor},res)=>{
@@ -76,7 +79,7 @@ export function identityRoutes(app,database,route){
    if(!base.member)return res.json(base)
    const info=await scope(database,actor.id,null,async(db,me,rights)=>({
      member:me,practice:await practiceDetails(db),
-     team:await db.rows('select id,name,job,color,availability,prescribe,suspended from members where not suspended or pm.admin() order by name,id'),
+     team:await db.rows(`select id,name,job,color,availability,prescribe,suspended,${revisionSql} as revision from members where not suspended or pm.admin() order by name,id`),
      outgoing:rights.admin?await db.rows('select * from invitations where expires_at>now() order by expires_at'):[]
    }))
    res.json({...base,...info})
@@ -114,7 +117,7 @@ export function identityRoutes(app,database,route){
  })
  route('put','/practice','admin',async({db,body})=>{
    const p=practice.parse(body)
-   await db.query('update practices set name=$1,address=$2,phone=$3,zone=$4,hours=$5,reminders=$6,reminder_hours=$7,faq=$8,partnership=$9 where id=pm.org()',[p.name,p.address,p.phone,p.zone,json(p.hours),p.reminders,p.reminder_hours,p.faq,p.partnership])
+   await changed(db,`update practices set name=$1,address=$2,phone=$3,zone=$4,hours=$5,reminders=$6,reminder_hours=$7,faq=$8,partnership=$9 where id=pm.org() and ${revisionSql}=$10 returning id`,[p.name,p.address,p.phone,p.zone,json(p.hours),p.reminders,p.reminder_hours,p.faq,p.partnership,p.revision])
    await db.query("insert into activity(org_id,actor,entity,action) values(pm.org(),pm.actor(),'practice','UPDATE')")
    return practiceDetails(db)
  })
@@ -131,7 +134,7 @@ export function identityRoutes(app,database,route){
    const person=await db.need('select * from members where id=$1',[key])
    const clinic=await practiceDetails(db)
    if(person.id===clinic.founder||person.id===me.id)forbidden('You cannot change your own access or the owner’s access.')
-   return db.need("update members set name=$2,job=$3,suspended=$4,prescribe=$5,color=$6,availability=$7 where id=$1 returning *",[key,v.name,v.job,v.suspended,v.job==='junior'&&v.prescribe,v.color,v.availability?json(v.availability):null])
+   return changed(db,`update members set name=$2,job=$3,suspended=$4,prescribe=$5,color=$6,availability=$7 where id=$1 and ${revisionSql}=$8 returning *,${revisionSql} as revision`,[key,v.name,v.job,v.suspended,v.job==='junior'&&v.prescribe,v.color,v.availability?json(v.availability):null,v.revision])
  })
  route('delete','/agreements/:id','admin',({db,params})=>db.need('update agreements set ended_at=now() where id=$1 and ended_at is null returning id',[id.parse(params.id)]))
  route('get','/activity','admin',({db})=>db.rows('select actor,entity,action,happened_at from activity order by happened_at desc limit 100'))

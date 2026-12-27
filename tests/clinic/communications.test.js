@@ -32,7 +32,7 @@ test('from signed provider request to approval, guarded delivery, retry handling
  const unaffiliated=await f.join(owner,'unassigned','senior')
  const allowed=Object.fromEntries(Array.from({length:7},(_,d)=>[d,['08:00','18:00']]))
  const zone='Asia/Beirut'
- const clinic={name:'Harbor',zone,address:'Example location',phone:'',partnership:'',faq:'Example information',reminders:true,reminder_hours:72,hours:allowed}
+ const clinic={revision:(await owner.get('access')).body.practice.revision,name:'Harbor',zone,address:'Example location',phone:'',partnership:'',faq:'Example information',reminders:true,reminder_hours:72,hours:allowed}
  await owner.put('practice',clinic).expect(200)
  const account=stamp('AC'),secret=stamp('test-'),template=stamp('HX')
  const number='+12025550100',sender='+12025550101'

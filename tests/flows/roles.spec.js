@@ -74,7 +74,7 @@ test('a junior sees one assigned chart, gains prescribing by explicit approval a
   const {patients}=await createCaseload(owner)
   const member=await join(owner,page,'junior','Sam')
   const [p,other]=patients
-  const change=patch=>call(owner,'members/'+member.id,'PUT',{name:member.name,job:'junior',prescribe:false,suspended:false,color:'#255d86',availability:null,...patch})
+  const change=async patch=>call(owner,'members/'+member.id,'PUT',{revision:(await call(owner,'access')).team.find(m=>m.id===member.id).revision,name:member.name,job:'junior',prescribe:false,suspended:false,color:'#255d86',availability:null,...patch})
   await call(owner,'patients/'+p.id,'PATCH',{version:p.version,cover:member.id})
   await nav(page,'patients')
   await expect(page.locator('.directory')).toContainText(p.name)

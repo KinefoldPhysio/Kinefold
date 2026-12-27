@@ -51,8 +51,14 @@ export function StartPractice(){
  </form>}
  <button className="text-link" onClick={signOutDevice}>Sign out</button></div></div></main>
 }
-function MemberDialog({person,close}){
- const {practice}=usePractice()
+async function updateAdminRecord(path,body,refresh){
+ try{return await api(path,{method:'PUT',body})}
+ catch(error){if(error.status===409)refresh(); throw error}
+}
+function MemberDialog({person,close,reload}){
+ const {practice,team,refresh}=usePractice()
+ const latest=person&&team.find(m=>m.id===person.id)
+ const stale=!!person&&person.revision!==latest?.revision
  const act=useAction()
  const [job,setJob]=useState(person?.job||'senior')
  const [availability,setAvailability]=useState(person?.availability??null)
@@ -61,14 +67,15 @@ function MemberDialog({person,close}){
  const editing=!!person
  async function submit(e){
   e.preventDefault()
+  if(stale)return
   const form=new FormData(e.currentTarget)
   const body={name:form.get('name'),job}
-  if(editing)Object.assign(body,{suspended,availability:job==='secretary'?null:availability,prescribe:form.has('prescribe'),color:String(form.get('color')||person.color)})
+  if(editing)Object.assign(body,{revision:person.revision,suspended,availability:job==='secretary'?null:availability,prescribe:form.has('prescribe'),color:String(form.get('color')||person.color)})
   else{
    body.email=form.get('email')
    if(job==='independent')Object.assign(body,{terms,rate:Math.round(Number(form.get('rate'))*100)})
   }
-  if(await act.run(()=>api(editing?'/members/'+person.id:'/invitations',{method:editing?'PUT':'POST',body}),editing?'Staff updated':'Invitation ready. Ask the recipient to sign in with this email.'))close()
+  if(await act.run(()=>editing?updateAdminRecord('/members/'+person.id,body,refresh):api('/invitations',{method:'POST',body}),editing?'Staff updated':'Invitation ready. Ask the recipient to sign in with this email.'))close()
  }
  return <Dialog title={editing?'Edit team member':'Invite a colleague'} onClose={close}><form className="stack" onSubmit={submit}>
  <Field label="Full name"><input name="name" required defaultValue={person?.name} maxLength={90}/></Field>
@@ -82,7 +89,9 @@ function MemberDialog({person,close}){
  {job!=='secretary'&&<><Field label="Calendar color"><input type="color" name="color" defaultValue={person.color}/></Field><label className="tick"><input type="checkbox" checked={!!availability} onChange={()=>setAvailability(availability?null:toNumbers(practice.hours))}/>Limit working hours</label>{availability&&<Hours value={availability} set={setAvailability}/>}</>}
  <label className="tick"><input type="checkbox" checked={suspended} onChange={e=>setSuspended(e.target.checked)}/>Suspend access</label>
  </>}
- <Submit action={act}>{editing?'Save changes':'Create invitation'}</Submit>
+ {stale?<div className="stack"><Warning error="This team member’s details changed. Review their current access before editing."/>
+ <button type="button" className="button secondary" onClick={()=>latest?reload(latest):close()}>{latest?'Load current details':'Close form'}</button></div>:
+ <Submit action={act}>{editing?'Save changes':'Create invitation'}</Submit>}
  </form></Dialog>
 }
 export function Team(){
@@ -105,7 +114,7 @@ export function Team(){
  {rights.admin&&<section className="sheet rows"><button className="expand-line" aria-expanded={logs} onClick={()=>showLogs(!logs)}>Recent activity <ChevronDown size={17}/></button>
  {logs&&<Result state={activity} label="Loading activity">{items=><>{items.length===0&&<p>Changes will appear here.</p>}{items.map((i,n)=><Row key={n} title={(team.find(m=>m.id===i.actor)?.name||'System')+' · '+i.action.toLowerCase()+' · '+i.entity.replaceAll('_',' ')} sub={new Date(i.happened_at).toLocaleString()}/>)}</>}</Result>}</section>}
  {current&&<Rent link={current} close={()=>go('/team')}/>}
- {modal&&<MemberDialog {...modal} close={()=>setModal(null)}/>}
+ {modal&&<MemberDialog {...modal} key={modal.person?.revision||'invite'} reload={person=>setModal({person})} close={()=>setModal(null)}/>}
  </div>
 }
 import {GoogleSettings} from './Google'
@@ -128,21 +137,14 @@ function SettingsIndex({rights}){
 export function Settings(){
  const {member,practice,rights,auth,notify}=usePractice()
  const theme=useTheme()
- const action=useAction()
- const [hours,setHours]=useState(practice.hours||defaultHours)
- const [zone,setZone]=useState(practice.zone)
- const [dirty,mark]=useState(false)
+ // Freeze the exact values being edited across periodic access refreshes.
+ const [baseline,capture]=useState(null)
+ const current=baseline||practice
+ const dirty=!!baseline
  const clear=useGuard(dirty)
- async function save(e){
-  e.preventDefault()
-  const f=new FormData(e.currentTarget)
-  const body={...Object.fromEntries(f),zone,hours,reminder_hours:Number(f.get('reminder_hours')),reminders:f.has('reminders')}
-  if(await action.run(()=>api('/practice',{method:'PUT',body}),'Settings saved')){mark(false);clear()}
- }
- function reset(){
-  setZone(practice.zone)
-  setHours(practice.hours||defaultHours)
-  clear();mark(false);action.setError('')
+ function mark(editing){
+  if(!editing)clear()
+  capture(editing?current:null)
  }
  return <div className="stack settings-page">
  <PageTitle description={practice.name}>Settings</PageTitle>
@@ -157,7 +159,29 @@ export function Settings(){
  </section>
  {rights.clinical&&<GoogleSettings/>}
  {rights.admin&&<Rooms/>}
- {rights.admin?<form className="stack settings-form" onSubmit={save} onReset={reset} onChange={()=>mark(true)}>
+ {rights.admin?<PracticeForm key={current.revision} practice={current} dirty={dirty} mark={mark} stale={current.revision!==practice.revision}/>:<section className="sheet stack"><h2>{practice.name}</h2><p>{[practice.address,practice.phone,practice.zone].filter(Boolean).join(' · ')}</p></section>}
+ </div></div>
+ </div>
+}
+
+function PracticeForm({practice,dirty,mark,stale}){
+ const action=useAction()
+ const [hours,setHours]=useState(practice.hours||defaultHours)
+ const [zone,setZone]=useState(practice.zone)
+ const {refresh}=usePractice()
+ async function save(e){
+  e.preventDefault()
+  if(stale)return
+  const f=new FormData(e.currentTarget)
+  const body={revision:practice.revision,...Object.fromEntries(f),zone,hours,reminder_hours:Number(f.get('reminder_hours')),reminders:f.has('reminders')}
+  if(await action.run(()=>updateAdminRecord('/practice',body,refresh),'Settings saved')){mark(false)}
+ }
+ function reset(){
+  setZone(practice.zone)
+  setHours(practice.hours||defaultHours)
+  mark(false);action.setError('')
+ }
+ return <form className="stack settings-form" onSubmit={save} onReset={reset} onChange={()=>mark(true)}>
  <section className="sheet stack" id="settings-practice" tabIndex={-1}>
  <h2>Clinic details</h2><div className="pm-grid">
  <Field label="Practice name"><input name="name" required maxLength={90} defaultValue={practice.name}/></Field>
@@ -180,9 +204,10 @@ export function Settings(){
  <Field label="Hours before the appointment"><input type="number" name="reminder_hours" min="1" max="168" required defaultValue={practice.reminder_hours}/></Field>
  </section>
  <div className={dirty?'settings-save changed':'settings-save'}>
- <Submit action={action} secondary={dirty&&<button className="button secondary" type="reset" disabled={action.busy}>Discard changes</button>}>Save settings</Submit>
+ {stale?<div className="settings-conflict">
+ <span role="alert">Clinic settings changed while you were editing. Your draft is still here.</span>
+ <button type="reset" className="button secondary">Discard and reload</button></div>:
+ <Submit action={action} secondary={dirty&&<button className="button secondary" type="reset" disabled={action.busy}>Discard changes</button>}>Save settings</Submit>}
  </div>
- </form>:<section className="sheet stack"><h2>{practice.name}</h2><p>{[practice.address,practice.phone,practice.zone].filter(Boolean).join(' · ')}</p></section>}
- </div></div>
- </div>
+ </form>
 }

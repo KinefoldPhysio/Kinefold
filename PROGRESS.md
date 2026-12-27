@@ -137,3 +137,9 @@ Added an illustrated paper plan with program-specific instructions, a practice c
 
 Desktop and mobile runs passed exercise, report, receipt and permission checks. A two-movement plan fit one PDF page and a 30-entry plan spanned six, with all entries in order and the activity log last. An Android emulator run lost its WebView during boot and another timed out on Back. After waiting for the menu title and checking soft-keyboard state, the Android 15 test passed account creation, registration, draft, completion, reload, Back and opening and cancelling three native print previews. Separate app security instrumentation passed. No physical printer, handset or iOS device was used. Type checking and lint passed. 944 source files verified unchanged.
 
+
+## M9h · Concurrent administration
+
+- Settings and team edits use the exact existing database revision. An outdated edit cannot revert a suspension, role change or updated hours. A periodic refresh keeps pending values in view until the administrator discards the draft and loads the newer values.
+- Three API tests and eight desktop and mobile role and settings scenarios passed, including a stale save, live edits, suspension, protected owner, cross-clinic and non-admin denial. Reviewed both responsive conflict bars. In a separate PostgreSQL 18.1 cluster two simultaneous administrator updates returned one success and one conflict for both settings and team changes. The rest of the database and restore tests, lint and type checks passed.
+
