@@ -1,10 +1,11 @@
-import {useState} from 'react'
+import {useState,useRef} from 'react'
 import {SlidersHorizontal,ArrowLeft,ArrowRight,Download,Printer,Table2} from 'lucide-react'
 import {Field,Dialog,IconButton} from '../components/UI'
 import Select from '../components/Select'
 import {dateKey,formatDate} from '../lib/dates'
 import {movePeriod} from '../lib/schedule'
 import {reportCsv,reportDates,dateRange,reportTitles} from '../lib/reporting'
+import {printPaper} from '../platform/print'
 import {native,shareTextFile} from '../platform/runtime'
 import {usePractice,useAction,useResource,go} from './context'
 import {Choice,PageTitle,Result,Warning} from './Common'
@@ -12,8 +13,11 @@ import {ActivityReport,ClinicalReport,FinanceReport} from './ReportSections'
 import './reports.css'
 
 const screens={activity:ActivityReport,clinical:ClinicalReport,finance:FinanceReport}
-function DownloadReport({report:r,section,close}){
+function DownloadReport({report:r,section,close,scope}){
  const action=useAction()
+ const paper=useRef(null)
+ const {practice}=usePractice()
+ const [columns,...rows]=native?reportCsv(r,section).trim().split('\r\n').map(line=>line.split(',')):[]
  async function exportDaily(){
   if(await action.run(async()=>{
    const text=reportCsv(r,section)
@@ -31,6 +35,7 @@ function DownloadReport({report:r,section,close}){
   },null,false))close()
  }
  function print(){
+  if(native)return action.run(()=>printPaper(paper.current,'report'),null,false)
   close()
   requestAnimationFrame(()=>requestAnimationFrame(()=>window.print()))
  }
@@ -39,7 +44,14 @@ function DownloadReport({report:r,section,close}){
  <p className="hint">The CSV contains daily totals without patient names or notes. Keep exported reports in a secure location.</p>
  <div className="actions">
  <button onClick={exportDaily} className="button primary" disabled={action.busy}><Table2 size={17}/>{native?'Share daily CSV':'Download daily CSV'}</button>
- {!native&&<button onClick={print} className="button secondary"><Printer size={17}/>Print or save PDF</button>}
+ <button onClick={print} className="button secondary" disabled={action.busy}><Printer size={17}/>{native?'Print daily totals':'Print or save PDF'}</button>
+ {native&&<section className="pm-paper paper-report" hidden ref={paper}>
+  <header><h1>{practice.name}</h1><p>{scope} · {practice.zone}</p></header>
+  <h2>{reportTitles[section]} · Daily totals</h2><p>{dateRange(r)}{r.partial?' · Period to date':''}</p>
+  <table><thead><tr>{columns.map(c=><th key={c}>{c}</th>)}</tr></thead>
+  <tbody>{rows.map(row=><tr key={row[0]}>{row.map((cell,i)=><td key={i}>{cell||'—'}</td>)}</tr>)}</tbody></table>
+  <p>— indicates unavailable data.</p>
+ </section>}
  </div>
  <Warning error={action.error}/>
  </div></Dialog>
@@ -59,7 +71,7 @@ function ReportPanel({report,section,practitioner,change,exporting,close}){
  {practitioner&&rights.desk&&<b className="rep-filter-name">{scope} · </b>} {report.partial?'Period to date':'Selected period'} · {dateRange(report)} <span>compared with {dateRange(report.previous)}</span>
  </p>
  <View report={report} filter={rights.desk&&!practitioner?change:null}/>
- {exporting&&<DownloadReport section={section} report={report} close={close}/>}
+ {exporting&&<DownloadReport section={section} report={report} scope={scope} close={close}/>}
  </>
 }
 export default function Reports(){

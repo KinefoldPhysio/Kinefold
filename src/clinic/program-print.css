@@ -1,0 +1,23 @@
+dialog.program-print{display:none}
+dialog.program-print[open]{display:block;max-height:calc(100dvh - 40px - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:min(790px,96vw);color:var(--pm-ink);background:var(--pm-base);padding:0;border:1px solid var(--pm-rule);border-radius:16px;overscroll-behavior:contain}
+dialog.program-print::backdrop{background:rgb(12 22 30/.43);backdrop-filter:blur(3px)}
+dialog.program-print .dialog-header,dialog.program-print .print-actions{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:14px 20px;background:var(--pm-paper);margin:0;position:sticky;z-index:2}
+dialog.program-print .dialog-header{top:0;border-bottom:1px solid var(--pm-rule)}
+dialog.program-print .dialog-header h2{font-size:19px;color:var(--pm-ink)}
+dialog.program-print .print-actions{bottom:0;border-top:1px solid var(--pm-rule)}
+.print-actions .hint{max-width:410px}
+.print-actions .button{flex-shrink:0}
+body:has(dialog.program-print[open]) .pm-dock{display:none}
+@media screen and (max-width:600px){
+ dialog.program-print[open]{max-height:100dvh;width:100%;border-radius:15px 15px 0 0}
+ .program-print .pm-paper{padding:20px}
+ .program-print .paper-pair,.program-print .paper-instruction{display:block;width:100%;padding:0}
+ .program-print .paper-pair{margin:10px auto;max-width:290px}
+ dialog.program-print .print-actions{display:grid;gap:8px;padding:12px 16px max(12px,env(safe-area-inset-bottom))}
+}
+@media print{
+ html:has(.program-print[open]),body:has(.program-print[open]){color-scheme:light;background:white!important;overflow:visible!important;height:auto!important;width:100%!important;margin:0;padding:0;display:block}
+ body:has(.program-print[open])>:not(.program-print),dialog.program-print[open]>:not(.pm-paper){display:none!important}
+ dialog.program-print[open]{position:static!important;max-height:none!important;height:auto!important;overflow:visible!important;max-width:none!important;width:100%!important;background:white!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;transform:none!important;animation:none!important}
+ dialog.program-print::backdrop{background:white!important;backdrop-filter:none!important}
+}

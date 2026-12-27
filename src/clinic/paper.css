@@ -1,0 +1,25 @@
+.pm-paper{box-sizing:border-box;background:#fff;color:#162d32;width:100%;padding:12mm 13mm;text-align:left;font:11pt/1.48 'Outfit',Arial,sans-serif;overflow-wrap:anywhere;word-break:normal;letter-spacing:normal}
+.pm-paper h1,.pm-paper h2,.pm-paper h3,.pm-paper p,.pm-paper strong{margin:0;color:inherit;line-height:1.35}
+.pm-paper h1{font-size:16pt;font-weight:640;letter-spacing:-.025em}
+.pm-paper h2{font-size:21pt;margin:14pt 0 8pt;font-weight:650;letter-spacing:-.03em}
+.pm-paper h3{font-size:13pt;font-weight:620;margin:0 0 5pt}
+.pm-paper p{font-size:11pt;line-height:1.55;white-space:pre-line}
+.pm-paper header{border-bottom:1.4pt solid #173d3c;padding-bottom:10pt}
+.pm-paper header p{color:#445b5e;margin:3pt 0 0}
+.pm-paper .paper-lead{margin-bottom:12pt}
+.pm-paper .paper-exercise,.pm-paper footer{padding:12pt 0 10pt;border-top:1px solid #cdd6d8;page-break-inside:avoid;break-inside:avoid}
+.pm-paper .paper-exercise h3 span,.pm-paper strong{color:#135649}
+.pm-paper .paper-step{display:table;width:100%;table-layout:fixed}
+.pm-paper .paper-pair,.pm-paper .paper-instruction{display:table-cell;vertical-align:middle}
+.pm-paper .paper-pair{width:47%;padding-right:12pt}
+.pm-paper .paper-pair svg{width:50%;height:auto;display:inline-block;vertical-align:middle}
+.pm-paper .paper-instruction strong{display:block;font-weight:600;margin-bottom:5pt;font-size:11pt}
+.pm-paper .paper-line{height:22pt;border-bottom:1px solid #a6b7bb}
+.pm-paper table{width:100%;border-collapse:collapse;margin:14pt 0;font-variant-numeric:tabular-nums;font-size:10pt}
+.pm-paper thead{display:table-header-group}
+.pm-paper tr{break-inside:avoid}
+.pm-paper th,.pm-paper td{text-align:left;border-bottom:1px solid #cfd9dc;padding:7pt 3pt;color:#162d32}
+.pm-paper td:last-child,.pm-paper th:last-child{text-align:right}
+.pm-paper.paper-report{font-size:10pt;padding:9mm}
+.pm-paper.paper-report td,.pm-paper.paper-report th{text-align:right;padding:5pt 2pt;font-size:8.5pt}
+.pm-paper.paper-report td:first-child,.pm-paper.paper-report th:first-child{white-space:nowrap;text-align:left}

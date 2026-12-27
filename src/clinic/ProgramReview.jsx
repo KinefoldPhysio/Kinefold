@@ -1,5 +1,5 @@
 import {useState} from 'react'
-import {Clipboard,MessageCircle,Share2,Link2Off,ChevronDown,ShieldCheck} from 'lucide-react'
+import {Clipboard,Printer,MessageCircle,Share2,Link2Off,ChevronDown,ShieldCheck} from 'lucide-react'
 import {Dialog,Field} from '../components/UI'
 import {dayLabel} from '../lib/practice'
 import {api} from '../lib/api'
@@ -7,6 +7,7 @@ import {native} from '../platform/runtime'
 import {useAction,usePractice,useResource} from './context'
 import {Result,Warning} from './Common'
 import ExercisePlan from './ExercisePlan'
+import ProgramPrint from './ProgramPrint'
 
 function ShareDialog({path,visit,patient,grant,close}){
  const action=useAction()
@@ -64,6 +65,7 @@ function Access({visit,patient}){
  const {rights,member,revision}=usePractice()
  const action=useAction()
  const [open,show]=useState(false)
+ const [printing,preview]=useState(false)
  const path='/visits/'+visit.id+'/sharing'
  const access=useResource(path,revision)
  async function revoke(id){
@@ -74,6 +76,7 @@ function Access({visit,patient}){
  {grant&&<p className="grant-active"><ShieldCheck size={16}/>Link active until {new Date(grant.expires_at).toLocaleDateString()}</p>}
  {rights.prescribe&&<div className="actions">
  {member.id===visit.practitioner&&!patient.archived&&<button type="button" className="button secondary" onClick={()=>show(true)}><Share2 size={16}/>{grant?'Replace link':'Share exercises'}</button>}
+ {member.id===visit.practitioner&&!patient.archived&&<button type="button" className="button secondary" onClick={()=>preview(true)}><Printer size={16}/>Print exercises</button>}
  {grant&&<button type="button" className="button secondary danger" onClick={()=>revoke(grant.id)} disabled={action.busy}><Link2Off size={16}/>Revoke</button>}
  </div>}
  <Warning error={action.error}/>
@@ -82,6 +85,7 @@ function Access({visit,patient}){
  <p className="hint">Recent days with checkmarks on this version. An unmarked exercise does not prove it was missed.</p>
  {days.map(d=><div key={d.day} className="pm-row"><span className="row-detail"><strong>{dayLabel(d.day)}</strong><small>{d.done.map(i=>visit.program.items[i].name).join(', ')}</small></span>{d.done.length} / {visit.program.items.length}</div>)}
  </details>}
+ {printing&&rights.prescribe&&member.id===visit.practitioner&&!patient.archived&&<ProgramPrint day={visit.session_date} program={visit.program} close={()=>preview(false)}/>}
  {open&&<ShareDialog path={path} visit={visit} patient={patient} grant={grant} close={()=>show(false)}/>}
  </>}</Result>
 }

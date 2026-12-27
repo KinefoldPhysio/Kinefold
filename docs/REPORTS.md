@@ -42,3 +42,8 @@ Room rental is optional. A fixed amount covers a calendar month with no automati
 ## Exports
 
 CSV contains ISO dates and numeric daily totals for the selected view. No patient, visit or practitioner identifiers, service names or clinical free text are interpolated. This limits accidental disclosure and avoids [spreadsheet formula injection](https://community.owasp.org/attacks/CSV_Injection). The printable browser view includes the selected period, clinic, authorized practitioners and service labels. Check labels and recipients before sharing. Small groups may be identifying. Files saved by a user outside the app are subject to that user's storage and retention controls. Native CSV sharing uses temporary cache storage and requests deletion after closing the share sheet.
+
+On a phone, **Print daily totals** prints the selected report's daily rows. The full report layout is available from the browser. **Print receipt** includes patient and provider details and dated payments. Inspect the preview and verify the recipient before printing or saving.
+
+For a completed program, use **Print exercises** at the visit. The handout includes only the practice contact, date, program instructions, illustrated positions for library movements, doses, and a place to record activity. Custom exercises use their written instructions. No exercise access token, patient identifier field, chart history, or payment data is added. Check the free text, dose and exercise illustrations with the patient before handing over the plan. Saved or printed copies remain available after a web link expires or is revoked. The clinic controls the choice of printer, recipient and retention of any generated file or spool.
+

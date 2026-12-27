@@ -1,11 +1,14 @@
 import {test,expect} from '@playwright/test'
+import AxeBuilder from '@axe-core/playwright'
+import {library} from '../../src/lib/movements.js'
+import {drafted,parseExercise} from '../../src/lib/prescriptions.js'
 import {start,snapshot,createCaseload,call} from './common.js'
 test('therapist assigns, shares, checks progress, revokes and reuses a handout',async({page,browser},info)=>{
  test.setTimeout(210000)
  const errs=[]
  page.on('pageerror',err=>errs.push(err.message))
  await start(page)
- const {patients}=await createCaseload(page)
+ const {patients,today}=await createCaseload(page)
  await page.getByRole('link',{name:/Chris Park.*Start note/}).click()
  await page.getByLabel('Treatment performed',{exact:true}).fill('Confidential assessment')
  await page.getByLabel('Physiotherapist notes').fill('Private details')
@@ -45,6 +48,23 @@ test('therapist assigns, shares, checks progress, revokes and reuses a handout',
  await page.locator('.program-editor').scrollIntoViewIfNeeded()
  await snapshot(page,info,'program-editor')
  await page.getByRole('button',{name:'Complete visit'}).click()
+ await page.getByRole('button',{name:'Print exercises'}).click()
+ const paper=page.locator('dialog.program-print')
+ await expect(paper).toBeVisible()
+ await expect(paper).toContainText('Clinic schedule')
+ await expect(paper).toContainText('Instructions from practitioner')
+ await expect(paper).not.toContainText(/Confidential assessment|Private details|Chris Park|abc1234-def|home-exercises#/)
+ await expect(paper.locator('svg.movement-scene')).toHaveCount(2)
+ await snapshot(page,info,'exercise-print')
+ if(info.project.name==='desktop'){
+  await page.emulateMedia({media:'print'})
+  await expect(page.locator('#root')).toBeHidden()
+  await expect(paper.locator('.pm-paper')).toBeVisible()
+  await expect(paper.locator('.print-actions')).toBeHidden()
+  await page.pdf({path:'artifacts/plan.pdf',format:'A4',printBackground:true})
+  await page.emulateMedia({media:'screen'})
+ }
+ await paper.getByRole('button',{name:'Close',exact:true}).click()
  await page.getByRole('button',{name:'Share exercises'}).click()
  await expect(dlg.getByRole('button',{name:'Create private link'})).toBeDisabled()
  await dlg.getByRole('checkbox').check()
@@ -63,6 +83,8 @@ test('therapist assigns, shares, checks progress, revokes and reuses a handout',
   await expect(patient.locator('body')).not.toContainText(/Private details|Confidential assessment|Chris Park/)
   await expect(patient.locator('body')).toContainText('2 sets · 8 reps')
   await snapshot(patient,info,'my-exercises')
+  const audit=await new AxeBuilder({page:patient}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
+  expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([])
   await patient.getByRole('button',{name:'Mark as done today'}).click()
   await expect(patient.getByRole('status')).toContainText('1 of 2')
   await patient.reload()
@@ -89,5 +111,20 @@ test('therapist assigns, shares, checks progress, revokes and reuses a handout',
  await expect(page.getByLabel('Note to patient')).toHaveValue('')
  const templates=await call(page,'exercise-templates')
  expect(JSON.stringify(templates)).not.toContain('Use the instructions')
+ if(info.project.name==='desktop'){
+  // Complete the draft in the new chart before leaving it.
+  await page.getByLabel('Treatment performed',{exact:true}).fill('Synthetic second record')
+  await page.getByRole('button',{name:'Complete visit'}).click()
+  await expect(page.getByRole('button',{name:'Print exercises'})).toBeVisible()
+  const items=library.slice(0,30).map(entry=>parseExercise({...drafted(entry),frequency:'Test frequency',sets:'2',seconds:'12'}))
+  const visit=await call(page,'visits','POST',{session_date:today,patient_id:patients[1].id,status:'complete',treatment:'Hidden treatment',notes:'Private details',program:{items,instructions:'Discuss <example> & review'}})
+  await page.goto('/#/visits/'+visit.id)
+  await page.getByRole('button',{name:'Print exercises'}).click()
+  await expect(paper.locator('article')).toHaveCount(30)
+  await expect(paper.locator('.paper-lead')).toHaveText('Discuss <example> & review')
+  await expect(paper.locator('svg.movement-scene')).toHaveCount(60)
+  await page.emulateMedia({media:'print'})
+  await page.pdf({path:'artifacts/plan-30.pdf',format:'A4',printBackground:true})
+ }
  expect(errs).toEqual([])
 })

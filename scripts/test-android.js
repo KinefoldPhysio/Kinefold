@@ -7,7 +7,7 @@ import {setTimeout as wait} from 'node:timers/promises'
 import {randomUUID} from 'node:crypto'
 import assert from 'node:assert/strict'
 import {chromium,expect as testExpect} from '@playwright/test'
-const expect=testExpect.configure({timeout:30000})
+const expect=testExpect.configure({timeout:45000})
 const [device,port='5147']=process.argv.slice(2)
 assert(/^emulator-\d+$/.test(device),'Specify the serial of the PhysioQA emulator.')
 assert(/^\d{4,5}$/.test(port)&&port!=='5037','Use a separate ADB server.')
@@ -45,7 +45,7 @@ try {
  browser=await chromium.connectOverCDP(cdp,{noDefaults:true})
  const page=browser.contexts()[0].pages().find(p=>p.url().startsWith(origin+'/'))
  assert(page)
- page.setDefaultTimeout(30000)
+ page.setDefaultTimeout(45000)
  const errors=[]
  page.on('pageerror',e=>errors.push(e.name))
  const button=name=>page.getByRole('button',{name,exact:true})
@@ -79,15 +79,59 @@ try {
  await button('Save draft').click()
  await link('Continue note').click()
  await expect(field('Reported symptoms')).toHaveValue('Test entry Android')
+ const sheet=page.getByRole('dialog')
+ await button('Exercise library').click()
+ await sheet.getByRole('searchbox').fill('chin tuck')
+ await button('Chin tuck').click()
+ await button('Use this exercise').click()
+ await sheet.getByLabel('Sets').fill('2')
+ await sheet.getByLabel('Reps').fill('4')
+ await sheet.getByLabel('Frequency').fill('Test frequency')
+ await button('Add to program').click()
+ await field('Amount (USD)').fill('25')
  await button('Complete visit').click()
  await expect(link('Edit visit')).toBeVisible()
  await page.reload()
  await expect(page.getByText('Synthetic test note',{exact:true})).toBeVisible()
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
+ console.log('Reloaded saved visit. Checking native back.')
  await dock.getByRole('button',{name:'More'}).click()
- await expect(page.getByRole('dialog')).toBeVisible()
+ await expect(sheet.getByRole('heading',{name:'More',exact:true})).toBeVisible()
+ const keyboardOpen=async()=>/mInputShown=true/.test(await run('shell','dumpsys','input_method'))
+ // Android consumes Back to dismiss the IME first.
+ if(await keyboardOpen()){
+  console.log('Dismissing native keyboard')
+  await run('shell','input','keyevent','KEYCODE_BACK')
+  await expect.poll(keyboardOpen).toBe(false)
+ }
  await run('shell','input','keyevent','KEYCODE_BACK')
- await expect(page.getByRole('dialog')).toHaveCount(0)
+ await expect(sheet).toHaveCount(0)
+ console.log('Native back closed the More menu.')
+ // Open only the local system dialog. Never select a printer or save a file.
+ async function preview(name){
+  const activity=async()=>{
+   const top=(await run('shell','dumpsys','activity','activities')).split('\n').find(line=>/(?:mResumedActivity|topResumedActivity)/.test(line))
+   return top?.includes('printspooler')?'print':top?.includes(id)?'clinic':'other'
+  }
+  await button(name).click()
+  await expect.poll(activity).toBe('print')
+  await run('shell','input','keyevent','KEYCODE_BACK')
+  await expect.poll(activity).toBe('clinic')
+  console.log('Android system preview opened and cancelled for',name)
+ }
+ await button('Print exercises').click()
+ await expect(sheet.locator('.pm-paper')).toContainText('Test frequency')
+ await preview('Print plan')
+ await sheet.getByRole('button',{name:'Close',exact:true}).click()
+ await page.locator('main').getByRole('link',{name:/Payments/}).click()
+ await page.locator('.ledger').getByRole('button',{name:/Synthetic Patient/}).click()
+ await preview('Print receipt')
+ await sheet.getByRole('button',{name:'Close',exact:true}).click()
+ await dock.getByRole('button',{name:'More'}).click()
+ await sheet.getByRole('link',{name:'Reports'}).click()
+ await button('Export').click()
+ await preview('Print daily totals')
+ await sheet.getByRole('button',{name:'Close',exact:true}).click()
  assert.deepEqual(errors,[])
  console.log('Android passed. Saved draft, completed visit, checked reload, mobile navigation and native back.')
 }finally{

@@ -121,3 +121,12 @@ Keep the patient header compact and use the same appointment preview in the cale
 
 Run TypeScript with checkJs across the active application entry tree, server and scripts. Keep the separate baseline outside the shipped application. Make API option types explicit. Keep Supabase-specific account operations separate from local testing. Synthetic calendar keyboard, settings, permission and accessibility tests form part of the repeatable browser suite.
 
+
+## M9g · Paper handoff
+
+Reuse the assigned exercise program and illustrated library in a printable plan. Keep draft notes, payment state, names of other patients and online credentials out of the handout. Restrict browser print styling to the document and submit an isolated HTML document to native print. Verify that the long plan paginates, that receipt and report access remains role-limited, and that nothing prints automatically. Exercise Android system preview and cancellation on the isolated QA emulator. Confirm Apple output on a signed Apple build before release.
+
+## M9h · Concurrent administration
+
+Patient, visit and financial revisions already protect saved edits. Apply the same principle to access and scheduling settings. Use an opaque revision from the existing database update timestamps of members and practices. A second administrator saving an outdated form must receive a conflict, with a deliberate way to reload current values. Preserve unsaved settings during background refresh, leaving the server's permission checks in control. No schema or authorization expansion is necessary.
+

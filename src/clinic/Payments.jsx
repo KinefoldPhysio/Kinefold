@@ -1,4 +1,4 @@
-import {useState} from 'react'
+import {useState,useRef} from 'react'
 import {Banknote,ChevronDown,ArrowLeft,History,Printer,ReceiptText,Undo2} from 'lucide-react'
 import {balanceDue,collected,parseUsd,usd,paymentLabel} from '../lib/revenue'
 import {initialPayment,pricePayload,methodLabels} from '../lib/visits'
@@ -9,6 +9,8 @@ import Select from '../components/Select'
 import {useAction,usePractice,useResource} from './context'
 import {PageTitle,Choice,Result,Submit,Warning} from './Common'
 import PaymentFields from './PaymentFields'
+import {native} from '../platform/runtime'
+import {printPaper} from '../platform/print'
 import './payments.css'
 
 const label=s=>s.id?paymentLabel(s):'Unpriced'
@@ -26,9 +28,9 @@ function Revisions({charge}){
  </div>):<p className="hint">There are no previous versions of this payment.</p>}
  </section>}</Result>
 }
-function PrintReceipt({charge:s,patient,practitioner}){
+function PrintReceipt({charge:s,patient,practitioner,paper}){
  const {practice}=usePractice()
- return <section className="receipt-print">
+ return <section ref={paper} className={native?"pm-paper receipt-print":"receipt-print"} hidden={native}>
  <h1>{practice.name}</h1>
  <p>{[practice.address,practice.phone].filter(Boolean).join(' · ')}</p>
  <h2>Payment receipt</h2>
@@ -42,6 +44,7 @@ function PrintReceipt({charge:s,patient,practitioner}){
 }
 function Details({row:s,person,close,today}){
  const {member,team,practice}=usePractice()
+ const paper=useRef(null)
  const [edit,correct]=useState(false)
  const [versions,show]=useState(false)
  const [fee,change]=useState(()=>initialPayment(s,today))
@@ -86,8 +89,8 @@ function Details({row:s,person,close,today}){
  {collected(s)>0&&<div>
  {listOf(s).map((r,i)=><div key={i} className="pm-row"><ReceiptText size={18}/><span className="row-detail"><strong>{usd(r.amount_cents)} · {method(r)}</strong><small>{r.paid_at?dayLabel(r.paid_at):'No collection date recorded'}</small></span>
  {!!s.parts.length&&member.job!=='secretary'&&<button className="icon-button" aria-label={'Undo receipt '+(i+1)} onClick={()=>undo(i)} disabled={action.busy}><Undo2 size={17}/></button>}</div>)}
- {!!practice&&typeof window.print==='function'&&<><button type="button" className="back-action" onClick={()=>window.print()}><Printer size={16}/>Print receipt</button>
- <PrintReceipt patient={person} practitioner={provider} charge={s}/></>}
+ {!!practice&&(native||typeof window.print==='function')&&<><button type="button" disabled={action.busy} className="back-action" onClick={()=>action.run(()=>printPaper(paper.current,'receipt'),null,false)}><Printer size={16}/>Print receipt</button>
+ <PrintReceipt paper={paper} patient={person} practitioner={provider} charge={s}/></>}
  </div>}
  {(!s.id||edit||balanceDue(s)>0)?<form className="stack" onSubmit={submit}>
  {!s.id||edit?<><PaymentFields value={fee} update={change} required today={today} allowPart={!s.id}/>
