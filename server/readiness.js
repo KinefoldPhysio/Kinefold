@@ -11,9 +11,14 @@ export async function verifyDatabase(database){
         from pg_roles where rolname=session_user)
         and not has_schema_privilege(session_user,'pm','usage')
         and not exists(select from pg_roles where rolname in ('pm_worker','pm_runtime')
-          and (rolsuper or rolbypassrls or rolcanlogin or rolcreaterole)) as restricted,
-      not exists(select from pg_roles where rolname in ('anon','authenticated')
-        and has_schema_privilege(oid,'pm','usage')) as private_schema,
+          and (rolsuper or rolbypassrls or rolcanlogin or rolcreaterole or rolcreatedb or rolreplication))
+        and not exists(select from pg_auth_members m
+          join pg_roles grantee on m.member=grantee.oid join pg_roles granted on m.roleid=granted.oid
+          where grantee.rolname in ('pm_worker','pm_runtime') or
+           (grantee.rolname=session_user and (m.admin_option or granted.rolname not in ('pm_worker','pm_runtime')))) as restricted,
+      not exists(select from pg_roles where rolname in ('anon','authenticated','authenticator','service_role')
+        and (has_schema_privilege(oid,'pm','usage')
+          or pg_has_role(oid,'pm_runtime','member') or pg_has_role(oid,'pm_worker','member'))) as private_schema,
       not exists(select from pg_class where relnamespace='pm'::regnamespace
         and relkind in ('r','p') and relname<>'versions' and not relrowsecurity) as row_protected,
       not exists(select from pg_publication_tables where schemaname='pm') as unpublished,

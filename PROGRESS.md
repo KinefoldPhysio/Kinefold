@@ -148,3 +148,10 @@ Desktop and mobile runs passed exercise, report, receipt and permission checks. 
 
 A visitor preview on this computer uses http://127.0.0.1:5187 with its own Vite output at artifacts/review, database in private/clinic-local, and a loopback-only Express listener. Run npm run local to start again after shutdown. Browser verification received HTTP 200 and opened the registration form. No reviewer account or patient data was seeded. Automated tests use separate paths and ports. Preview login, records and messages never register a hosted account or contact an external service. Only enter synthetic details. Google, Gemini and WhatsApp operation require separate configuration and approval.
 
+
+## M9i · Single installer and guarded upgrades
+
+The generated setup/clinic-setup.sql contains all 15 current migration files in one transaction with a preflight for session catalog access, publications and grants. It creates a dedicated restricted login without a password. The Express startup check now also rejects additional inherited or grantable role memberships. No hosted SQL was run.
+
+Two installer tests passed. Disposable PostgreSQL 18.1 verified rollback on absent Auth, accepted an upgrade from 014 to 015, refused a mismatched release and a duplicate setup, installed as a non-superuser, and tested both direct and indirect grants and restoration. All 37 application tables had RLS and none was published. The local sandbox also refuses version gaps.
+

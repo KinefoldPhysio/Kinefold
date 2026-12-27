@@ -23,6 +23,7 @@
     "check:web": "node scripts/check-mobile-config.js --web",
     "import:workspace": "node scripts/import-workspace.js",
     "db:setup": "node scripts/schema.js",
+    "db:upgrade": "node scripts/schema.js --after",
     "check:bundle": "node scripts/check-bundle.js",
     "typecheck": "tsc -p jsconfig.json",
     "check:mobile": "node scripts/check-mobile-config.js",

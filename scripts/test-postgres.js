@@ -8,7 +8,7 @@ import {join,resolve,dirname,basename} from 'node:path'
 import {promisify} from 'node:util'
 import assert from 'node:assert/strict'
 import pg from 'pg'
-import {setupSql,migrations} from './schema.js'
+import {hostedSetupSql,migrationText,migrations,upgradeSql} from './schema.js'
 import {sessionActive,verifyDatabase} from '../server/readiness.js'
 import {postgres} from '../server/db.js'
 import {fixture} from '../tests/clinic/fixture.js'
@@ -54,13 +54,32 @@ try{
  assert.equal((await rootClient.query("select current_setting('data_directory') as dir")).rows[0].dir.replaceAll('\\','/'),instance.replaceAll('\\','/'))
  console.log('Isolated PostgreSQL '+(await rootClient.query('show server_version')).rows[0].server_version)
  await rootClient.query('create role installer nologin createrole nosuperuser nobypassrls;grant create on database postgres to installer;create role anon;create role authenticated;create publication supabase_realtime; set role installer;')
+ // A missing identity catalog must leave no application schema or login.
+ await assert.rejects(()=>rootClient.query(hostedSetupSql),/verify Supabase sessions/)
+ await rootClient.query('rollback;set role installer')
+ const pristine=await rootClient.query("select to_regnamespace('pm') is null and not exists(select from pg_roles where rolname in ('pm_worker','pm_runtime','clinic_api')) as empty")
+ assert.equal(pristine.rows[0].empty,true)
  // Stand-in for Supabase's private auth catalog, created before the installer runs.
  await rootClient.query("create schema auth;create table auth.sessions(id uuid primary key,user_id uuid not null)")
- await rootClient.query(setupSql)
+ // Exercise an incremental install in a transaction that we discard, so
+ // the full installer can run from an empty database on the same server.
+ const last=migrations.at(-1)
+ const prior=hostedSetupSql.replace(migrationText(last),'').replace(/commit;\s*$/,'')
+ const upgrade=upgradeSql(migrations.slice(0,-1).map(m=>m.name),{hosted:true})
+ await rootClient.query(prior)
+ await rootClient.query(upgrade.replace('begin;','').replace(/commit;\s*$/,''))
+ assert.equal((await rootClient.query('select count(*)::int as n from pm.versions')).rows[0].n,migrations.length)
+ await rootClient.query('rollback;set role installer')
+ await rootClient.query(hostedSetupSql)
+ await assert.rejects(()=>rootClient.query(upgrade),/expected source release/)
+ await rootClient.query('rollback;set role installer')
+ console.log('Installer rolled back on missing Auth. Incremental upgrade accepted its predecessor and refused a mismatched database.')
  await rootClient.query('reset role')
  assert.equal((await rootClient.query('select count(*)::int as count from pm.versions')).rows[0].count,migrations.length)
- await assert.rejects(()=>rootClient.query('set role installer;'+setupSql),/dedicated empty database/)
- await rootClient.query("rollback;reset role;create role clinic_api noinherit login password '"+key+"';grant pm_runtime,pm_worker to clinic_api")
+ await assert.rejects(()=>rootClient.query('set role installer;'+hostedSetupSql),/dedicated empty database/)
+ await rootClient.query("rollback;reset role")
+ assert.equal((await rootClient.query("select rolpassword is null as empty from pg_authid where rolname='clinic_api'")).rows[0].empty,true)
+ await rootClient.query("alter role clinic_api password '"+key+"'")
  const res=await rootClient.query("select relname,relrowsecurity from pg_class where relnamespace='pm'::regnamespace and relkind='r'")
  assert.deepEqual(res.rows.filter(t=>!t.relrowsecurity&&t.relname!=='versions'),[])
  const exposure=await rootClient.query("select * from pg_publication_tables where schemaname='pm'")
@@ -76,6 +95,12 @@ try{
  await rootClient.query('grant usage on schema pm to authenticated')
  await assert.rejects(()=>verifyDatabase(backend),/private schema/)
  await rootClient.query('revoke usage on schema pm from authenticated')
+ await rootClient.query('alter role authenticated noinherit; grant pm_worker to authenticated')
+ await assert.rejects(()=>verifyDatabase(backend),/private schema/)
+ await rootClient.query('revoke pm_worker from authenticated')
+ await rootClient.query('create role unrelated nologin;grant unrelated to clinic_api')
+ await assert.rejects(()=>verifyDatabase(backend),/restricted NOINHERIT/)
+ await rootClient.query('revoke unrelated from clinic_api')
  await rootClient.query('alter publication supabase_realtime add table pm.patients')
  await assert.rejects(()=>verifyDatabase(backend),/private schema/)
  await rootClient.query('alter publication supabase_realtime drop table pm.patients')
