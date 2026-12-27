@@ -1,6 +1,5 @@
 import {useState} from 'react'
 import {ArrowLeft,ChevronDown,ClipboardCopy,ClipboardCheck,FilePenLine} from 'lucide-react'
-import {api} from '../lib/api'
 import {Dialog,Field} from '../components/UI'
 import FieldAIHelp from '../components/FieldAIHelp'
 import {ObservationEditor} from '../components/Recovery'
@@ -94,7 +93,7 @@ export default function VisitEditor({patient,record,appointment,sessions}){
     if(record)body.version=form.version
     if(billed&&feeChanged)throw Error('A separate payment has been registered. Reopen the visit before editing the price.')
     if(member.job!=='junior'&&feeChanged&&status==='complete')body.payment=pricePayload(fee,form.charge_version)
-    return api(record?recordUrl(record):'/visits',{method:record?'PUT':'POST',body})
+    return act.save(record?recordUrl(record):'/visits',{method:record?'PUT':'POST',body})
    },status==='draft'?'Draft saved':'Visit saved')
    if(result){clear();mark(false);go(recordUrl(result))}
  }

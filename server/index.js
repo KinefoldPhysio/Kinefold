@@ -8,6 +8,7 @@ import {createApp} from './app.js'
 import {postgres} from './db.js'
 import {supabaseIdentity} from './identity.js'
 import {serverConfig} from './deployment.js'
+import {expireReceipts} from './receipts.js'
 import {verifyDatabase} from './readiness.js'
 import {createClinicalAssistant} from './clinical-assistant.js'
 dotenv.config({path:'.env.server',quiet:true})
@@ -40,12 +41,15 @@ const app=createApp({
 })
 const server=app.listen(urls.port,host,()=>console.log('Physio Manager listening on port '+urls.port+(configured?'':' (unconfigured)')))
 const stopDelivery=startDelivery(database,transport)
+const cleanReceipts=()=>expireReceipts(database).catch(()=>console.warn('receipt_cleanup_interrupted'))
+if(database)void cleanReceipts()
+const cleanup=database&&setInterval(cleanReceipts,3600000)
 let syncing=false
 const interval=google.configured&&database&&setInterval(async()=>{
  if(syncing)return
  syncing=true
  try{await syncQueue(database,google)}catch{console.warn('calendar_sync_interrupted')}finally{syncing=false}
 },60000)
-function stop(){stopDelivery();clearInterval(interval);server.close(async()=>{await database?.close();process.exit(0)});setTimeout(()=>process.exit(1),10000).unref()}
+function stop(){stopDelivery();clearInterval(interval);clearInterval(cleanup);server.close(async()=>{await database?.close();process.exit(0)});setTimeout(()=>process.exit(1),10000).unref()}
 process.on('SIGINT',stop)
 process.on('SIGTERM',stop)

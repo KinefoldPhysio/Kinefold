@@ -1,36 +1,45 @@
 import { supabase } from './supabase'
 
 import { apiOrigin, native } from '../platform/runtime'
-export async function api(path, { method = 'GET', body, version } = {}) {
+export async function api(path, { method = 'GET', body, version, attempt, signal } = {}) {
   if (!navigator.onLine)
-    throw new Error('Offline. Reconnect and try again. Your changes have not been saved.')
+    throw new Error(method==='GET'?'Reconnect to load this page.':'Offline. Reconnect and try again. Your changes have not been saved.')
   const {
     data: { session },
   } = await supabase.auth.getSession()
   if (!session) throw new Error('Please sign in again.')
   if (native && !import.meta.env.CLINIC_LOCAL && !apiOrigin?.startsWith('https://'))
     throw new Error('Configure the secure API address for this mobile build.')
-  let response
+  const controller = new AbortController()
+  const stop = () => controller.abort()
+  const timeout = setTimeout(stop, path==='/clinical-assistant'?135000:path.startsWith('/google')?75000:35000)
+  if(signal?.aborted)controller.abort()
+  signal?.addEventListener('abort',stop,{once:true})
+  let response, data
   try {
     response = await fetch(`${apiOrigin}/api${path}`, {
       method,
+      redirect:'error',
+      signal:controller.signal,
       headers: {
         Authorization: `Bearer ${session.access_token}`,
+        ...(attempt ? { 'Idempotency-Key':attempt } : {}),
         ...(version ? { 'X-Record-Version': version } : {}),
         ...(body ? { 'Content-Type': 'application/json' } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
       cache: 'no-store',
     })
+    data = response.status===204?null:await response.json()
   } catch {
-    throw new Error('The Express server could not be reached. Check your connection and try again.')
+    if(signal?.aborted)throw new DOMException('Closed','AbortError')
+    if(attempt)throw new Error('The save could not be confirmed. Reconnect and retry here with the same details to check the original save.')
+    if(method!=='GET')throw new Error('The change could not be confirmed. Reconnect and review the latest record before trying again.')
+    throw new Error('The service could not be reached. Check your connection and try again.')
+  }finally {
+    clearTimeout(timeout)
+    signal?.removeEventListener('abort',stop)
   }
-  const data =
-    response.status === 204
-      ? null
-      : await response.json().catch(() => {
-          throw new Error('The Express API is unavailable. Check the server configuration.')
-        })
   const latest = await supabase.auth.getSession()
   if (latest.data.session?.user.id !== session.user.id)
     throw new Error('Your account changed. Reopen the workspace.')

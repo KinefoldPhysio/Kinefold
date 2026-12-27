@@ -4,7 +4,6 @@ import {balanceDue,collected,parseUsd,usd,paymentLabel} from '../lib/revenue'
 import {initialPayment,pricePayload,methodLabels} from '../lib/visits'
 import {patientMatcher,dayLabel} from '../lib/practice'
 import {dateKey} from '../lib/dates'
-import {api} from '../lib/api'
 import {Field,Dialog,Empty} from '../components/UI'
 import Select from '../components/Select'
 import {useAction,usePractice,useResource} from './context'
@@ -58,16 +57,16 @@ function Details({row:s,person,close,today}){
    if(!s.id||edit){
     const value=pricePayload(fee,s.version)
     if(!value)throw Error('Enter the service amount in USD.')
-    if(edit)return api(path,{method:'PATCH',body:{action:'correct',version:s.version,payment:value}})
-    return api('/payments',{method:'POST',body:{appointment_id:s.appointment_id,visit_id:s.visit_id,payment:value,...(fee.received==='part'?{first:part()}:{})}})
+    if(edit)return action.save(path,{method:'PATCH',body:{action:'correct',version:s.version,payment:value}})
+    return action.save('/payments',{method:'POST',body:{appointment_id:s.appointment_id,visit_id:s.visit_id,payment:value,...(fee.received==='part'?{first:part()}:{})}})
    }
-   return api(path,{method:'PATCH',body:{action:'collect',version:s.version,receipt:part()}})
+   return action.save(path,{method:'PATCH',body:{action:'collect',version:s.version,receipt:part()}})
   },'Payment register updated')
   if(result)close()
  }
  async function undo(index){
   if(!confirm('Remove this receipt from the balance? Its prior version stays in payment history.'))return
-  if(await action.run(()=>api(path,{method:'PATCH',body:{version:s.version,action:'undo',index}}),'Receipt corrected'))close()
+  if(await action.run(()=>action.save(path,{method:'PATCH',body:{version:s.version,action:'undo',index}}),'Receipt corrected'))close()
  }
  const provider=team.find(t=>t.id===s.practitioner)
  const fields=<div className="stack">

@@ -1,7 +1,7 @@
 // Standalone integration test. No connection string, user database or .env file
 // can be supplied. All server files are created inside a unique private folder.
 import {execFile,spawn} from 'node:child_process'
-import {randomBytes} from 'node:crypto'
+import {randomBytes,randomUUID} from 'node:crypto'
 import {mkdir,mkdtemp,realpath,writeFile,rm} from 'node:fs/promises'
 import {createServer} from 'node:net'
 import {join,resolve,dirname,basename} from 'node:path'
@@ -92,7 +92,12 @@ try{
  console.log('Readiness gate rejects exposed schemas and publication. Revoked and mismatched sessions denied.')
  const clerk=await f.join(owner,'testingC','secretary'),pract=await f.join(owner,'testingD','senior')
  await owner.post('patients',{practitioner:pract.id,name:'Synthetic record',condition:'Private sample'}).expect(403)
- const p=(await pract.post('patients',{practitioner:pract.id,name:'Synthetic record',condition:'Private sample'}).expect(201)).body
+ const submission=randomUUID()
+ const retries=await Promise.all(Array.from({length:6},()=>pract.post('patients',{practitioner:pract.id,name:'Synthetic record',condition:'Private sample'}).set('Idempotency-Key',submission).expect(201)))
+ const p=retries[0].body
+ assert.ok(retries.every(r=>r.body.id===p.id))
+ assert.equal((await pract.get('records')).body.patients.length,1)
+ console.log('Six simultaneous retries resolved to one patient record.')
  const a={day:'2025-04-14',time:'09:30',duration:55,patient_id:p.id,practitioner:pract.id,status:'completed'}
  const bookings=await Promise.all(Array.from({length:6},()=>clerk.post('appointments',a)))
  assert.deepEqual(bookings.map(q=>q.status).sort(),[201,409,409,409,409,409])

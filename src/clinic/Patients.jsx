@@ -50,7 +50,7 @@ function Editor({patient,data}){
    const body={name:form.name,phone:form.phone,age:form.age==null||form.age===''?null:Number(form.age),contact_allowed:form.contact_allowed,practitioner:form.practitioner,cover:form.cover}
    if(patient)body.version=form.version
    if(medical)for(const k of Object.keys(emptyClinical()))body[k]=form[k]
-   const result=await action.run(()=>api(patient?recordPath(form):'/patients',{method:patient?'PATCH':'POST',body}),patient?'Patient saved':'Patient registered')
+   const result=await action.run(()=>action.save(patient?recordPath(form):'/patients',{method:patient?'PATCH':'POST',body}),patient?'Patient saved':'Patient registered')
    if(result){clear();mark(false);go(recordPath(result))}
  }
  function assignment(key,id){
@@ -127,7 +127,7 @@ function Profile({p,data}){
  const balance=paymentSummary(balances)
  const edit=()=>go(recordPath(p)+'/edit')
  const remove=rights.remove&&p.practitioner===member.id
- const archive=()=>act.run(()=>api(recordPath(p),{method:'PATCH',body:{archived:!p.archived,version:p.version}}),p.archived?'Patient restored':'Patient archived')
+ const archive=()=>act.run(()=>act.save(recordPath(p),{method:'PATCH',body:{archived:!p.archived,version:p.version}}),p.archived?'Patient restored':'Patient archived')
  async function erase(){
    if(!confirm('Delete this patient and their clinical history permanently? This cannot be undone.'))return
    if(await act.run(()=>api(recordPath(p),{method:'DELETE',body:{version:p.version}}),'Patient deleted'))go('/patients')

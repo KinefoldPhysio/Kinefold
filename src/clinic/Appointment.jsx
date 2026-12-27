@@ -1,7 +1,6 @@
 import {useState} from 'react'
 import {CalendarDays,ChevronDown,CalendarClock,ArrowUpRight,Phone} from 'lucide-react'
 import {recordLink} from '../lib/visits'
-import {api} from '../lib/api'
 import {formatDate,dateKey} from '../lib/dates'
 import {clinicianList,canRead} from '../lib/roles'
 import {statusLabels,calendarTime,ampm,inactive,timeOf} from '../lib/schedule'
@@ -60,7 +59,7 @@ function ScheduleForm({item,close,onDone,rooms,people}){
    if(!blocked&&!patient)return act.setError('Select a patient from the search results.')
    if(!who.some(t=>t.id===form.practitioner))return act.setError('Choose a practitioner assigned to the patient.')
    const {repeat:count,interval,patient_id,...rest}=form
-   const result=await act.run(()=>api('/appointments'+(editing?'/'+item.id:''),{method:editing?'PATCH':'POST',body:editing?{...rest,version:item.version}:{...rest,patient_id,...(repeat?{repeat:count,interval}:{})}}),editing?'Appointment updated':blocked?'Time blocked':repeat?'Appointments scheduled':'Appointment scheduled')
+   const result=await act.run(()=>act.save('/appointments'+(editing?'/'+item.id:''),{method:editing?'PATCH':'POST',body:editing?{...rest,version:item.version}:{...rest,patient_id,...(repeat?{repeat:count,interval}:{})}}),editing?'Appointment updated':blocked?'Time blocked':repeat?'Appointments scheduled':'Appointment scheduled')
    if(result){clear();onDone(editing?result:result[0])}
  }
  return <Dialog title={editing?blocked?'Change blocked time':'Change appointment':'New appointment'} onClose={cancel} className="booking" focusField={false}>
@@ -120,7 +119,7 @@ function Preview({item,people,rooms,edit,close,done}){
  const document=person&&canRead(person,ctx)&&canEdit&&item.practitioner===ctx.member.id
  async function status(status,future=false){
    if((status==='cancelled'||status==='no_show')&&!confirm(future?'Cancel this and all later unstarted visits in the series?':status==='no_show'?'Mark this as a no-show?':'Cancel this appointment?'))return
-   const result=await act.run(()=>api('/appointments/'+item.id,{method:'PATCH',body:{version:item.version,status,future}}),'Calendar updated')
+   const result=await act.run(()=>act.save('/appointments/'+item.id,{method:'PATCH',body:{version:item.version,status,future}}),'Calendar updated')
    if(result)done(result)
  }
  return <Dialog title={person?.name||item.service} subtitle={details} className="booking" onClose={close} focusField={false}>

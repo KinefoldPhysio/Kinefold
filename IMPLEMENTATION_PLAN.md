@@ -109,3 +109,8 @@ In a hosted deployment, use a dedicated PostgreSQL login which can explicitly se
 
 At startup and readiness check login privileges, schema parity, row security and absence of clinical publications. Require HTTPS app, API and Auth origins in hosted configuration, explicit proxy trust, production credential checks, and a private Express service environment. Validate with a separate self-contained PostgreSQL cluster and an HTTP test double for hosted Auth. Store no secrets in generated SQL or native bundles. Where an authenticator is enrolled, require a verified second factor on the server before opening a practice. Login, enrollment, removal, code confirmation, recovery, sign-out and expiration must all have a working path.
 
+
+## Interrupted saves before migration 015
+
+Protect the transition between commit and response. A write can succeed in PostgreSQL and still look unsuccessful on a phone. Reuse the existing expense submission ID and unique constraints. Add a short-lived operation receipt keyed by the active member, practice and a random form key. It contains a key-bound request checksum and saved identifiers only. Keep clinical text, money amounts, messages, access tokens and full responses out. The pending key stays only in memory in that open form. Serialize concurrent retries in the same transaction. Recheck current role and record visibility before acknowledging a replay. Refuse changed input for an already committed operation. Keep optimistic record versions and explicit draft saving. Do not automatically transmit offline edits or persist medical forms into browser storage. Expire receipt metadata after 48 hours with a scheduled database cleanup in the existing server process. No additional service.
+

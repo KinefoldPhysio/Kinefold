@@ -9,7 +9,6 @@ import {stockStatus,reasons,nextBalance,stockLimit} from '../lib/operations'
 import {dateKey} from '../lib/dates'
 import {dayLabel} from '../lib/practice'
 import {usd} from '../lib/revenue'
-import {api} from '../lib/api'
 import './operations.css'
 
 const pack=n=>n.quantity.toLocaleString('en-US')+' '+n.unit
@@ -26,8 +25,8 @@ function ItemFields({item:s,today,close}){
   e.preventDefault()
   if(await action.run(()=>{
     const details={...initDetails(form),reorder_at:Number(form.reorder_at),expires_on:equipment?null:form.expires_on||null,service_due:equipment?form.service_due||null:null}
-    if(s)return api('/stock/'+s.id,{method:'PATCH',body:{...details,version:s.version,archived:s.archived}})
-    return api('/stock',{method:'POST',body:{...details,unit:form.unit,kind:form.kind,quantity:Number(form.quantity),recorded_on:form.recorded_on,cost:Number(form.quantity)>0?optionalCost(form):null}})
+    if(s)return action.save('/stock/'+s.id,{method:'PATCH',body:{...details,version:s.version,archived:s.archived}})
+    return action.save('/stock',{method:'POST',body:{...details,unit:form.unit,kind:form.kind,quantity:Number(form.quantity),recorded_on:form.recorded_on,cost:Number(form.quantity)>0?optionalCost(form):null}})
   },s?'Item updated':'Item added'))close()
  }
  return <form className="stack" onSubmit={save}>
@@ -59,7 +58,7 @@ function Movement({item:s,reason,today,close}){
   e.preventDefault()
   if(await action.run(()=>{
     if(result==null)throw new Error('Check the available quantity.')
-    return api('/stock/'+s.id+'/moves',{method:'POST',body:{
+    return action.save('/stock/'+s.id+'/moves',{method:'POST',body:{
       action:reason,version:s.version,amount:service?0:Number(form.units),recorded_on:form.recorded_on,
       next_service:form.next_service||null,notes:form.notes,cost:service||receiving?optionalCost(form):null}})
   },service?'Service recorded':'Stock updated'))close()
@@ -96,7 +95,7 @@ function Detail({item,today,close}){
  const title=mode==='edit'?'Edit item':mode==='log'?'Movement history':reasons[mode]
  async function archive(){
   if(!s.archived&&!confirm('Archive this item and keep its movement history?'))return
-  if(await action.run(()=>api('/stock/'+s.id,{method:'PATCH',body:{...initDetails(s),archived:!s.archived,version:s.version}}),s.archived?'Item restored':'Item archived'))close()
+  if(await action.run(()=>action.save('/stock/'+s.id,{method:'PATCH',body:{...initDetails(s),archived:!s.archived,version:s.version}}),s.archived?'Item restored':'Item archived'))close()
  }
  return <Dialog key={mode} title={title||s.name} subtitle={title?s.name+' · '+pack(s):tags(s)} onClose={close} onBack={mode==='item'?close:()=>show('item')} focusField={false}>
  {mode!=='item'&&<button className="text-link op-back" onClick={()=>show('item')}><ChevronLeft size={16}/>Back to item</button>}

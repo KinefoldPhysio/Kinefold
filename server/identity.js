@@ -1,3 +1,4 @@
+import {runSubmission} from './receipts.js'
 import {sessionActive} from './readiness.js'
 import {z} from 'zod'
 import {createClient} from '@supabase/supabase-js'
@@ -51,7 +52,10 @@ export function scope(database,actor,permission,fn){
 }
 export function routes(app,database) {
  const route=(method,path,permission,handler)=>app[method]('/api'+path,async(req,res)=>{
-   const data=await scope(database,req.actor.id,permission,(db,me,rights)=>handler({db,me,rights,req,params:req.params,body:req.body,query:req.query}))
+   const data=await scope(database,req.actor.id,permission,(db,me,rights)=>{
+     const context={db,me,rights,req,params:req.params,body:req.body,query:req.query}
+     return runSubmission(context,path,()=>handler(context))
+   })
    if(data==null)res.status(204).end()
    else res.status(method==='post'?201:200).json(data)
  })

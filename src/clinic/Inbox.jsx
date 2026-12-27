@@ -22,7 +22,7 @@ function RequestCall({item,close}){
  const [kind,choose]=useState('reschedule')
  const action=useAction()
  async function save(){
-  if(await action.run(()=>api('/appointments/'+item.id+'/request',{method:'POST',body:{version:item.version,kind}}),'Request added for review'))close()
+  if(await action.run(()=>action.save('/appointments/'+item.id+'/request',{method:'POST',body:{version:item.version,kind}}),'Request added for review'))close()
  }
  return <Dialog title="Record a phone request" subtitle={when(item.starts_at,practice.zone)} onClose={close} focusField={false}>
  <div className="stack">
@@ -91,7 +91,7 @@ function Thread({person:p,data}){
  const allowed=connected&&eligible&&chat?.recent
  async function send(kind){
    if(kind==='reply'&&!confirm('Send this administrative message to '+p.name+' on WhatsApp?'))return
-   const result=await action.run(()=>api('/inbox/'+p.id,{method:'POST',body:{action:kind,...(kind==='reply'?{text:reply}:{})}}),
+   const result=await action.run(()=>action.save('/inbox/'+p.id,{method:'POST',body:{action:kind,...(kind==='reply'?{text:reply}:{})}}),
      {call:'Phone contact recorded',reply:'Message queued',handled:'Marked as handled',takeover:'Automatic replies paused',resume:'Assistant resumed'}[kind])
    if(result&&kind==='reply'){guard();set('')}
  }

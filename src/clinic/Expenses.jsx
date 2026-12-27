@@ -47,7 +47,7 @@ function ExpenseEditor({record,close,today,paid}){
    const desc={title,vendor,category,amount_cents:costValue(form.amount)}
    const values=recurring?s?desc:{...desc,cadence,first_due}:{...desc,paid_on,method,notes,...(!s?{submission_id:submission}:{})}
    const path=recurring?'/cost-schedules':'/costs'
-   return api(s?path+'/'+s.id:path,{method:s?'PATCH':'POST',body:s?{...values,action:'edit',version:s.version}:values})
+   return action.save(s?path+'/'+s.id:path,{method:s?'PATCH':'POST',body:s?{...values,action:'edit',version:s.version}:values})
   },recurring?s?'Schedule updated':'Recurring reminder added':s?'Expense updated':'Expense recorded')
   if(result){
    close()
@@ -57,7 +57,7 @@ function ExpenseEditor({record,close,today,paid}){
  }
  async function voidCost(){
   if(!confirm('Void this expense? It will stay in the history and be excluded from totals.'+(s.movement_id?' Stock remains unchanged.':'')))return
-  if(await action.run(()=>api('/costs/'+s.id,{method:'PATCH',body:{action:'void',version:s.version}}),'Expense voided'))close()
+  if(await action.run(()=>action.save('/costs/'+s.id,{method:'PATCH',body:{action:'void',version:s.version}}),'Expense voided'))close()
  }
  const linked=s?.movement_id||s?.settlement_id
  return <Dialog title={s?recurring?'Edit recurring expense':'Expense details':'Add expense'} onClose={close} focusField={false}>
@@ -98,7 +98,7 @@ function Due({rule,today,close,paid}){
  const input=bind(form,set),action=useAction()
  async function update(type){
   if(type!=='pay'&&!confirm(type==='skip'?'Skip this occurrence and advance the due date?':'Stop future reminders? Recorded expenses will be kept.'))return
-  const result=await action.run(()=>api('/cost-schedules/'+s.id,{method:'PATCH',body:{
+  const result=await action.run(()=>action.save('/cost-schedules/'+s.id,{method:'PATCH',body:{
    action:type,version:s.version,...(type==='pay'?{amount_cents:costValue(form.amount),paid_on:form.paid_on,method:form.method,notes:form.notes}:{})}}),{pay:'Expense recorded',skip:'Due date advanced',stop:'Recurring reminder stopped'}[type])
   if(result){close();if(type==='pay')paid(form.paid_on)}
  }

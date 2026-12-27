@@ -46,7 +46,7 @@ export function createApp({database,verify,ready,supabaseUrl,publicRoutes,google
     cors({
       origin: [origin,'capacitor://localhost','https://localhost'],
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-      allowedHeaders: ['Authorization', 'Content-Type','X-Record-Version'],
+      allowedHeaders: ['Authorization', 'Content-Type','X-Record-Version','Idempotency-Key'],
     }),
   )
   app.use('/api', (_req, res, next) => {

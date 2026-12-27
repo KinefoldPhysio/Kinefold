@@ -10,10 +10,11 @@ export function useResource(path,version=0){
  useEffect(()=>{
    if(!path)return
    let active=true
-   api(path).then(value=>{if(active)set({path,version,nonce,value})},err=>{
-     if(active)set(s=>({path,version,nonce,value:s.path===path&&![401,403,423].includes(err.status)?s.value:null,error:err.message}))
+   const controller=new AbortController()
+   api(path,{signal:controller.signal}).then(value=>{if(active)set({path,version,nonce,value})},err=>{
+     if(active)set(s=>({path,version,nonce,value:s.path===path&&![401,403,404,423,428].includes(err.status)?s.value:null,error:err.message}))
    })
-   return ()=>{active=false}
+   return ()=>{active=false;controller.abort()}
  },[path,version,nonce])
  return {...(state.path===path?state:{}),loading:!!path&&pending,retry:useCallback(()=>retry(n=>n+1),[])}
 }
@@ -21,6 +22,17 @@ export function useAction(){
  const [busy,setBusy]=useState(false)
  const [error,setError]=useState('')
  const lock=useRef(false)
+ // Keep just a random operation key while this form is open. A disconnected
+ // response can be checked by explicitly submitting the same form again.
+ const submission=useRef(null)
+ async function save(path,options){
+   const target=options.method+' '+path
+   if(submission.current?.target!==target)
+     submission.current={target,id:options.body?.submission_id||crypto.randomUUID()}
+   const result=await api(path,{...options,attempt:submission.current.id})
+   submission.current=null
+   return result
+ }
  const ctx=usePractice()
  async function run(fn,notice,refresh=true){
    if(lock.current)return
@@ -33,7 +45,7 @@ export function useAction(){
    }catch(e){setError(e.message||'Please try again.')}
    finally{lock.current=false;setBusy(false)}
  }
- return {busy,error,run,setError}
+ return {busy,error,run,save,setError}
 }
 export function useGuard(dirty){
  const ctx=usePractice()
