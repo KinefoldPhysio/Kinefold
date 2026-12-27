@@ -51,7 +51,7 @@ export function GoogleSettings(){
    const result=await act.run(()=>del('accounts/'+a.id))
    if(result)notify(result.revoked?'Disconnected':'Removed locally. Revoke access in your Google account too.')
  }
- return <section className="sheet stack google-settings"><h2>Google Calendar</h2>
+ return <section className="sheet stack google-settings" id="settings-connections" tabIndex={-1}><h2>Google Calendar</h2>
  <Result state={google} label="Checking connections">{({configured,accounts,calendars,bindings})=><>
  {!configured&&<p className="hint">Google Calendar needs server setup. Your clinic calendar is ready to use independently.</p>}
  {route==='settings/google-connected'&&accounts.length>0&&<p role="status">Calendar connected. Choose which calendars to display.</p>}

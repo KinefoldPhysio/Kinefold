@@ -6,21 +6,22 @@ import { Check, ChevronDown, ChevronUp } from 'lucide-react'
 const EMPTY = '__physio_empty__'
 
 export default function Select({
-  id,
-  'aria-label': label,
-  'aria-describedby': description,
+  id = undefined,
+  'aria-label': label = undefined,
+  'aria-describedby': description = undefined,
   children,
   value = '',
   onChange,
   required = false,
   disabled = false,
-  name,
+  name = undefined,
 }) {
   const [container, setContainer] = useState(null)
   const attachTrigger = useCallback((node) => {
     setContainer(node?.closest('dialog') || null)
   }, [])
-  const options = Children.toArray(children).map((child) => ({
+  const choices = /** @type {import('react').ReactElement<import('react').OptionHTMLAttributes<HTMLOptionElement>>[]} */ (Children.toArray(children))
+  const options = choices.map((child) => ({
     value: String(child.props.value ?? child.props.children),
     label: child.props.children,
     disabled: child.props.disabled,

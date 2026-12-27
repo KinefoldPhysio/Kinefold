@@ -21,10 +21,11 @@ import { HttpError } from './errors.js'
 import {identityRoutes,routes,scope} from './identity.js'
 import {clinicalInput} from './clinical-assistant.js'
 
-export function createApp({database,verify,ready,supabaseUrl,publicRoutes,google,transport,source,clinicalAssistant,origin='http://localhost:5173',publicApiUrl='http://localhost:3001',distPath,trustProxy=false,limit=300,debug=false}={}) {
+export function createApp({database=undefined,verify=undefined,ready=undefined,supabaseUrl=undefined,publicRoutes=undefined,google=undefined,transport=undefined,source=undefined,clinicalAssistant=undefined,origin='http://localhost:5173',publicApiUrl='http://localhost:3001',distPath=undefined,trustProxy=/** @type {number|boolean} */(false),limit=300,debug=false}={}) {
   const app = express()
 
   app.disable('x-powered-by')
+  if (trustProxy!==false&&(!Number.isInteger(trustProxy)||Number(trustProxy)<0||Number(trustProxy)>10))throw new Error('Expected a fixed reverse proxy hop count.')
   if (trustProxy) app.set('trust proxy', trustProxy)
   app.use(
     helmet({
@@ -125,7 +126,7 @@ export function createApp({database,verify,ready,supabaseUrl,publicRoutes,google
       })
     if (error.type === 'entity.too.large')
       return res.status(413).json({ error: 'This record is too large.' })
-    if (error instanceof SyntaxError && error.status === 400)
+    if (error instanceof SyntaxError && 'status' in error && error.status === 400)
       return res.status(400).json({ error: 'Invalid JSON request.' })
     if(error.code==='42501') return res.status(403).json({error:'This action is unavailable for your account.'})
     const bookingIssue={

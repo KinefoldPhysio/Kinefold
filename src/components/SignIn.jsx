@@ -1,7 +1,7 @@
 import {lazy,useState} from 'react'
 import {ArrowRight,Eye,EyeOff} from 'lucide-react'
 import {Brand,Field} from './UI'
-import {supabase,beginRecovery} from '../lib/supabase'
+import {supabase,beginRecovery,hostedAuth} from '../lib/supabase'
 
 const Authenticator=lazy(()=>import('./Authenticator'))
 const stages={
@@ -45,10 +45,10 @@ export default function SignIn({expired}){
    if(busy)return
    setBusy(true);setMessage('');setNotice('')
    const form=new FormData(event.currentTarget)
-   const credentials={email:address,password:form.get('password')}
+   const credentials={email:address,password:String(form.get('password')??'')}
    try {
      if(mode==='verify'){
-       const reset=await beginRecovery(address,form.get('code').trim())
+       const reset=await beginRecovery(address,String(form.get('code')??'').trim())
        setRecovery(reset)
        switchTo(reset.challenge?'challenge':'replace')
        return
@@ -60,9 +60,9 @@ export default function SignIn({expired}){
        return
      }
      const auth=supabase.auth
-     const result=mode==='login'?await auth.signInWithPassword(credentials):mode==='register'?await auth.signUp(credentials):mode==='reset'?await auth.resetPasswordForEmail(address):await auth.verifyOtp({email:address,token:form.get('code').trim(),type:'email'})
+     const result=mode==='login'?await auth.signInWithPassword(credentials):mode==='register'?await auth.signUp(credentials):mode==='reset'?await hostedAuth().resetPasswordForEmail(address):await hostedAuth().verifyOtp({email:address,token:String(form.get('code')??'').trim(),type:'email'})
      if(result.error)throw result.error
-     if(mode==='register'&&!result.data.session)switchTo('confirm')
+     if(mode==='register'&&(!result.data||!('session' in result.data)||!result.data.session))switchTo('confirm')
      if(mode==='reset')switchTo('verify')
    }catch(error){
      if(error.code==='email_not_confirmed')switchTo('confirm')
@@ -73,7 +73,7 @@ export default function SignIn({expired}){
   if(busy)return
   setBusy(true);setMessage('');setNotice('')
   try{
-    const result=mode==='confirm'?await supabase.auth.resend({type:'signup',email:address}):await supabase.auth.resetPasswordForEmail(address)
+    const result=mode==='confirm'?await hostedAuth().resend({type:'signup',email:address}):await hostedAuth().resetPasswordForEmail(address)
     if(result.error)throw result.error
     setNotice('Check your inbox for the latest code.')
   }catch(error){setMessage(messageFor(error,'reset'))}

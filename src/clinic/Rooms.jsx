@@ -26,7 +26,7 @@ export default function Rooms(){
  const {revision}=usePractice()
  const rooms=useResource('/rooms',revision)
  const [modal,set]=useState(null)
- return <section className="sheet stack">
+ return <section className="sheet stack" id="settings-rooms" tabIndex={-1}>
  <div className="pm-title"><h2>Treatment rooms</h2><button className="button secondary" onClick={()=>set({})}><Plus size={16}/>Add room</button></div>
  <Result state={rooms} label="Checking rooms">{data=>data.length?<div>{data.map(room=><Row key={room.id} icon={DoorOpen} title={room.name} sub={!room.active?'Closed for new bookings':room.shared?'Shared with linked practitioners':'Clinic only'} onClick={()=>set(room)}/>)}</div>:<p className="hint">Add a room to prevent double bookings. Room selection is optional.</p>}</Result>
  {modal&&<RoomEditor room={modal} close={()=>set(null)}/>}

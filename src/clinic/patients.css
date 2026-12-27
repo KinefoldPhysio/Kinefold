@@ -126,7 +126,7 @@
 .patient-background summary{min-height:54px;cursor:pointer;font-weight:550}
 .patient-background[open] summary svg{transform:rotate(180deg)}
 .profile-details{display:grid;padding-bottom:18px;gap:8px}
-.profile-details a{color:var(--pm-brand)}
+.profile-details a{color:var(--pm-brand);display:flex;align-items:center;width:fit-content;min-height:40px}
 .profile-details dl:not(:empty){margin-top:10px}
 .profile-details dl:empty{display:none}
 .profile-context>.back-action{width:100%;min-height:50px}

@@ -13,6 +13,12 @@ export const supabase = import.meta.env.CLINIC_LOCAL ? localIdentity() :
       })
     : null
 
+// Local sign-in deliberately has no reset, enrollment, or email operations.
+export function hostedAuth(){
+  if(!supabase || !('mfa' in supabase.auth))throw new Error('This operation requires hosted authentication.')
+  return supabase.auth
+}
+
 // This hint only decides which form to present. Express checks Supabase's
 // verified session, factor enrollment and assurance level on every request.
 export function needsAuthenticator(session){

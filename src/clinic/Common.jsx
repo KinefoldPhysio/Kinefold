@@ -1,9 +1,9 @@
 import {ChevronRight,AlertCircle} from 'lucide-react'
 import Loading from '../components/Loading'
-export function PageTitle({children,description,actions}){
+export function PageTitle({children,description=null,actions=null}){
  return <div className="pm-title"><div><h1>{children}</h1>{description&&<p>{description}</p>}</div><div className="actions">{actions}</div></div>
 }
-export function Warning({error,retry}){
+export function Warning({error=null,retry=null}){
  return error?<div role="alert" className="inline-warning"><AlertCircle size={17}/><span>{error}</span>{retry&&<button className="text-link" onClick={retry} type="button">Retry</button>}</div>:null
 }
 export function Result({state,label,children}){
@@ -13,10 +13,10 @@ export function Result({state,label,children}){
 export function Choice({items,value,onChange,label}){
  return <div className="choice" role="group" aria-label={label}>{items.map(([key,title])=><button key={key} type="button" aria-pressed={value===key} onClick={e=>{onChange(key);e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'})}}>{title}</button>)}</div>
 }
-export function Row({icon:Icon,title,sub,children,onClick,href}){
+export function Row({icon:Icon=null,title,sub=null,children=null,onClick=null,href=null}){
  const T=href?'a':onClick?'button':'div'
  return <T className="pm-row" {...(href?{href}:onClick?{onClick,type:'button'}:{})}>{Icon&&<Icon size={19}/>}<span className="row-detail"><strong>{title}</strong>{sub&&<small>{sub}</small>}</span>{children}{(href||onClick)&&<ChevronRight size={17}/>}</T>
 }
-export function Submit({action,children,secondary}){
+export function Submit({action,children,secondary=null}){
  return <><Warning error={action.error}/><div className="form-end">{secondary}<button type="submit" className="button primary" disabled={action.busy}>{action.busy?'Saving…':children}</button></div></>
 }

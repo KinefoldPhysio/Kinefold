@@ -17,7 +17,7 @@
 .rep-stats>div+div{border-left:1px solid var(--pm-rule);padding-left:24px}
 .rep-stats dt{font-size:14px;color:var(--pm-dim)}
 .rep-stats dd{font-size:clamp(23px,2.1vw,30px);font-weight:590;letter-spacing:-.038em;line-height:1.3;margin:4px 0 2px;overflow-wrap:anywhere}
-.rep-stats small{display:block;font-size:12px}
+.rep-stats small{display:block;margin-top:2px;font-size:12px;letter-spacing:normal;line-height:1.45;font-weight:400}
 .rep-split{grid-template-columns:minmax(0,1.6fr) minmax(275px,1fr);padding-top:24px;gap:clamp(20px,3vw,40px)}
 .rep-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:stretch}
 .rep-aside{border-left:1px solid var(--pm-rule);padding-left:clamp(20px,2vw,30px);min-width:0}

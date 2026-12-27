@@ -36,6 +36,13 @@ test('My Day, patient booking, room settings, availability, rescheduling and doc
  await page.getByRole('button',{name:'Day',exact:true}).click()
  await expect(page.locator('.planner-event')).toHaveCount(5)
  await snapshot(page,info,'calendar-day')
+ const emptySlot=at=>page.getByRole('button',{name:'Book '+today+' at '+at,exact:true})
+ await expect(emptySlot('09:00')).toHaveCount(0)
+ await emptySlot('08:30').focus()
+ await page.keyboard.press('ArrowDown')
+ await expect(emptySlot('09:45')).toBeFocused()
+ await page.keyboard.press('ArrowUp')
+ await expect(emptySlot('08:30')).toBeFocused()
  if(info.project.name==='desktop'){
   const event=page.locator('.planner-event').filter({hasText:'Riley Hart'}).first()
   const target=page.getByRole('button',{name:'Book '+today+' at 12:30'})

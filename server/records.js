@@ -11,7 +11,8 @@ const administrative=['name','phone','age','archived','practitioner','cover','co
 const project=(list,data)=>list.filter(k=>Object.hasOwn(data,k))
 export async function savePatient({db,rights,me,body,params}){
  const key=params.id&&uuid.parse(params.id)
- const data=key?patch.parse(body):person.parse(body)
+ const changes=key?patch.parse(body):null
+ const data=changes??person.parse(body)
  const medical=project(fields,data)
  if(medical.length&&!rights.clinical)forbidden()
  if(!key&&me.job==='junior')forbidden()
@@ -22,7 +23,7 @@ export async function savePatient({db,rights,me,body,params}){
    if(medical.length&&![before.practitioner,before.cover].includes(me.id))forbidden()
    if(!rights.admin&&((data.practitioner&&data.practitioner!==before.practitioner)||('cover' in body&&data.cover!==before.cover)))forbidden()
    const assignments=values.map((k,i)=>k+'=$'+(i+3))
-   row=await changed(db,'update patients set '+(assignments.join(',')||'updated_at=now()')+' where id=$1 and version=$2 returning *',[key,data.version,...values.map(k=>data[k])])
+   row=await changed(db,'update patients set '+(assignments.join(',')||'updated_at=now()')+' where id=$1 and version=$2 returning *',[key,changes.version,...values.map(k=>data[k])])
  }else{
    if(data.archived)forbidden()
    row=await db.need('insert into patients(org_id,'+values.join(',')+') values(pm.org(),'+values.map((_,i)=>'$'+(i+1)).join(',')+') returning *',values.map(k=>data[k]))

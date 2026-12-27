@@ -114,3 +114,10 @@ At startup and readiness check login privileges, schema parity, row security and
 
 Protect the transition between commit and response. A write can succeed in PostgreSQL and still look unsuccessful on a phone. Reuse the existing expense submission ID and unique constraints. Add a short-lived operation receipt keyed by the active member, practice and a random form key. It contains a key-bound request checksum and saved identifiers only. Keep clinical text, money amounts, messages, access tokens and full responses out. The pending key stays only in memory in that open form. Serialize concurrent retries in the same transaction. Recheck current role and record visibility before acknowledging a replay. Refuse changed input for an already committed operation. Keep optimistic record versions and explicit draft saving. Do not automatically transmit offline edits or persist medical forms into browser storage. Expire receipt metadata after 48 hours with a scheduled database cleanup in the existing server process. No additional service.
 
+
+## M9e–f · Responsive and access review
+
+Keep the patient header compact and use the same appointment preview in the calendar and patient workspace. Use keyboard-accessible shortcuts to free time and Settings sections. Follow the W3C guidance on [keeping focus visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum) and [target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum). Apply [Playwright and axe](https://playwright.dev/docs/accessibility-testing) to the main flows, supplemented by explicit interaction tests. Check major breakpoints, focus movement, day grid, payment privacy, suspended access and user-specific permissions.
+
+Run TypeScript with checkJs across the active application entry tree, server and scripts. Keep the separate baseline outside the shipped application. Make API option types explicit. Keep Supabase-specific account operations separate from local testing. Synthetic calendar keyboard, settings, permission and accessibility tests form part of the repeatable browser suite.
+

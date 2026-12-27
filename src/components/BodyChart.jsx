@@ -77,7 +77,7 @@ function Shape({pin,selected=false}){
  return path.kind==='circle'?<ellipse cx={pin.x*1.8} cy={pin.y*3.6} rx={path.rx*1.8} ry={path.ry*3.6} stroke={stroke} strokeWidth="2" fill={stroke} fillOpacity=".12"/>:
  <polyline points={path.points.map(([x,y])=>x*1.8+','+y*3.6).join(' ')} fill="none" stroke={stroke} strokeLinejoin="round" strokeLinecap="round" strokeWidth="2"/>
 }
-function Drawing({ view, pins, selected,preview }) {
+function Drawing({ view, pins, selected = -1,preview = null }) {
   return (
     <svg key={view} viewBox="0 0 180 360" aria-hidden="true">
       <Figure view={view} />
@@ -117,12 +117,17 @@ export function MapReview({ pins }) {
     </div>
   )
 }
+const tools=[
+ {id:'pin',label:'Point',Icon:MapPin},
+ {id:'circle',label:'Circle',Icon:Circle},
+ {id:'draw',label:'Draw',Icon:Pencil}
+]
 export default function BodyChart({ onExercise, pins, onChange }) {
   const [view, setView] = useState(pins[0]?.view || views[0])
   const [selected, select] = useState(pins.length ? 0 : -1)
   const active = pins[selected]
   const [tool,changeTool]=useState('pin')
-  const gesture=useRef()
+  const gesture=useRef(null)
   const [preview,show]=useState(null)
   const [feedback,announce]=useState('')
   function point(e){
@@ -211,7 +216,7 @@ export default function BodyChart({ onExercise, pins, onChange }) {
         ))}
       </div>
       <div className="mark-tools" role="group" aria-label="Map tool">
-       {[['pin','Point',MapPin],['circle','Circle',Circle],['draw','Draw',Pencil]].map(([id,label,Icon])=>
+       {tools.map(({id,label,Icon})=>
         <button type="button" key={id} aria-pressed={tool===id} onClick={()=>{changeTool(id);announce('')}}><Icon size={15}/>{label}</button>)}
        <button type="button" aria-label="Undo last mark" disabled={!pins.length} onClick={()=>{onChange(pins.slice(0,-1));select(-1);announce('Last mark removed.')}}><Undo2 size={16}/></button>
       </div>

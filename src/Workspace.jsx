@@ -2,6 +2,7 @@ import {lazy,useCallback,useEffect,useLayoutEffect,useRef,useState,Suspense} fro
 import {Settings2,UsersRound,Search,Ellipsis,LogOut,PanelLeft,CheckCircle2,X} from 'lucide-react'
 import {Brand,Dialog,Avatar} from './components/UI'
 import Loading,{BootScreen,RefreshIndicator} from './components/Loading'
+import {initials} from './lib/dates'
 import PageMotion from './components/PageMotion'
 import {usePractice,useResource,Practice,go} from './clinic/context'
 import {StartPractice,Team,Settings} from './clinic/Team'
@@ -25,7 +26,8 @@ import {ChartNoAxesCombined,PackageOpen,ReceiptText,Users,Banknote,MessageSquare
 import {recordsPath} from './lib/record-scope'
 import {patientMatcher} from './lib/practice'
 function pages(rights){
- return [
+ /** @type {[string,string,import('lucide-react').LucideIcon,import('react').ComponentType][]} */
+ const routes=[
  ['day','My Day',Sun,Day],
  ['calendar','Calendar',CalendarDays,Calendar],
  ['patients','Patients',Users,Patients],
@@ -38,7 +40,8 @@ function pages(rights){
  rights.admin&&['assessments','Assessments',ClipboardList,Forms],
  ['team','Team',UsersRound,Team],
  ['settings','Settings',Settings2,Settings]
- ].filter(Boolean)
+ ]
+ return routes.filter(Boolean)
 }
 function locationRoute(){return location.hash.slice(2).split('?')[0]||'day'}
 
@@ -73,6 +76,7 @@ function Office({value,context,notice,dismiss,refreshing}){
  const dock=links.length>5?links.slice(0,4):links
  const more=dock.length<links.length
  const active=links.indexOf(selected)
+ const shortcutKey=navigator.platform?.includes('Mac')?'⌘ K':'Ctrl K'
  const guards=context.guards
  useLayoutEffect(()=>{
    function change(){
@@ -98,9 +102,11 @@ function Office({value,context,notice,dismiss,refreshing}){
    return ()=>{window.removeEventListener('hashchange',change);window.removeEventListener('keydown',shortcut)}
  },[route,guards,dismiss])
  useEffect(()=>{document.title=title+' · '+practice.name},[title,practice.name])
+ /** @param {ReturnType<typeof pages>[number]} link */
  const nav=([path,label,Icon])=><a key={path} href={'#/'+path} className={selected[0]===path?'on':''} aria-current={selected[0]===path?'page':undefined} title={label} aria-label={label}><Icon size={19} strokeWidth={1.85}/><span>{label}</span></a>
  return <Practice.Provider value={{...value,...context,route,rights,records,searchState,search,now,google}}>
  <div className={'app-shell pm-frame'+(compact?' collapsed':'')}>
+ <button className="skip-clinic" onClick={()=>{main.current?.focus();main.current?.scrollIntoView({block:'start'})}}>Skip to workspace</button>
  <aside className="pm-rail">
  <div><Brand/><button className="icon-button" aria-label={compact?'Expand menu':'Collapse menu'} onClick={()=>collapse(v=>!v)}><PanelLeft size={17}/></button></div>
  <nav aria-label="Main menu">{links.map(nav)}</nav>
@@ -109,14 +115,14 @@ function Office({value,context,notice,dismiss,refreshing}){
  <div className="pm-body">
  <header className="pm-top">
  <a href="#/day" className="clinic-name"><img src="/app-icon.svg" width="27" height="27" alt="Physio Manager"/>{practice.name}</a>
- <button aria-label="Search workspace" className="pm-find" onClick={()=>open('search')}><Search size={17}/><span>Search</span><kbd>{navigator.platform?.includes('Mac')?'⌘':'Ctrl'} K</kbd></button>
- <a href="#/settings" aria-label="Account settings" className="pm-face"><Avatar name={member.name}/></a>
+ <button title="Search workspace" aria-keyshortcuts="Control+K Meta+K" className="pm-find" onClick={()=>open('search')}><Search size={17}/><span>Search</span><kbd>{shortcutKey}</kbd><span className="visually-hidden"> workspace</span></button>
+ <a href="#/settings" aria-label={'Account settings · '+initials(member.name)} className="pm-face" ><Avatar name={member.name}/></a>
  </header>
- <main ref={main}>
+ <main ref={main} tabIndex={-1} aria-label={title}>
  {refreshing&&<RefreshIndicator/>}
  <Suspense fallback={<Loading label={'Opening '+title}/>}>
  <PageMotion route={'/'+route} main={main} tabIndex={active}/>
- <Screen key={key==='assessments'?route:selected[0]}/>
+ <Screen key={['calendar','assessments'].includes(key)?route:selected[0]}/>
  </Suspense>
  </main></div>
  <nav aria-label="Mobile menu" className="pm-dock" style={{'--count':dock.length+Number(more),'--index':Math.min(active,4)}}>

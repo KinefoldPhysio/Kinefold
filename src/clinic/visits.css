@@ -18,7 +18,17 @@
 .visit-form .field-label-row{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
 .visit-form .field-ai-trigger{background:none;color:var(--pm-brand);font-size:14px;min-height:38px}
 .visit-save{position:sticky;bottom:0;z-index:5;background:var(--pm-paper);border:1px solid var(--pm-rule);padding:14px 18px;border-radius:14px;box-shadow:0 -4px 18px rgb(21 47 56/.04);display:grid;gap:10px}
-.visit-form :is(input,textarea,button){scroll-margin-block:16px 124px}
+.visit-form :is(input,textarea,button){scroll-margin-block:20px 148px}
+.visit-form .pain-input{scroll-margin-block:20px 148px}
+.visit-spread .context-panel{overflow-wrap:anywhere}
+@media(max-width:760px) {
+ .visit-spread .context-panel{padding:6px 16px;gap:0}
+ .visit-spread .context-panel details[open]{padding-bottom:12px}
+ .visit-spread .context-panel summary{min-height:48px;font-size:14px}
+ .visit-entry>.back-action{margin-top:-8px}
+}
+@media(max-height:520px){.visit-save{position:static}}
+
 .quick-fill label{align-items:flex-start;line-height:1.48;overflow-wrap:anywhere;font-size:14px;white-space:pre-line}
 .quick-fill label strong{font-weight:580}
 .pain-input>div{display:flex;align-items:center;gap:5px}

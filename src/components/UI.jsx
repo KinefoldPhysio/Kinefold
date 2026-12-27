@@ -4,7 +4,7 @@ import { initials } from '../lib/dates'
 
 export function Brand() {
   return (
-    <a className="brand" href="#/day">
+    <a className="brand" href="#/day" aria-label="PhysioManager · My Day">
       <img src="/app-icon.svg" width="34" height="34" alt="" />
       <span>Physio<span className="brand-light">Manager</span></span>
     </a>
@@ -17,7 +17,7 @@ export function IconButton({ label, children, ...props }) {
     </button>
   )
 }
-export function Empty({ icon: Icon = FileText, title, children, action }) {
+export function Empty({ icon: Icon = FileText, title, children = null, action = null }) {
   return (
     <div className="empty">
       <span className="empty-icon">
@@ -34,7 +34,7 @@ export function Avatar({ name, index = 0, large = false }) {
     <span className={`avatar tone-${index % 4} ${large ? 'large' : ''}`}>{initials(name)}</span>
   )
 }
-export function Field({ label, children, wide = false, hint, action }) {
+export function Field({ label, children, wide = false, hint = null, action = null }) {
   const id = useId()
   return (
     <div className={`field ${wide ? 'wide' : ''}`}>
@@ -57,7 +57,7 @@ export function Field({ label, children, wide = false, hint, action }) {
 }
 export function Dialog({
   title,
-  subtitle,
+  subtitle = null,
   onClose,
   children,
   wide = false,
@@ -74,7 +74,7 @@ export function Dialog({
     if (focusField) dialog.querySelector('input, [role="combobox"], textarea')?.focus()
     return () => {
       dialog.close()
-      previous?.focus()
+      if(previous instanceof HTMLElement)previous.focus()
     }
   }, [focusField])
   return (

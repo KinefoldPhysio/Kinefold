@@ -7,7 +7,10 @@ export const native = Capacitor.isNativePlatform()
 export const apiOrigin = native&&!import.meta.env.CLINIC_LOCAL ? import.meta.env.VITE_API_URL : ''
 export const storage = native
   ? {
-      getItem: (key) => SecureStorage.get(key, false, false),
+      getItem: async (key) => {
+        const value = await SecureStorage.get(key, false, false)
+        return typeof value==='string'?value:null
+      },
       setItem: (key, value) =>
         SecureStorage.set(key, value, false, false, KeychainAccess.whenUnlockedThisDeviceOnly),
       removeItem: async (key) => {
@@ -50,14 +53,15 @@ export function installDeviceEvents() {
   Browser.addListener('browserFinished', resume)
   App.addListener('backButton', ({ canGoBack }) => {
     const dialog = Array.from(document.querySelectorAll('dialog[open]')).at(-1)
-    if (dialog) {
+    if (dialog instanceof HTMLDialogElement) {
       if (dialog.dispatchEvent(new Event('cancel', { cancelable: true }))) dialog.close()
     } else if (canGoBack) window.history.back()
     else App.minimizeApp()
   })
   document.addEventListener('click', (event) => {
-    const link = event.target.closest?.('a[target="_blank"]')
-    if (!link) return
+    if (!(event.target instanceof Element)) return
+    const link = event.target.closest('a[target="_blank"]')
+    if (!(link instanceof HTMLAnchorElement)) return
     event.preventDefault()
     if (link.protocol === 'https:') Browser.open({ url: link.href })
   })

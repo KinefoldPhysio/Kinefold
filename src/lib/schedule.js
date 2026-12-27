@@ -49,6 +49,24 @@ export function calendarTime(a,zone){
  const time=timeOf(a.starts_at,zone)
  return {day,time,duration:duration(a)}
 }
+// Each half hour can have several bookings. Offer only the free portion
+// large enough to select safely on the grid. Shorter gaps and parallel
+// practitioners remain available from the exact-time appointment editor.
+export function openGridStep(t,win,occupied){
+ if(!win)return null
+ let start=Math.max(t,win[0])
+ const end=Math.min(t+30,win[1])
+ if(start>=end)return null
+ for(const event of occupied){
+   if(event.to<=start)continue
+   if(event.from>=end)break
+   if(event.from-start>=15)return {start,end:event.from}
+   start=Math.max(start,event.to)
+   if(start>=end)return null
+ }
+ return end-start>=15?{start,end}:null
+}
+
 // Put overlapping appointments side by side. Expand back to full width once the group ends.
 export function layoutEvents(items){
  const sorted=items.slice().sort((a,b)=>a.from-b.from||b.to-a.to)

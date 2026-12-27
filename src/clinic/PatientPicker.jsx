@@ -5,7 +5,7 @@ import {IconButton} from '../components/UI'
 
 // Keep one search control for scheduling, notes, payments and communications.
 // Phone is included to disambiguate patients who share a name.
-export default function PatientPicker({people,value,onChange,locked=false,label='Patient',required=true}){
+export default function PatientPicker({people,value=null,onChange,locked=false,label='Patient',required=true}){
  const [query,set]=useState('')
  const [open,toggle]=useState(false)
  const [selected,highlight]=useState(0)
@@ -24,13 +24,13 @@ export default function PatientPicker({people,value,onChange,locked=false,label=
   if(e.key==='Escape'&&open){e.preventDefault();e.stopPropagation();toggle(false)}
  }
  return <div className="field patient-lookup" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))toggle(false)}}>
- <label htmlFor={id}>{label}</label>
- {who?<div className="patient-picked"><span className="row-detail"><strong>{who.name}</strong><small>{who.phone||'No phone recorded'}</small></span>
+ {who?<span className="picker-label" id={id+'-label'}>{label}</span>:<label htmlFor={id}>{label}</label>}
+ {who?<div className="patient-picked" role="group" aria-labelledby={id+'-label'}><span className="row-detail"><strong>{who.name}</strong><small>{who.phone||'No phone recorded'}</small></span>
  {!locked&&<IconButton label="Change patient" onClick={()=>{choose(null);requestAnimationFrame(()=>document.getElementById(id)?.focus())}}><X size={17}/></IconButton>}</div>:
- <><div className="pm-query"><Search size={15}/><input className="pm-search" autoComplete="off" value={query} type="search" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={id+'-list'} aria-activedescendant={open&&choices[selected]?id+'-'+selected:undefined} required={required} id={id} disabled={locked} onKeyDown={handle} onClick={()=>toggle(true)} onFocus={()=>toggle(true)} placeholder="Search by name or phone" onChange={e=>{set(e.target.value);highlight(0);toggle(true)}}/></div>
- {open&&<div className="lookup-list" id={id+'-list'} role="listbox" aria-label="Matching patients">
+ <><div className="pm-query"><Search size={15}/><input className="pm-search" autoComplete="off" value={query} type="search" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={open?id+'-list':undefined} aria-activedescendant={open&&choices[selected]?id+'-'+selected:undefined} required={required} id={id} disabled={locked} onKeyDown={handle} onClick={()=>toggle(true)} onFocus={()=>toggle(true)} placeholder="Search by name or phone" onChange={e=>{set(e.target.value);highlight(0);toggle(true)}}/></div>
+ {open&&<div className="lookup-list"><div id={id+'-list'} role="listbox" aria-label="Matching patients">
  {choices.map((p,i)=><button type="button" id={id+'-'+i} key={p.id} tabIndex={-1} role="option" aria-selected={i===selected} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(p)}><span>{p.name}</span><small>{p.phone||'No phone'}</small></button>)}
- {!choices.length&&<p>No matches. Check the phone or register the patient first.</p>}
+ </div>{!choices.length&&<p role="status">No matches. Check the phone or register the patient first.</p>}
  </div>}</>}
  </div>
 }

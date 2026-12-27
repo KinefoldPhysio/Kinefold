@@ -27,14 +27,14 @@ function QuickFill({draft,previous,patient,apply,close}){
 function Context({patient,previous}){
  const clinical=[['Diagnosis',patient.condition],['Symptoms',patient.symptoms],['Medical background',patient.underlying_conditions],['Relevant history',patient.history],['Medication',patient.medication],['Imaging findings',patient.imaging_findings],['Assessment',patient.assessment],['Pain management plan',patient.pain_management],['Treatment goals',patient.goals]].filter(([,v])=>v)
  const answers=patient.intake?.tabs?.map(t=>[t.title,t.questions.filter(q=>patient.intake.answers[q.id]!=null&&patient.intake.answers[q.id]!=='')]).filter(([,q])=>q.length)
- return <aside className="sheet context-panel stack">
+ return <aside className="sheet context-panel stack" aria-label="Visit history">
  {previous&&<details className="previous-care" open={window.matchMedia('(min-width:1121px)').matches}>
  <summary>Last visit · {dayLabel(previous.session_date)}{previous.pain_score!=null?' · Pain '+previous.pain_score+'/10':''}<ChevronDown size={16}/></summary>
  <dl className="record-fields">
  {[['Response',previous.progress],['Assessment',previous.assessment],['Treatment',previous.treatment],['Notes',previous.notes]].map(([label,v])=>v&&<div key={label}><dt>{label}</dt><dd>{v}</dd></div>)}
  </dl>
  </details>}
- <details open={!previous&&clinical.length<=3&&!!clinical.length}><summary>Patient background <ChevronDown size={16}/></summary>
+ <details open={!previous&&clinical.length<=3&&!!clinical.length&&window.matchMedia('(min-width:761px)').matches}><summary>Patient background <ChevronDown size={16}/></summary>
  <dl className="record-fields">{clinical.map(([label,v])=><div key={label}><dt>{label}</dt><dd>{v}</dd></div>)}</dl>
  {!clinical.length&&<small>No background recorded.</small>}</details>
  {!!answers?.length&&<details><summary>Assessment answers <ChevronDown size={16}/></summary>
@@ -88,11 +88,11 @@ export default function VisitEditor({patient,record,appointment,sessions}){
     if(status==='draft'&&feeChanged&&fee.amount!=='')throw Error('To save a draft, leave the amount blank. Record payment on completion.')
     const body={...Object.fromEntries(noteFields.map(([k])=>[k,form[k]])),
      patient_id:patient.id,session_date:form.session_date,appointment_id:form.appointment_id,follow_up:form.follow_up||null,status,
-     pain_score:form.pain_score,observations:form.observations?observationsForSave(form.observations):null}
-    if(rights.prescribe)body.program=form.program||null
-    if(record)body.version=form.version
+     pain_score:form.pain_score,observations:form.observations?observationsForSave(form.observations):null,
+     ...(rights.prescribe?{program:form.program||null}:{}),
+     ...(record?{version:form.version}:{}),
+     ...(member.job!=='junior'&&feeChanged&&status==='complete'?{payment:pricePayload(fee,form.charge_version)}:{})}
     if(billed&&feeChanged)throw Error('A separate payment has been registered. Reopen the visit before editing the price.')
-    if(member.job!=='junior'&&feeChanged&&status==='complete')body.payment=pricePayload(fee,form.charge_version)
     return act.save(record?recordUrl(record):'/visits',{method:record?'PUT':'POST',body})
    },status==='draft'?'Draft saved':'Visit saved')
    if(result){clear();mark(false);go(recordUrl(result))}

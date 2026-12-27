@@ -17,7 +17,9 @@ let app,browser,page
 const server=createServer((req,res)=>app?app(req,res):res.writeHead(503).end())
 server.listen(0,'127.0.0.1')
 await once(server,'listening')
-const origin='http://127.0.0.1:'+server.address().port
+const address=server.address()
+if(!address||typeof address==='string')throw Error('No auth test port.')
+const origin='http://127.0.0.1:'+address.port
 const distPath=resolve('artifacts/auth-test')
 let stage='build'
 try{

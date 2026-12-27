@@ -1005,7 +1005,7 @@ function IntakeSummary({ draft, update, sessions }) {
   )
 }
 
-export function IntakeProfile({ patient, onEdit }) {
+export function IntakeProfile({ patient, onEdit = null }) {
   const intake = patient.intake
   const answered=intake?.tabs?.some(tab=>hasIntakeAnswer(intake,tab))
   if(!answered&&!intake?.summary)return null

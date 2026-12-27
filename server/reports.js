@@ -22,7 +22,7 @@ function breakdown(rows,key){
 }
 const counts={visits:0,done:0,noShow:0,cancelled:0,open:0,overdue:0,used:0,blocked:0}
 const fields=[...Object.keys(counts),'capacity']
-const occupancy=({used,capacity,invalid})=>invalid?null:rate(used,capacity)
+const occupancy=work=>work.invalid?null:rate(work.used,work.capacity)
 function activity(ctx,period,days){
  const {rows,hours}=ctx
  const map=new Map(rows.bookings.map(b=>[b.practitioner+b.day,b]))

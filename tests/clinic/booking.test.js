@@ -2,7 +2,7 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {fixture} from './fixture.js'
 import {instant,startDate} from '../../server/booking.js'
-import {calendarTime,calendarDates,layoutEvents,movePeriod,timeOf} from '../../src/lib/schedule.js'
+import {calendarTime,calendarDates,layoutEvents,movePeriod,timeOf,openGridStep} from '../../src/lib/schedule.js'
 
 test('calendar date and layout operations respect leap days, DST, adjacent visits and overlapping groups',()=>{
  assert.equal(movePeriod('2028-01-31','month',1),'2028-02-29')
@@ -14,6 +14,18 @@ test('calendar date and layout operations respect leap days, DST, adjacent visit
  assert.throws(()=>instant('2027-10-31','02:30','Europe/Paris'),/clock change/)
  assert.equal(timeOf(startDate('2027-03-28','Asia/Beirut'),'Asia/Beirut'),'01:00')
  assert.deepEqual(layoutEvents([{from:5,to:10},{from:1,to:9},{from:10,to:20},{from:9,to:10}]).map(e=>e.columns),[2,2,2,1])
+})
+test('grid exposes only selectable empty time and keeps covered time out of focus order',()=>{
+ const window=[480,1080]
+ const slots=layoutEvents([{from:510,to:540},{from:540,to:585},{from:560,to:600},{from:615,to:645}])
+ assert.equal(openGridStep(480,null,slots),null)
+ assert.equal(openGridStep(540,window,slots),null)
+ assert.equal(openGridStep(570,window,slots),null)
+ assert.deepEqual(openGridStep(480,window,slots),{start:480,end:510})
+ assert.deepEqual(openGridStep(600,window,slots),{start:600,end:615})
+ assert.deepEqual(openGridStep(630,window,slots),{start:645,end:660})
+ assert.equal(openGridStep(1080,window,slots),null)
+ assert.equal(openGridStep(480,[500,540],slots),null)
 })
 test('multi-tenant calendar, all-or-nothing series, conflict checks, status, anonymous room sharing and role boundaries',async t=>{
  const f=await fixture()

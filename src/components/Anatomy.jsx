@@ -253,7 +253,7 @@ function Stage({ picker, viewer, layer, focus, pins, select, chosen, onState, st
 
 export default function Anatomy({
   picker = false,
-  openList,
+  openList = null,
   onExercise,
   draftPins,
   visits,
@@ -284,7 +284,7 @@ export default function Anatomy({
     dialog.showModal()
     return () => {
       dialog.close()
-      previous?.focus({ preventScroll: true })
+      if(previous instanceof HTMLElement)previous.focus({ preventScroll: true })
     }
   }, [])
   useEffect(() => {
@@ -636,7 +636,7 @@ export default function Anatomy({
   )
 }
 
-export function AnatomyButton({ onExercise, pins, visits, view, save, edit }) {
+export function AnatomyButton({ onExercise = null, pins = undefined, visits = undefined, view = undefined, save = null, edit = null }) {
   const [open, setOpen] = useState(false)
   const history = visits?.filter((s) => s.observations?.pins.some((p) => p.atlas))
   if (history && !history.length) return null

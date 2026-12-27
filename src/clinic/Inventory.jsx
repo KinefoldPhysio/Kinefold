@@ -12,12 +12,13 @@ import {usd} from '../lib/revenue'
 import './operations.css'
 
 const pack=n=>n.quantity.toLocaleString('en-US')+' '+n.unit
+/** @type {import('react').InputHTMLAttributes<HTMLInputElement>} */
 const whole={type:'number',step:1,inputMode:'numeric',min:0,max:stockLimit,required:true}
 const tags=s=>[s.location,s.lot].filter(Boolean).join(' · ')
 const optionalCost=v=>costValue(v.amount,true)?{amount_cents:costValue(v.amount),method:v.method}:null
 const initDetails=s=>({name:s.name,location:s.location,supplier:s.supplier,lot:s.lot,reorder_at:s.reorder_at,expires_on:s.expires_on||null,service_due:s.service_due||null})
-function ItemFields({item:s,today,close}){
- const [form,set]=useState(()=>s?initDetails(s):{kind:'supply',unit:'units',quantity:'',reorder_at:0,recorded_on:today,method:'cash'})
+function ItemFields({item:s=null,today,close}){
+ const [form,set]=useState(()=>({kind:s?.kind||'supply',unit:s?.unit||'units',quantity:'',reorder_at:0,recorded_on:today,method:'cash',...(s?initDetails(s):{})}))
  const input=bind(form,set)
  const equipment=(s?.kind||form.kind)==='equipment'
  const action=useAction()
@@ -50,7 +51,7 @@ function ItemFields({item:s,today,close}){
 }
 
 function Movement({item:s,reason,today,close}){
- const [form,set]=useState({units:reason==='count'?'':'1',recorded_on:today,notes:'',amount:'',method:'cash'})
+ const [form,set]=useState({units:reason==='count'?'':'1',recorded_on:today,notes:'',amount:'',method:'cash',next_service:''})
  const action=useAction(),input=bind(form,set)
  const service=reason==='maintenance',receiving=reason==='received',count=reason==='count'
  const result=service?s.quantity:form.units===''?null:nextBalance(s.quantity,reason,Number(form.units))

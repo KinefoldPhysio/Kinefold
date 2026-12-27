@@ -7,7 +7,7 @@ export const rate=(part,total)=>total>0?Math.round(part/total*1000)/10:null
 export const percent=n=>n==null?'—':n+'%'
 export const hours=m=>m==null?'—':+(m/60).toFixed(1)+' h'
 const min=(a,b)=>a<b?a:b
-export function reportDates({period,anchor,from,to},today){
+export function reportDates({period,anchor=undefined,from=undefined,to=undefined},today){
  const end=anchor||today
  const r=dashboardRange(period,end,{start:from,end:to})
  if(r.error)return r
@@ -22,7 +22,7 @@ export function reportDates({period,anchor,from,to},today){
  }else if(period==='week')previous={start:addDays(r.start,-7),end:addDays(until,-7)}
  return {start:r.start,end:until,previous,partial:until<r.end}
 }
-export function dateRange({start,end}){
+export function dateRange({start=undefined,end=undefined}){
  const first=formatDate(start,{month:'short',year:start.slice(0,4)===end.slice(0,4)&&start!==end?undefined:'numeric'})
  return first+(start===end?'':' – '+formatDate(end,{month:'short',year:'numeric'}))
 }

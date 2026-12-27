@@ -8,9 +8,13 @@ export const navy = 'var(--movement-trousers,#233c53)',
   accent = 'var(--motion-highlight,#bc5227)',
   band = '#bb6294'
 export const rad = Math.PI / 180
+/** @param {number[]} start */
 export const pt = ([x, y], l, a) => [x + l * Math.cos(a * rad), y + l * Math.sin(a * rad)]
+/** @param {number[]} start */
 export const plus = ([x, y], dx, dy) => [x + dx, y + dy]
+/** @param {number[]} start @param {number[]} end */
 export const mix = ([x, y], [u, v], t) => [x + (u - x) * t, y + (v - y) * t]
+/** @param {number[]} start @param {number[]} end */
 export function joint([x, y], [u, v], l = 37, s = 1) {
   const a = u - x,
     b = v - y,

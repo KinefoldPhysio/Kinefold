@@ -19,6 +19,7 @@ export async function authFixture(){
  const router=Router()
  let password,last,challenge
  const encode=value=>Buffer.from(JSON.stringify(value)).toString('base64url')
+ /** @param {string} [aal] @param {string} [sessionId] */
  const issue=async(aal='aal1',sessionId=randomUUID())=>{
    const exp=Math.floor(Date.now()/1000)+3600
    const token=[encode({alg:'TEST',typ:'JWT'}),encode({aal,sub:user.id,role:user.role,exp,session_id:sessionId}),randomBytes(22).toString('base64url')].join('.')

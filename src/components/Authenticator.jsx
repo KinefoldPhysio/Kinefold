@@ -2,7 +2,7 @@ import {useState,useEffect} from 'react'
 import {ArrowRight,ShieldCheck,ChevronDown} from 'lucide-react'
 import {Brand,Field,Dialog} from './UI'
 import Select from './Select'
-import {signOutDevice,supabase} from '../lib/supabase'
+import {signOutDevice,hostedAuth} from '../lib/supabase'
 import './Authenticator.css'
 
 function useFactors(auth) {
@@ -18,7 +18,7 @@ function useFactors(auth) {
  return {data,reload:()=>{set(null);bump(v=>v+1)}}
 }
 
-function Code({auth,factors,after,label='Verify code',cancel,disabled=false}){
+function Code({auth,factors,after,label='Verify code',cancel=null,disabled=false}){
  const [selection,select]=useState(factors[0]?.id)
  const [error,showError]=useState('')
  const [busy,setBusy]=useState(false)
@@ -52,7 +52,7 @@ function Code({auth,factors,after,label='Verify code',cancel,disabled=false}){
  </form>
 }
 
-export default function Authenticator({auth=supabase.auth,after,cancel=signOutDevice,recovery=false}){
+export default function Authenticator({auth=hostedAuth(),after=null,cancel=signOutDevice,recovery=false}){
  const {data,reload}=useFactors(auth)
  return <main className="entry-screen">
  <div className="entry-wrap">
@@ -69,7 +69,7 @@ export default function Authenticator({auth=supabase.auth,after,cancel=signOutDe
 }
 
 export function SecuritySettings({notify}){
- const auth=supabase.auth
+ const auth=hostedAuth()
  const {data,reload}=useFactors(auth)
  const [setup,configure]=useState(null)
  const [remove,choose]=useState(null)

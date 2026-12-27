@@ -12,14 +12,14 @@ const display=(n,format)=>n==null?'—':format(n)
 const openRange=(route,r)=>'#/'+route+'/'+r.start+'/'+r.end+(r.practitioner?'/'+r.practitioner:'')
 function Stats({rows}){
  return <dl className="rep-stats">{rows.map(([label,n,previous,format=count,sub])=><div key={label}>
- <dt>{label}</dt><dd>{display(n,format)}</dd>
- <small>{sub||('Prior '+display(previous,format))}</small>
+ <dt>{label}</dt><dd>{display(n,format)}
+ <small>{sub||('Prior '+display(previous,format))}</small></dd>
  </div>)}</dl>
 }
 function line(label,amount,description){
  return <div className="rep-line" key={label}><span>{label}{description&&<small>{description}</small>}</span><strong>{amount}</strong></div>
 }
-function LabeledList({title,empty,rows,labels,select}){
+function LabeledList({title,empty,rows,labels=null,select=null}){
  const peak=Math.max(1,...rows.map(r=>r.total))
  return <section className="sheet report-block">
  <h2>{title}</h2>
@@ -52,14 +52,14 @@ function ClinicNotes({current:a,previous:p}){
  {gap&&<p>{days[gap.index]}s used {percent(gap.utilization)} of {hours(gap.capacity)} available across {gap.dates} dates. Consider offering this time for follow-ups.</p>}
  </div>
 }
-function TeamTable({rows,clinical=false,select}){
+function TeamTable({rows,clinical=false,select=null}){
  if(!rows.length)return <p className="hint">There are no records for these dates.</p>
  return <div className="rep-table">
  <div className="rep-table-head">{(clinical?['Practitioner','Complete','Drafts','Missing']:['Practitioner','Visits','Time','Use']).map(h=><small key={h}>{h}</small>)}</div>
  {rows.map(s=>{
    const T=select?'button':'div'
-   return <T key={s.id} {...(select?{onClick:()=>select(s.id),'aria-label':'Filter by '+s.name}:{})}>
-   <span>{s.name}</span>
+   return <T key={s.id} {...(select?{onClick:()=>select(s.id)}:{})}>
+   <span>{select&&<span className="visually-hidden">Filter by </span>}{s.name}</span>
    {clinical?<><span>{s.signed}</span><span>{s.drafts}</span><span>{s.missing}</span></>:<>
    <span>{s.visits}</span><span>{hours(s.used)}</span><span>{percent(s.utilization)}</span></>}
    </T>

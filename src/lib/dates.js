@@ -9,6 +9,7 @@ function formatter(locale, options) {
   }
   return formats.get(key)
 }
+/** @param {Date|number|string} [value] */
 export function dateKey(value = new Date(), timeZone = CLINIC_ZONE) {
   const parts = formatter('en-CA', {
     timeZone,

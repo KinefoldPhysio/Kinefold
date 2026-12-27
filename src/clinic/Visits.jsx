@@ -17,7 +17,7 @@ import './visits.css'
 const ProgramReview=lazy(()=>import('./ProgramReview'))
 const VisitEditor=lazy(()=>import('./VisitEditor'))
 const Findings=lazy(()=>import('../components/Recovery').then(m=>({default:m.VisitFindings})))
-function VisitInfo({s,patient}){
+function VisitInfo({s,patient=null}){
  return <div className="stack">
  <dl className="record-fields">
  {s.pain_score!=null&&<div><dt>Pain score</dt><dd>{s.pain_score} / 10</dd></div>}

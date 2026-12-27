@@ -1,1 +1,26 @@
-{"compilerOptions":{"allowJs":true,"checkJs":true,"noEmit":true,"target":"esnext","skipLibCheck":true,"module":"nodenext","strict":false},"include":["src/lib/dates.js","src/lib/roles.js","src/lib/patient-progress.js","src/lib/revenue.js"]}
+{
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "target": "esnext",
+    "skipLibCheck": true,
+    "module": "esnext",
+    "moduleResolution": "bundler",
+    "jsx": "react-jsx",
+    "types": [
+      "vite/client",
+      "node"
+    ],
+    "strict": false
+  },
+  "include": [
+    "src/main.jsx",
+    "src/**/*.d.ts",
+    "server/*.js",
+    "scripts/*.js",
+    "config/*.js",
+    "vite.config.js",
+    "playwright.config.js"
+  ]
+}

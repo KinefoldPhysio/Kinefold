@@ -75,7 +75,7 @@ export async function reviseBooking(db,key,body,zone){
  }
  return apply(old)
 }
-export async function openTimes(db,{from,days=1,practitioner,room_id,patient_id,duration=60,except,now=Date.now(),limit=80},clinic){
+export async function openTimes(db,{from,days=1,practitioner,room_id=undefined,patient_id=undefined,duration=60,except=undefined,now=Date.now(),limit=80},clinic){
  const practice=clinic||await practiceDetails(db)
  const zone=practice.zone
  const staff=await db.need("select id,availability from members where id=$1 and org_id=$2 and not suspended and job<>'secretary'",[practitioner,practice.id])

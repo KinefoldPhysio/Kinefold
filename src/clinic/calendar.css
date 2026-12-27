@@ -50,8 +50,12 @@
 .grid-step:nth-child(odd){border-bottom:1px dashed color-mix(in srgb,var(--pm-rule) 74%,transparent)}
 .grid-step:nth-child(even){border-bottom:1px solid var(--pm-rule)}
 .grid-step.closed{opacity:1;background:var(--pm-base);cursor:default}
-.grid-step:enabled:hover,.over-slot{background:var(--pm-hover)}
-.grid-step:focus-visible{z-index:1;outline-offset:-3px}
+.grid-step button{position:absolute;inset-inline:0;width:100%;padding:0;background:transparent;scroll-margin-block:64px 92px}
+.grid-step button:hover,.over-slot{background:var(--pm-hover)}
+.grid-step button:focus-visible{z-index:1;outline-offset:-3px;background:var(--pm-hover)}
+.planner-event{scroll-margin-block:64px 92px}
+.grid-header button:focus-visible,.planner-event:focus-visible{outline-offset:-3px}
+
 .over-slot::after{content:attr(data-time);position:absolute;inset:2px;display:grid;place-items:center;color:var(--pm-brand);border:1px dashed var(--pm-brand);border-radius:7px;font-size:13px}
 .now-rule{position:absolute;width:100%;height:1.5px;background:#d05953;z-index:3;pointer-events:none}
 .now-rule::before{position:absolute;left:-4px;top:-3px;border-radius:5px;background:inherit;width:8px;height:8px;content:''}
@@ -86,7 +90,7 @@
  .calendar-options .tick{min-height:44px}
 }
 @media(prefers-reduced-motion:no-preference){
- .planner-event,.planner-people button,.grid-step{transition:background-color .15s,opacity .15s}
+ .planner-event,.planner-people button,.grid-step button{transition:background-color .15s,opacity .15s}
  .calendar-paper,.calendar-options,.task-group>div{animation:pm-fade 180ms ease-out}
 }
 

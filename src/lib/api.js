@@ -1,6 +1,10 @@
 import { supabase } from './supabase'
 
 import { apiOrigin, native } from '../platform/runtime'
+/**
+ * @param {string} path
+ * @param {{method?:string, body?:unknown, version?:number|string, attempt?:string, signal?:AbortSignal}} [options]
+ */
 export async function api(path, { method = 'GET', body, version, attempt, signal } = {}) {
   if (!navigator.onLine)
     throw new Error(method==='GET'?'Reconnect to load this page.':'Offline. Reconnect and try again. Your changes have not been saved.')
@@ -24,7 +28,7 @@ export async function api(path, { method = 'GET', body, version, attempt, signal
       headers: {
         Authorization: `Bearer ${session.access_token}`,
         ...(attempt ? { 'Idempotency-Key':attempt } : {}),
-        ...(version ? { 'X-Record-Version': version } : {}),
+        ...(version ? { 'X-Record-Version': String(version) } : {}),
         ...(body ? { 'Content-Type': 'application/json' } : {}),
       },
       ...(body ? { body: JSON.stringify(body) } : {}),
@@ -54,9 +58,7 @@ export async function api(path, { method = 'GET', body, version, attempt, signal
   if (response.status === 401 && latest.data.session?.access_token === session.access_token)
     window.dispatchEvent(new Event('session-expired'))
   if (!response.ok) {
-    const error = new Error(data.error || 'This request could not be completed.')
-    error.status = response.status
-    throw error
+    throw Object.assign(new Error(data.error || 'This request could not be completed.'),{status:response.status})
   }
   return data
 }

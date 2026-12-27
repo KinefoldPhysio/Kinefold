@@ -5,6 +5,8 @@ import {roleNames,days,defaultHours} from '../lib/roles'
 import {Brand,Dialog,Field} from '../components/UI'
 import Select from '../components/Select'
 import Rent from './Rent'
+import Zone from './Zone'
+import './settings.css'
 import {usePractice,useAction,useResource,useGuard,go} from './context'
 import {PageTitle,Row,Submit,Warning,Result} from './Common'
 import {signOutDevice} from '../lib/supabase'
@@ -18,14 +20,10 @@ function Hours({value,set}){
  const pair=value[n]
  function change(i,v){const next=[...pair];next[i]=v;set({...value,[n]:next})}
  return <div key={n}>
- <label><input type="checkbox" checked={!!pair} onChange={()=>{const next={...value};if(pair)delete next[n];else next[n]=['09:00','17:00'];set(next)}}/>{days[n]}</label>
+ <label className="tick"><input type="checkbox" checked={!!pair} onChange={()=>{const next={...value};if(pair)delete next[n];else next[n]=['09:00','17:00'];set(next)}}/>{days[n]}</label>
  {pair?<><input type="time" required aria-label={days[n]+' opens'} value={pair[0]} onChange={e=>change(0,e.target.value)}/><input type="time" required aria-label={days[n]+' closes'} value={pair[1]} onChange={e=>change(1,e.target.value)}/></>:<small>Closed</small>}
  </div>
  })}</div>
-}
-function Zone({value,onChange}){
- const zones=new Set([value,'UTC','Asia/Beirut',...(Intl.supportedValuesOf?.('timeZone')||[])])
- return <Field label="Clinic time zone"><select value={value} onChange={e=>onChange(e.target.value)}>{[...zones].map(z=><option key={z}>{z}</option>)}</select></Field>
 }
 export function Invitations(){
  const {invitations}=usePractice()
@@ -112,6 +110,21 @@ export function Team(){
 }
 import {GoogleSettings} from './Google'
 import Rooms from './Rooms'
+function SettingsIndex({rights}){
+ const sections=[
+  ['account','Account'],...(rights.clinical?[['connections','Calendars']]:[]),
+  ...(rights.admin?[['rooms','Rooms'],['practice','Clinic details'],['hours','Availability'],['reminders','Messages']]:[])
+ ]
+ function jump(key){
+  const section=document.getElementById('settings-'+key)
+  if(!section)return
+  section.focus({preventScroll:true})
+  section.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})
+ }
+ return sections.length>1?<nav className="settings-index" aria-label="Settings sections">
+  {sections.map(([id,label])=><button type="button" key={id} onClick={()=>jump(id)}>{label}</button>)}
+ </nav>:null
+}
 export function Settings(){
  const {member,practice,rights,auth,notify}=usePractice()
  const theme=useTheme()
@@ -126,30 +139,50 @@ export function Settings(){
   const body={...Object.fromEntries(f),zone,hours,reminder_hours:Number(f.get('reminder_hours')),reminders:f.has('reminders')}
   if(await action.run(()=>api('/practice',{method:'PUT',body}),'Settings saved')){mark(false);clear()}
  }
- return <div className="stack">
+ function reset(){
+  setZone(practice.zone)
+  setHours(practice.hours||defaultHours)
+  clear();mark(false);action.setError('')
+ }
+ return <div className="stack settings-page">
  <PageTitle description={practice.name}>Settings</PageTitle>
- <section className="sheet stack">
+ <div className="settings-layout">
+ <SettingsIndex rights={rights}/>
+ <div className="stack">
+ <section className="sheet stack" id="settings-account" tabIndex={-1}>
+ <h2>Account</h2>
  <Row title={member.name} sub={auth.user.email}><button className="button secondary" onClick={()=>{if(!dirty||confirm('Discard changes and sign out?')){clear();void signOutDevice()}}}><LogOut size={16}/>Sign out</button></Row>
  <Field label="Appearance"><Select value={theme} onChange={e=>chooseTheme(e.target.value)}><option value="light">Light</option><option value="dark">Dark</option><option value="system">Use device setting</option></Select></Field>
  {!import.meta.env.CLINIC_LOCAL&&<Suspense fallback={<p role="status">Checking verification…</p>}><SecuritySettings notify={notify}/></Suspense>}
  </section>
  {rights.clinical&&<GoogleSettings/>}
  {rights.admin&&<Rooms/>}
- {rights.admin?<form className="sheet stack" onSubmit={save} onChange={()=>mark(true)}>
+ {rights.admin?<form className="stack settings-form" onSubmit={save} onReset={reset} onChange={()=>mark(true)}>
+ <section className="sheet stack" id="settings-practice" tabIndex={-1}>
  <h2>Clinic details</h2><div className="pm-grid">
  <Field label="Practice name"><input name="name" required maxLength={90} defaultValue={practice.name}/></Field>
  <Zone value={zone} onChange={v=>{mark(true);setZone(v)}}/>
  <Field label="Address"><input name="address" defaultValue={practice.address} maxLength={300}/></Field>
  <Field label="Public phone"><input name="phone" defaultValue={practice.phone} maxLength={50}/></Field>
  </div>
+ <Field label="Partnership terms" hint="Optional note for administrators only. This does not affect collections or create payouts."><textarea name="partnership" defaultValue={practice.partnership||''} maxLength={1000}/></Field>
  <Field label="Administrative FAQ" hint="Public reply for general inquiries. Keep personal and medical details out."><textarea name="faq" defaultValue={practice.faq} maxLength={1200}/></Field>
- <h2>Weekly availability</h2><Hours value={hours} set={next=>{mark(true);setHours(next)}}/>
+ </section>
+ <section className="sheet stack" id="settings-hours" tabIndex={-1}>
+ <h2>Weekly availability</h2>
+ <p className="hint">Opening hours in {zone.replaceAll('_',' ')}. A clinician’s own hours can further limit booking times.</p>
+ <Hours value={hours} set={next=>{mark(true);setHours(next)}}/>
+ </section>
+ <section className="sheet stack" id="settings-reminders" tabIndex={-1}>
  <h2>Appointment messages</h2>
  <p className="hint">WhatsApp confirmations require a connected practice number and an approved reminder template. Patients must agree to messages first.</p>
  <label className="tick"><input type="checkbox" name="reminders" defaultChecked={practice.reminders}/>Request confirmations for opted-in patients</label>
  <Field label="Hours before the appointment"><input type="number" name="reminder_hours" min="1" max="168" required defaultValue={practice.reminder_hours}/></Field>
- <Field label="Partnership terms" hint="Optional note for administrators only. This does not affect collections or create payouts."><textarea name="partnership" defaultValue={practice.partnership||''} maxLength={1000}/></Field>
- <Submit action={action}>Save settings</Submit>
+ </section>
+ <div className={dirty?'settings-save changed':'settings-save'}>
+ <Submit action={action} secondary={dirty&&<button className="button secondary" type="reset" disabled={action.busy}>Discard changes</button>}>Save settings</Submit>
+ </div>
  </form>:<section className="sheet stack"><h2>{practice.name}</h2><p>{[practice.address,practice.phone,practice.zone].filter(Boolean).join(' · ')}</p></section>}
+ </div></div>
  </div>
 }

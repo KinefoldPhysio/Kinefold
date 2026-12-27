@@ -4,7 +4,8 @@ export const Practice=createContext(null)
 export const usePractice=()=>useContext(Practice)
 export function go(path){location.hash=path}
 export function useResource(path,version=0){
- const [state,set]=useState({})
+ /** @typedef {{path?:string, version?:number, nonce?:number, value?:Awaited<ReturnType<typeof api>>, error?:string}} Resource */
+ const [state,set]=useState(/** @type {Resource} */ ({}))
  const [nonce,retry]=useState(0)
  const pending=state.path!==path||state.version!==version||state.nonce!==nonce
  useEffect(()=>{
@@ -16,7 +17,8 @@ export function useResource(path,version=0){
    })
    return ()=>{active=false;controller.abort()}
  },[path,version,nonce])
- return {...(state.path===path?state:{}),loading:!!path&&pending,retry:useCallback(()=>retry(n=>n+1),[])}
+ const current=state.path===path?state:{}
+ return {...current,loading:!!path&&pending,retry:useCallback(()=>retry(n=>n+1),[])}
 }
 export function useAction(){
  const [busy,setBusy]=useState(false)

@@ -22,7 +22,7 @@ const dir=await mkdtemp(join(root,'test-postgres-'))
 const port=await new Promise((resolve,reject)=>{
  const s=createServer()
  s.once('error',reject)
- s.listen(0,'127.0.0.1',()=>{const {port}=s.address();s.close(()=>resolve(port))})
+ s.listen(0,'127.0.0.1',()=>{const address=s.address();if(!address||typeof address==='string')throw Error('No loopback port.');s.close(()=>resolve(address.port))})
 })
 const instance=join(dir,'instance')
 const password=randomBytes(28).toString('hex'),key=randomBytes(28).toString('hex')

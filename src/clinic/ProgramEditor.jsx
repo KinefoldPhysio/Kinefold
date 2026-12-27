@@ -66,7 +66,7 @@ function Templates({items,mode,close,apply}){
  return <Dialog onClose={close} title={mode==='save'?'Save as clinic template':'Clinic programs'} focusField={false}>
  <Result state={resource} label="Loading clinic programs">{list=>mode==='save'?
  <form className="stack" onSubmit={share}>
- <Field label="Template name"><input required value={title} maxLength="90" onChange={e=>name(e.target.value)}/></Field>
+ <Field label="Template name"><input required value={title} maxLength={90} onChange={e=>name(e.target.value)}/></Field>
  {list.some(allowed)&&<details><summary className="expand-line">Replace a template <ChevronDown size={16}/></summary>
  {list.filter(allowed).map(r=><button type="button" className="pm-row" key={r.id} onClick={()=>{pick(r);name(r.title)}}>{r.title}</button>)}</details>}
  {selected&&<button type="button" className="back-action" onClick={()=>{pick(null);name('')}}>Cancel replacing {selected.title}</button>}

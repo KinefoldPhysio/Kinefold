@@ -8,11 +8,13 @@ import { Pause, Play, SkipBack, SkipForward } from 'lucide-react'
 import './Exercises.css'
 
 const rad = Math.PI / 180
+/** @param {number[]} point */
 const point = ([x, y], length, angle) => [
   x + length * Math.cos(angle * rad),
   y + length * Math.sin(angle * rad),
 ]
 // Intersect two equal-length segments. Keeps the knee and supported elbow articulated.
+/** @param {number[]} start @param {number[]} end */
 function hinge([x, y], [u, v], length, sign) {
   const dx = u - x,
     dy = v - y

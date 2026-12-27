@@ -12,7 +12,7 @@ import {GoogleEvent} from './Google'
 import Appointment,{Status,ClinicalPreview} from './Appointment'
 import './day.css'
 
-function ScheduleList({items,people,open,day}){
+function ScheduleList({items,people,open,day=null}){
  const {team,practice,now}=usePractice()
  const next=items.find(a=>!inactive(a)&&!['completed','blocked'].includes(a.status)&&Date.parse(a.ends_at)>now)
  return <div className="day-list">{items.map(a=>{

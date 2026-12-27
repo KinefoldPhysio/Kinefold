@@ -106,8 +106,7 @@ async function getJson(fetcher, url, options = {}) {
       AbortSignal.timeout(url.includes('generativelanguage.googleapis.com') ? 45000 : 12000),
   })
   if (!response.ok) {
-    const error = new Error('Upstream unavailable')
-    error.upstreamStatus = response.status
+    const error = Object.assign(new Error('Upstream unavailable'),{upstreamStatus:response.status,keyRejected:false})
     const body = await response.json().catch(() => ({}))
     const reasons = (Array.isArray(body.error?.details) ? body.error.details : []).map(
       (item) => item.reason,
@@ -144,8 +143,8 @@ async function generateAcrossModels(
   fetcher,
   models,
   options,
-  outputSchema = assessmentOutput,
-  onUnavailable = () => {},
+  outputSchema,
+  onUnavailable,
 ) {
   const deadline = Date.now() + (outputSchema === summaryOutput ? 40000 : 120000)
   for (let i = 0; i < models.length; i++) {
@@ -185,14 +184,10 @@ async function generateAcrossModels(
           'IMAGE_SAFETY',
         ].includes(reason)
       ) {
-        const error = new Error('Safety refusal')
-        error.generationReason = 'SAFETY'
-        throw error
+        throw Object.assign(new Error('Safety refusal'),{generationReason:'SAFETY'})
       }
       if (reason !== 'STOP') {
-        const error = new Error('Incomplete output')
-        error.generationReason = reason === 'MAX_TOKENS' ? 'OUTPUT_LIMIT' : 'INCOMPLETE'
-        throw error
+        throw Object.assign(new Error('Incomplete output'),{generationReason:reason === 'MAX_TOKENS' ? 'OUTPUT_LIMIT' : 'INCOMPLETE'})
       }
       let result
       try {
@@ -203,9 +198,7 @@ async function generateAcrossModels(
             .join('') || ''
         result = outputSchema.parse(JSON.parse(text))
       } catch {
-        const error = new Error('Invalid structured response')
-        error.generationReason = 'INVALID_OUTPUT'
-        throw error
+        throw Object.assign(new Error('Invalid structured response'),{generationReason:'INVALID_OUTPUT'})
       }
       return { result, modelUsed: model }
     } catch (error) {
@@ -292,9 +285,7 @@ export function createClinicalAssistant({
       )
       .slice(0, 8)
     if (!candidates.length) {
-      const error = new Error('No available text models')
-      error.upstreamStatus = 404
-      throw error
+      throw Object.assign(new Error('No available text models'),{upstreamStatus:404})
     }
     return candidates
   }

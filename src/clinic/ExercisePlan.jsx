@@ -16,7 +16,7 @@ export function ExerciseSteps({item}){
  </div>
 }
 
-export default function ExercisePlan({program,done=[],change,busy}){
+export default function ExercisePlan({program,done=[],change=null,busy=false}){
  const [opened,open]=useState(()=>change?0:-1)
  return <div className="assigned-program">
  {program.instructions&&<p className="program-instructions">{program.instructions}</p>}

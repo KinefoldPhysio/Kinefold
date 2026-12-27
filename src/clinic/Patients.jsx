@@ -116,8 +116,9 @@ function History({p,close}){
  </details>):<p>Editing clinical information keeps a copy of the previous version here.</p>}</Result></Dialog>
 }
 function Upcoming({booking,zone}){
+ const {now}=usePractice()
  const date=dateKey(booking.starts_at,zone)
- const when=formatDate(date,{month:'short',weekday:'short',year:date.slice(0,4)===dateKey(new Date(),zone).slice(0,4)?undefined:'numeric'})
+ const when=formatDate(date,{month:'short',weekday:'short',year:date.slice(0,4)===dateKey(now,zone).slice(0,4)?undefined:'numeric'})
  return <a className="profile-next" href={'#/calendar/'+date+'/'+booking.id}>
   <CalendarDays size={20}/>
   <span><small>Next appointment · {statusLabels[booking.status]}</small>

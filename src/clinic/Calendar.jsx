@@ -6,7 +6,7 @@ import {IconButton,Dialog} from '../components/UI'
 import {api} from '../lib/api'
 import {clinicianList} from '../lib/roles'
 import {dateKey,formatDate} from '../lib/dates'
-import {remoteSlots,calendarDates,movePeriod,layoutEvents,minutes,hhmm,ampm,calendarTime,statusLabels,inactive,timeOf,windowFor} from '../lib/schedule'
+import {remoteSlots,calendarDates,movePeriod,layoutEvents,openGridStep,minutes,hhmm,ampm,calendarTime,statusLabels,inactive,timeOf,windowFor} from '../lib/schedule'
 import {tap} from '../platform/runtime'
 import {CalendarSelector,GoogleEvent} from './Google'
 import Appointment from './Appointment'
@@ -21,13 +21,14 @@ function dateText(day,view){
 }
 function slotTarget(x,y){
  const el=document.elementFromPoint(x,y)?.closest('[data-drop-day]')
- if(!el)return null
+ if(!(el instanceof HTMLElement))return null
  const {dropDay:day,offset,step}=el.dataset
  const time=step?hhmm(Number(offset)+Math.floor((y-el.getBoundingClientRect().top)/Number(step))*15):null
  return {el,day,time}
 }
 function useMove(move){
- const drag=useRef({})
+ /** @typedef {{timer?:ReturnType<typeof setTimeout>, target?:ReturnType<typeof slotTarget>, node?:HTMLButtonElement, active?:boolean, ignoreUntil?:number, pointer?:number, start?:[number,number], enable?:()=>void}} Drag */
+ const drag=useRef(/** @type {Drag} */ ({}))
  function reset(){
   const state=drag.current
   clearTimeout(state.timer)
@@ -46,7 +47,6 @@ function useMove(move){
     state.start=[e.clientX,e.clientY]
     state.node=e.currentTarget
     state.pointer=e.pointerId
-    state.item=item
     state.node.setPointerCapture(e.pointerId)
     state.enable=()=>{
      state.active=true
@@ -101,7 +101,15 @@ function Month({days,events,day,today,open,select,handlers}){
  })}
  </div>
 }
-const unit=24
+const unit=27
+function moveSlot(event){
+ const key=event.key
+ if(!['ArrowDown','ArrowUp','Home','End'].includes(key))return
+ const slots=Array.from(event.currentTarget.closest('.date-lane').querySelectorAll('.grid-step button'))
+ const next=key==='Home'?0:key==='End'?slots.length-1:slots.indexOf(event.currentTarget)+(key==='ArrowUp'?-1:1)
+ event.preventDefault()
+ slots[next]?.focus()
+}
 function TimeGrid({day:chosen,days,events,today,open,select,handlers,zone,hours,practitioner}){
  const multi=days.length>1
  const grid=useRef(null)
@@ -123,28 +131,39 @@ function TimeGrid({day:chosen,days,events,today,open,select,handlers,zone,hours,
  const allDay=events.filter(a=>a.allDay)
  const style={'--height':(to-from)/15*unit+'px','--hour':4*unit+'px','--days':days.length}
  return <div ref={grid} className={'calendar-grid'+(multi?' week-layout':'')} style={style}>
- <div className="grid-header"><span>Local</span>{days.map(day=><button key={day} data-day={day} className={day===today?'current-day':''} onClick={()=>select(day)} aria-label={'View '+formatDate(day)}><span>{formatDate(day,{weekday:'short',month:undefined,day:undefined})}</span><b>{Number(day.slice(-2))}</b></button>)}</div>
+ <div className="grid-header"><span>Local</span>{days.map(day=><button key={day} data-day={day} className={day===today?'current-day':''} onClick={()=>select(day)} title={formatDate(day,{year:'numeric'})}><span>{formatDate(day,{weekday:'short',month:undefined,day:undefined})}</span><b>{Number(day.slice(-2))}</b></button>)}</div>
  {allDay.length>0&&<div className="all-day"><small>All day</small>{days.map(day=><div key={day}>{allDay.filter(entry=>entry.day===day).map(a=><button key={a.id} className="all-day-event" onClick={()=>open(a)}>{a.name}</button>)}</div>)}</div>}
  <div className="grid-body">
  <div className="time-axis">{times.filter(t=>t%60===0).map(t=><span key={t} style={{top:(t-from)/15*unit}}>{hhmm(t)}</span>)}</div>
  {days.map(day=>{
-  const lanes=layoutEvents(entries.filter(a=>a.day===day))
+  // Reserve at least 15 minutes of visual space so even a very short
+  // appointment has a touch target. Keep the original duration in the editor.
+  const lanes=layoutEvents(entries.filter(a=>a.day===day).map(a=>({...a,to:Math.max(a.from+15,a.to)})))
   const win=schedule[day]
-  return <div key={day} className="date-lane" aria-label={formatDate(day)}>
-   {times.map(t=>{
+  const steps=times.map(t=>openGridStep(t,win,lanes))
+  const first=steps.findIndex(Boolean)
+  return <div key={day} className="date-lane" role="group" aria-label={formatDate(day)}>
+   {times.map((t,index)=>{
+    const gap=steps[index]
     const available=win&&win[0]<t+30&&t<win[1]
-    return <button type="button" key={t} className={'grid-step'+(!available?' closed':'')} data-drop-day={day} data-offset={t} data-step={unit}
-     disabled={!available} onClick={()=>open({day,time:hhmm(Math.max(t,win[0]))})} aria-label={'Book '+day+' at '+hhmm(t)}/>
+    return <div key={t} className={'grid-step'+(!available?' closed':'')} data-drop-day={day} data-offset={t} data-step={unit}>
+     {gap&&<button type="button" tabIndex={index===first?0:-1} aria-label={'Book '+day+' at '+hhmm(gap.start)}
+      aria-description="Use up and down arrows for other openings on this day."
+      style={{top:(gap.start-t)/15*unit,height:(gap.end-gap.start)/15*unit-1}}
+      onKeyDown={moveSlot} onClick={()=>open({day,time:hhmm(gap.start)})}/>}
+    </div>
    })}
    {lanes.map(a=>{
       const h=(a.to-a.from)/15*unit
-      const label=[a.name,ampm(a.time),a.service,a.provider,statusLabels[a.status]].filter(Boolean).join(' · ')
-      const eventStyle={top:(a.from-from)/15*unit+1,height:Math.max(22,h-3),left:'calc('+100*a.lane/a.columns+'% + 3px)',width:'calc('+100/a.columns+'% - 6px)','--tint':a.color}
-      return <button type="button" key={a.id} className={'planner-event'+(inactive(a)?' inactive':'')+(a.remote?' remote-event':'')} style={eventStyle} title={label} aria-label={label} {...handlers(a,open)}>
+      const label=[a.name,a.time,a.service,a.provider,statusLabels[a.status]].filter(Boolean).join(' · ')
+      const eventStyle={top:(a.from-from)/15*unit+1,height:Math.max(24,h-3),left:'calc('+100*a.lane/a.columns+'% + 3px)',width:'calc('+100/a.columns+'% - 6px)','--tint':a.color}
+      return <button type="button" key={a.id} className={'planner-event'+(inactive(a)?' inactive':'')+(a.remote?' remote-event':'')} style={eventStyle} title={label} {...handlers(a,open)}>
        <strong>{a.name}</strong>
+       {h<42&&<span className="visually-hidden">{a.time}</span>}
        {h>=42&&<span>{a.time}{!multi&&a.service?' · '+a.service:''}</span>}
        {h>=65&&<span>{a.provider||a.service}{!multi&&statusLabels[a.status]?' · '+statusLabels[a.status]:''}</span>}
        {h>=86&&multi&&statusLabels[a.status]&&<span>{statusLabels[a.status]}</span>}
+       <span className="visually-hidden">{[day,(multi||h<42)&&a.service,h<65&&a.provider,h<(multi?86:65)&&statusLabels[a.status]].filter(Boolean).join(' · ')}</span>
       </button>
    })}
    {day===today&&now>=from&&now<to&&<div className="now-rule" aria-hidden style={{top:(now-from)/15*unit}}/>}
@@ -221,7 +240,7 @@ export default function Calendar(){
   focus(null)
   history.replaceState(history.state,'','#/calendar/'+day)
  }
- const [adding,add]=useState(date==='new'&&patient?{day:today,patient_id:patient}:null)
+ const [adding,add]=useState(/** @type {{day:string,patient_id?:string}} */(date==='new'&&patient?{day:today,patient_id:patient}:null))
  const [hidden,hide]=useState([])
  const [cancelled,show]=useState(false)
  const [filters,toggle]=useState(false)

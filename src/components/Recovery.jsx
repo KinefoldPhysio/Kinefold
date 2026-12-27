@@ -69,7 +69,7 @@ export function ObservationEditor({ onExercise, draft, update, sessions }) {
                 Measurement
                 <input
                   placeholder="e.g. L knee flexion"
-                  maxLength="80"
+                  maxLength={80}
                   value={m.name}
                   onChange={(e) => replace(i, { name: e.target.value })}
                 />
@@ -157,7 +157,7 @@ export function ObservationEditor({ onExercise, draft, update, sessions }) {
     </div>
   )
 }
-export function VisitFindings({ value, visit }) {
+export function VisitFindings({ value, visit = null }) {
   if (!value) return null
   return (
     <section className="visit-findings">

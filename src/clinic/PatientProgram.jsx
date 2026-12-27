@@ -15,7 +15,8 @@ async function readHandout(token,body,signal){
  return response.json()
 }
 function Page({token}){
- const [plan,update]=useState()
+ /** @typedef {{practice:string,today:string,expires:string,done:number[],program:{items:object[]}}} Handout */
+ const [plan,update]=useState(/** @type {Handout|null|undefined} */ (undefined))
  const [error,warn]=useState('')
  const [busy,pending]=useState(false)
  const request=useRef(null)

@@ -144,7 +144,7 @@ function Preview({item,people,rooms,edit,close,done}){
  </div></details>}
  </div></Dialog>
 }
-export default function Appointment({item,rooms,close,onSave}){
+export default function Appointment({item,rooms,close,onSave=null}){
  const ctx=usePractice()
  const [editing,edit]=useState(!item.id||item.edit)
  const done=result=>{close();onSave?.(result)}
