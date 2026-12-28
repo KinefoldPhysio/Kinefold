@@ -82,6 +82,8 @@ try{
  assert.ok(!(await run('reverse','--list')).includes('tcp:5187'),'Disconnect other preview mappings first.')
  await run('shell','am','start','-W','-n',id+'/app.physiomanager.clinic.MainActivity')
  started=true
+ const choices=await visible('Welcome to Kinefold')
+ await choices.find(n=>n.text==='Clinic').tap()
  await visible('USB preview')
  console.log('Packaged USB preview opened without server or WebView debugging.')
  await enter(0,credentials.email)

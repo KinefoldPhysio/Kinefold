@@ -1,0 +1,312 @@
+/* Kinefold's original two-door entry, with the clinic theme and an
+   account-free handout route. Keep this page simple on small screens. */
+.entry-screen.entry-page {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: calc(32px + env(safe-area-inset-top)) 22px calc(36px + env(safe-area-inset-bottom));
+  color: var(--pm-ink);
+  background: var(--pm-paper);
+}
+.entry-panel {
+  width: min(100%, 430px);
+  min-width: 0;
+}
+.entry-panel .brand {
+  width: fit-content;
+  margin-bottom: 44px;
+}
+.entry-panel h1 {
+  font-size: clamp(26px, 5vw, 32px);
+  font-weight: 600;
+  letter-spacing: -1px;
+  margin: 0;
+}
+.entry-panel p {
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 8px 0 28px;
+  color: var(--pm-dim);
+}
+.entry-choices {
+  display: grid;
+  gap: 14px;
+}
+.entry-choices button {
+  display: grid;
+  grid-template-columns: 46px 1fr 19px;
+  align-items: center;
+  text-align: left;
+  gap: 16px;
+  padding: 22px 18px;
+  background: var(--pm-paper);
+  border: 1px solid var(--pm-rule);
+  border-radius: 16px;
+  box-shadow: 0 3px 6px #14313304;
+  color: inherit;
+  transition:
+    transform 0.16s ease,
+    border-color 0.18s ease;
+}
+.entry-choices button:hover,
+.entry-choices button:focus-visible {
+  border-color: var(--pm-brand);
+}
+.entry-choices button:active {
+  transform: scale(0.986);
+}
+.entry-choices button > span:first-child {
+  display: grid;
+  place-items: center;
+  height: 46px;
+  border-radius: 13px;
+  background: var(--pm-hover);
+  color: var(--pm-brand);
+}
+.entry-choices button > svg {
+  width: 19px;
+  color: var(--pm-dim);
+}
+.entry-choices strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.3px;
+}
+.entry-choices small {
+  display: block;
+  color: var(--pm-dim);
+  font-size: 15px;
+  line-height: 1.4;
+  margin-top: 4px;
+}
+.login-form .change-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--pm-brand);
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.entry-screen.role-login,
+.entry-screen.entry-page {
+  background: var(--pm-canvas, var(--pm-paper));
+  color: var(--pm-ink);
+}
+.entry-page .entry-panel h1 {
+  font-size: clamp(26px, 5vw, 32px);
+  letter-spacing: -0.04em;
+  font-weight: 600;
+}
+.entry-page .entry-choices small {
+  color: var(--pm-dim);
+  font-size: 15px;
+}
+.entry-screen.role-login {
+  padding: 0;
+  place-items: stretch;
+  grid-template-columns: 1fr 1fr;
+}
+.role-login .login-story {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  color: #123f39;
+  padding: clamp(38px, 5vw, 76px);
+  background: transparent;
+  overflow: hidden;
+  isolation: isolate;
+}
+.role-login .login-story:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: -15%;
+  bottom: -10%;
+  width: 83%;
+  aspect-ratio: 1;
+  background: url('/app-icon.svg') no-repeat center/contain;
+  opacity: 0.065;
+  pointer-events: none;
+}
+.role-login .login-story p.entry-mantra {
+  font-weight: 560;
+  color: inherit;
+  max-width: none;
+  font-size: clamp(46px, 4.7vw, 72px);
+  line-height: 1.08;
+  letter-spacing: -0.05em;
+  margin: 22px 0;
+}
+.role-login .login-story p:not(.entry-mantra) {
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--pm-dim);
+  max-width: 35ch;
+}
+.role-login .login-story small {
+  font-size: 13px;
+  color: var(--pm-dim);
+}
+.role-login .login-form {
+  min-width: 0;
+  padding: clamp(32px, 5vw, 64px);
+}
+.role-login .login-form section {
+  min-width: 0;
+  width: min(100%, 370px);
+}
+.role-login .login-form form {
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: none;
+  max-width: none;
+  margin: 18px 0 0;
+  gap: 19px;
+}
+.role-login .entry-form header {
+  display: grid;
+  gap: 8px;
+  margin-bottom: 5px;
+}
+.role-login .entry-form header h1 {
+  margin: 0;
+  font-size: 28px;
+  outline: none;
+}
+.role-login .entry-form header p {
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--pm-dim);
+}
+.role-login .login-form form > p {
+  margin: 0;
+  line-height: 1.45;
+  color: var(--pm-dim);
+  font-size: 14px;
+}
+.role-login .login-form form > p.inline-warning {
+  color: var(--pm-danger);
+}
+.role-login .login-form .field {
+  margin: 0;
+}
+.role-login .login-form .field label {
+  font-size: 15px;
+}
+.role-login .login-form .field input {
+  font-size: 16px;
+  min-height: 48px;
+  border-radius: 11px;
+}
+.role-login .login-form .password-field input {
+  padding-right: 48px;
+}
+.role-login .password-field .icon-button {
+  height: 44px;
+  width: 44px;
+}
+.role-login .login-form .button {
+  font-size: 15px;
+  min-height: 48px;
+  margin-top: 2px;
+  border-radius: 11px;
+}
+.role-login .login-form .change-role {
+  font-size: 14px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+.role-login .entry-links {
+  margin-top: -8px;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.role-login .entry-links button {
+  min-height: 44px;
+  padding: 0;
+  font-size: 15px;
+  font-weight: 500;
+}
+.role-login .entry-links button:hover,
+.role-login .change-role:hover {
+  text-decoration: underline;
+}
+.role-login .entry-form .sandbox-note {
+  background: none;
+  border: 1px solid var(--pm-rule);
+}
+.handout .leave-handout {
+  margin-left: auto;
+  font-size: 14px;
+  min-height: 44px;
+  color: var(--pm-brand);
+  background: none;
+}
+:root[data-theme='dark'] .role-login .login-story {
+  color: var(--pm-ink);
+}
+:root[data-theme='dark'] .role-login .login-story:before {
+  filter: brightness(1.9);
+  opacity: 0.1;
+}
+@media (max-width: 900px) {
+  .entry-screen.role-login {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: calc(22px + env(safe-area-inset-top)) clamp(18px, 6vw, 26px)
+      calc(24px + env(safe-area-inset-bottom));
+  }
+  .role-login .login-story,
+  .role-login .login-form,
+  .role-login .login-form section {
+    min-height: 0;
+    padding: 0;
+    width: min(100%, 420px);
+  }
+  .role-login .login-story > div,
+  .role-login .login-story > small,
+  .role-login .login-story:before {
+    display: none;
+  }
+  .role-login .login-story > .brand {
+    margin: 0 0 14px;
+  }
+  .role-login .login-form form {
+    margin-top: 12px;
+    gap: 16px;
+  }
+  .role-login .login-form form header h1 {
+    font-size: 26px;
+  }
+}
+@media (max-width: 395px) {
+  .entry-choices button {
+    gap: 12px;
+    padding: 18px 14px;
+  }
+  .entry-page .entry-choices small {
+    font-size: 14px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry-panel,
+  .role-login .login-form,
+  .role-login .entry-form {
+    animation: entry-appear 0.22s cubic-bezier(0.24, 0.78, 0.32, 1);
+  }
+}
+@keyframes entry-appear {
+  from {
+    opacity: 0.4;
+    transform: translateY(5px);
+  }
+}

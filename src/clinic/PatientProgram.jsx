@@ -1,5 +1,6 @@
 import {useState,useEffect,useCallback,useRef} from 'react'
 import {RefreshCw,LockKeyhole,Check} from 'lucide-react'
+import {apiOrigin} from '../platform/runtime'
 import {formatDate} from '../lib/dates'
 import Loading from '../components/Loading'
 import '../App.css'
@@ -8,13 +9,13 @@ import ExercisePlan from './ExercisePlan'
 import './programs.css'
 
 async function readHandout(token,body,signal){
- const response=await fetch('/api/program',{method:'POST',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
+ const response=await fetch((apiOrigin||'')+'/api/program',{method:'POST',redirect:'error',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',
  headers:{Authorization:'Program '+token,'Content-Type':'application/json'},body:JSON.stringify(body),signal})
  if(response.status===404)return null
  if(!response.ok)throw Error()
  return response.json()
 }
-function Page({token}){
+function Page({token,close}){
  /** @typedef {{practice:string,today:string,expires:string,done:number[],program:{items:object[]}}} Handout */
  const [plan,update]=useState(/** @type {Handout|null|undefined} */ (undefined))
  const [error,warn]=useState('')
@@ -62,7 +63,7 @@ function Page({token}){
  },[plan])
  const total=plan?.program.items.length
  return <main className="handout">
- <header><img src="/app-icon.svg" width="31" height="31" alt=""/>{plan?.practice||'Kinefold'}</header>
+ <header><img src="/app-icon.svg" width="31" height="31" alt=""/>{plan?.practice||'Kinefold'}{close&&<button type='button' className='leave-handout' onClick={close}>Close plan</button>}</header>
  {plan===undefined&&!error&&<Loading label="Opening your exercises"/>}
  {error&&<div className="handout-error" role="alert">{error}<button type="button" onClick={()=>refresh()}><RefreshCw size={17}/>Refresh</button></div>}
  {plan===null&&<div className="sheet stack">
@@ -78,13 +79,14 @@ function Page({token}){
  </>}
  </main>
 }
-export default function PatientProgram(){
+export default function PatientProgram({grant='',close=null}){
  const [token,change]=useState(location.hash.slice(1))
  useEffect(()=>{
+    const original=document.title
     const swap=()=>change(location.hash.slice(1))
     window.addEventListener('hashchange',swap)
     document.title='Home exercises · Kinefold'
-    return ()=>window.removeEventListener('hashchange',swap)
+    return ()=>{window.removeEventListener('hashchange',swap);document.title=original}
  },[])
- return <Page key={token} token={token}/>
+ return <Page key={grant||token} token={grant||token} close={close}/>
 }

@@ -51,6 +51,7 @@ try {
  const button=name=>page.getByRole('button',{name,exact:true})
  const field=name=>page.getByLabel(name,{exact:true})
  const link=name=>page.getByRole('link',{name,exact:true})
+ await button('Clinic').click()
  await button('Create account').click()
  assert.equal(await page.evaluate(()=>window.Capacitor?.getPlatform()),'android')
  console.log('Capacitor WebView ready',await page.evaluate(()=>({width:innerWidth,height:innerHeight,scale:devicePixelRatio})))

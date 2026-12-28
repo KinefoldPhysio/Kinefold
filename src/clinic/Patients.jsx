@@ -84,7 +84,7 @@ function Directory({data}){
  const {member,team,rights,searchState,search}=usePractice()
  const {q='',archived='active',sort='name'}=searchState
  const rows=directoryRows(data.patients,data.sessions,q,archived==='archive',sort)
- const [limit,more]=useState(60)
+ const limit=searchState.limit||60
  return <div className="stack">
  <PageTitle description={rights.desk?'Registration, contact details and care assignments.':'Patients assigned to your care.'} actions={member.job!=='junior'&&<a className="button primary" href="#/patients/new"><Plus size={17}/>New patient</a>}>Patients</PageTitle>
  <div className="directory-tools">
@@ -100,7 +100,7 @@ function Directory({data}){
  <span>{p.phone||'—'}</span><span>{team.find(m=>m.id===p.practitioner)?.name||'Inactive'}</span>
  {rights.clinical&&<span>{!canRead(p,{rights,member})?'Registration':lastVisit?formatDate(lastVisit,{month:'short',year:'numeric'}):'No visits'}</span>}
  </a>)}
- {rows.length>limit&&<button className="button secondary" onClick={()=>more(n=>n+60)}>Show more patients</button>}
+ {rows.length>limit&&<button className="button secondary" onClick={()=>search({...searchState,limit:limit+60})}>Show more patients</button>}
  </>}
  </div>
  </div>

@@ -10,7 +10,11 @@ export async function snapshot(page,info,key){
 }
 export async function register(page,credentials=creds()){
  await page.goto('/')
- await page.getByRole('button',{name:'Create account'}).click()
+ const clinic=page.getByRole('button',{name:'Clinic',exact:true})
+ const register=page.getByRole('button',{name:'Create account'})
+ await expect(clinic.or(register)).toBeVisible()
+ if(await clinic.isVisible())await clinic.click()
+ await register.click()
  await page.getByLabel('Email address').fill(credentials.email)
  await page.getByLabel('Password',{exact:true}).fill(credentials.password)
  await page.getByRole('button',{name:'Create account'}).click()

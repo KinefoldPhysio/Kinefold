@@ -1,31 +1,39 @@
-import {lazy,useCallback,useEffect,useLayoutEffect,useRef,useState,Suspense} from 'react'
-import {Settings2,UsersRound,Search,Ellipsis,LogOut,PanelLeft,CheckCircle2,X} from 'lucide-react'
+import {lazy,useCallback,useEffect,useLayoutEffect,useRef,useState,useTransition,Suspense} from 'react'
+import {Settings2,UsersRound,Search,Ellipsis,LogOut,CheckCircle2,X} from 'lucide-react'
 import {Brand,Dialog,Avatar} from './components/UI'
 import Loading,{BootScreen,RefreshIndicator} from './components/Loading'
 import {initials} from './lib/dates'
 import PageMotion from './components/PageMotion'
+import Rail from './clinic/Rail'
 import {GuideButton,GuideDialog,GuideStep} from './clinic/Guide'
 import {useGuide} from './clinic/useGuide'
 import {usePractice,useResource,Practice,go} from './clinic/context'
 import {StartPractice,Team,Settings} from './clinic/Team'
 import {Warning} from './clinic/Common'
-import {permissions,roleNames} from './lib/roles'
+import {permissions} from './lib/roles'
 import {signOutDevice} from './lib/supabase'
 import {tap} from './platform/runtime'
 import './clinic/booking.css'
 import './clinic/shell.css'
 import './clinic/surfaces.css'
+import './clinic/rail.css'
 
-const Reports=lazy(()=>import('./clinic/Reports'))
-const Inventory=lazy(()=>import('./clinic/Inventory'))
-const Expenses=lazy(()=>import('./clinic/Expenses'))
-const Payments=lazy(()=>import('./clinic/Payments'))
-const Inbox=lazy(()=>import('./clinic/Inbox'))
-const Visits=lazy(()=>import('./clinic/Visits'))
-const Day=lazy(()=>import('./clinic/Day'))
-const Calendar=lazy(()=>import('./clinic/Calendar'))
-const Patients=lazy(()=>import('./clinic/Patients'))
-const Forms=lazy(()=>import('./clinic/Forms'))
+// Intent preloading resolves application code only. No data is requested
+// on hover or while a keyboard user is moving through the menu.
+/** @param {() => Promise<{default: import('react').ComponentType}>} load */
+function screen(load){
+  return Object.assign(lazy(load),{prepare(){void load().catch(()=>{})}})
+}
+const Reports=screen(()=>import('./clinic/Reports'))
+const Inventory=screen(()=>import('./clinic/Inventory'))
+const Expenses=screen(()=>import('./clinic/Expenses'))
+const Payments=screen(()=>import('./clinic/Payments'))
+const Inbox=screen(()=>import('./clinic/Inbox'))
+const Visits=screen(()=>import('./clinic/Visits'))
+const Day=screen(()=>import('./clinic/Day'))
+const Calendar=screen(()=>import('./clinic/Calendar'))
+const Patients=screen(()=>import('./clinic/Patients'))
+const Forms=screen(()=>import('./clinic/Forms'))
 import {ChartNoAxesCombined,PackageOpen,ReceiptText,Users,Banknote,MessageSquare,NotebookPen,ClipboardList,CalendarDays,Sun} from 'lucide-react'
 import {recordsPath} from './lib/record-scope'
 import {patientMatcher} from './lib/practice'
@@ -70,7 +78,10 @@ function Office({value,context,notice,dismiss,refreshing}){
  const links=pages(rights)
  const [route,setRoute]=useState(locationRoute)
  const [launcher,open]=useState('')
- const [compact,collapse]=useState(false)
+ const [compact,collapse]=useState(()=>{try{return localStorage.getItem('kinefold-menu')==='compact'}catch{return false}})
+ useEffect(()=>{try{localStorage.setItem('kinefold-menu',compact?'compact':'expanded')}catch{/* In memory only. */}},[compact])
+ const [switching,transition]=useTransition()
+ const requested=useRef(route)
  const main=useRef(null)
  const key=route.split('/')[0]
  const selected=links.find(([path])=>path===key)||links[0]
@@ -90,10 +101,11 @@ function Office({value,context,notice,dismiss,refreshing}){
  const guide=useGuide({
   member,agreements:value.agreements,route,open,notify:context.notify,
   navigate(next){
-   if(next===route)return true
+   if(next===requested.current)return true
    if(!mayLeave())return false
    // Change the page and the current step together. Waiting for hashchange
    // here would briefly unmount the controls on every Next or Back tap.
+   requested.current=next
    dismiss()
    setRoute(next)
    go('/'+next)
@@ -104,14 +116,16 @@ function Office({value,context,notice,dismiss,refreshing}){
  useLayoutEffect(()=>{
    function change(){
      const next=locationRoute()
-     if(next===route)return
+     if(next===requested.current)return
      if(!mayLeave()){
-       history.replaceState(null,'','#/'+route)
+       history.replaceState(null,'','#/'+requested.current)
        return
      }
+     requested.current=next
      dismiss()
      open('')
-     setRoute(next)
+     // Keep the shell and last committed page while the next module loads.
+     transition(()=>setRoute(next))
      tap()
    }
    function shortcut(e){
@@ -125,15 +139,13 @@ function Office({value,context,notice,dismiss,refreshing}){
  },[route,mayLeave,dismiss])
  useEffect(()=>{document.title=title+' · Kinefold'},[title])
  /** @param {ReturnType<typeof pages>[number]} link */
- const nav=([path,label,Icon])=><a key={path} href={'#/'+path} className={selected[0]===path?'on':''} aria-current={selected[0]===path?'page':undefined} title={label} aria-label={label}><Icon size={19} strokeWidth={1.85}/><span>{label}</span></a>
+ const nav=([path,label,Icon,Component])=>{
+ const prepare=()=>{if('prepare' in Component&&typeof Component.prepare==='function')Component.prepare()}
+ return <a onPointerEnter={prepare} onFocus={prepare} onPointerDown={prepare} key={path} href={'#/'+path} className={selected[0]===path?'on':''} aria-current={selected[0]===path?'page':undefined} title={label} aria-label={label}><Icon size={19} strokeWidth={1.85}/><span>{label}</span></a>}
  return <Practice.Provider value={{...value,...context,route,rights,records,guide,searchState,search,now,google}}>
  <div className={'app-shell pm-frame'+(compact?' collapsed':'')}>
  <button className="skip-clinic" onClick={()=>{main.current?.focus();main.current?.scrollIntoView({block:'start'})}}>Skip to workspace</button>
- <aside className="pm-rail">
- <div><Brand/><button className="icon-button" aria-label={compact?'Expand menu':'Collapse menu'} onClick={()=>collapse(v=>!v)}><PanelLeft size={17}/></button></div>
- <nav aria-label="Main menu">{links.map(nav)}</nav>
- <a className="pm-account" href="#/settings" title={member.name}><Avatar name={member.name}/><span>{member.name}<small>{roleNames[member.job]}</small></span></a>
- </aside>
+ <Rail links={links} renderLink={nav} active={section} member={member} compact={compact} collapse={collapse}/>
  <div className="pm-body">
  <header className="pm-top">
  <a href="#/day" className="clinic-name"><img src="/app-icon.svg" width="27" height="27" alt="Kinefold"/><span>{practice.name}</span></a>
@@ -142,8 +154,8 @@ function Office({value,context,notice,dismiss,refreshing}){
  <a href="#/settings" aria-label={'Account settings · '+initials(member.name)} className="pm-face" ><Avatar name={member.name}/></a>
  </header>
  {guide.running&&<GuideStep main={main}/>}
- <main ref={main} tabIndex={-1} aria-label={title}>
- {refreshing&&<RefreshIndicator/>}
+ {(refreshing||switching)&&<RefreshIndicator label={switching?'Opening page':'Refreshing records'}/>}
+ <main ref={main} tabIndex={-1} aria-label={title} aria-busy={switching} inert={switching}>
  <Suspense fallback={<Loading label={'Opening '+title}/>}>
  <PageMotion route={'/'+route} main={main} tabIndex={active} guided={guide.running}/>
  <Screen key={['calendar','assessments'].includes(key)?route:selected[0]}/>

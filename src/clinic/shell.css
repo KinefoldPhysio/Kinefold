@@ -2,20 +2,12 @@
 .skip-clinic:not(:focus-visible){clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;pointer-events:none}
 .pm-body main:focus{outline:none}
 .pm-body main:focus-visible{outline:2px solid var(--pm-brand);outline-offset:-3px}
-.pm-frame{--rail:252px;min-height:100dvh}
-.pm-rail{position:fixed;z-index:20;top:0;bottom:0;left:0;width:var(--rail);background:var(--pm-paper);border-right:1px solid var(--pm-rule);padding:20px 14px;display:flex;flex-direction:column;overflow-y:auto}
-.pm-rail>div,.pm-rail a,.pm-top,.pm-face,.pm-find,.pm-dock>a,.pm-dock>button,.launcher a,.pm-notice{display:flex;align-items:center;gap:11px}
-.pm-rail>div{justify-content:space-between;padding:0 0 20px 7px;gap:8px}
+.pm-frame{--rail:238px;min-height:100dvh}
+.pm-top,.pm-face,.pm-find,.pm-dock>a,.pm-dock>button,.launcher a,.pm-notice{display:flex;align-items:center;gap:11px}
 .pm-rail .brand,.entry-screen .brand{font-size:19px;letter-spacing:-.65px;color:var(--pm-ink);font-weight:670}
 .pm-rail .brand img{width:30px;height:30px}
-.pm-rail nav{display:grid;gap:3px;padding-bottom:24px}
-.pm-rail nav a,.launcher a{padding:12px 14px;color:var(--pm-dim);border-radius:9px;min-height:44px;font-size:14px;font-weight:460;white-space:nowrap}
-.pm-rail nav a.on,.pm-rail nav a:hover,.launcher a:hover,.pm-find:hover{background:var(--pm-hover);color:var(--pm-brand)}
-.pm-rail nav a.on{font-weight:600}
-.pm-rail nav a:nth-child(5){margin-top:22px}
-.pm-account{margin-top:auto;color:inherit;padding:18px 8px 0;border-top:1px solid var(--pm-rule)}
-.pm-account>span:last-child{font-weight:520;overflow-wrap:anywhere;font-size:14px}
-.pm-account small{display:block;font-weight:400}
+.launcher a{padding:12px 14px;color:var(--pm-dim);border-radius:9px;min-height:44px;font-size:14px;font-weight:460;white-space:nowrap}
+.launcher a:hover,.pm-find:hover{background:var(--pm-hover);color:var(--pm-brand)}
 .pm-body{min-width:0;margin-left:var(--rail)}
 .pm-body>main{max-width:1440px;margin:auto;padding:clamp(22px,3vw,44px);min-width:0}
 .pm-top{gap:20px;padding:12px clamp(22px,3vw,44px);border-bottom:1px solid var(--pm-rule);background:var(--pm-paper);min-height:66px}
@@ -25,21 +17,11 @@
 .pm-face,.clinic-name img,.pm-dock{display:none}
 .pm-notice{position:fixed;z-index:70;right:24px;bottom:24px;background:#1c3535;color:white;padding:10px 12px 10px 16px;box-shadow:var(--pm-shadow);font-size:14px;border-radius:11px;max-width:min(420px,94vw)}
 .pm-notice button{margin-left:auto;color:white;background:none;display:grid;place-items:center;width:34px;height:34px}
-@media(min-width:761px){
- .pm-frame.collapsed{--rail:76px}
- .collapsed .pm-rail :is(.brand,nav a span,.pm-account>span:last-child){display:none}
- .collapsed .pm-account{justify-content:center;padding-inline:0}
-}
-@media(min-width:761px) and (max-width:1040px){
- .pm-frame{--rail:78px}
- .pm-rail>div{justify-content:center;padding-left:0}
- .pm-rail .brand span,.pm-rail .icon-button,.pm-account>span:last-child{display:none}
- .pm-rail nav a{flex-direction:column;justify-content:center;gap:4px;text-align:center;white-space:normal;font-size:11px;padding:10px 2px}
- .pm-rail{padding-inline:6px}
- .pm-account{justify-content:center}
-}
 @media(max-width:760px){
  .pm-frame{--rail:0px}
+ /* A translating page can expand the mobile layout viewport, pushing the
+    fixed dock under the home indicator. Clip only horizontal page overflow. */
+ .pm-body{overflow-x:clip}
  .pm-rail,.pm-find kbd{display:none}
  .pm-find span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
  .pm-top{padding:calc(env(safe-area-inset-top) + 6px) 16px 6px;min-height:56px;gap:10px}

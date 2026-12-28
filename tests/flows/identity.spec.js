@@ -2,6 +2,9 @@ import {test,expect} from '@playwright/test'
 import {call,creds,register,snapshot,start,nav} from './common.js'
 test('join, practice settings, team invitation, suspension and device theme',async({page,browser},info)=>{
  await page.goto('/')
+ await expect(page.getByRole('heading',{name:'Welcome to Kinefold'})).toBeVisible()
+ await snapshot(page,info,'welcome')
+ await page.getByRole('button',{name:'Clinic',exact:true}).click()
  await expect(page.getByRole('heading',{name:'Welcome back'})).toBeVisible()
  await snapshot(page,info,'sign-in')
  await start(page)

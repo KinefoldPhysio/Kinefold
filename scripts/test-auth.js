@@ -58,6 +58,7 @@ try{
  }
  stage='sign up'
  await page.goto('/')
+ await button('Clinic').click()
  await button('Create account').click()
  await field('Email address').fill(email)
  await field('Password').fill(secret)

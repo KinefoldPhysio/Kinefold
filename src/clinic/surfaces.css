@@ -25,11 +25,6 @@ body:has(.pm-frame,.entry-screen),.pm-frame,.entry-screen,.boot-wait{background:
 }
 .entry-wrap .entry-form{box-shadow:0 12px 36px rgb(27 53 61 / .046),0 2px 5px rgb(27 53 61 / .02)}
 .entry-form .sandbox-note{background:none;border:1px solid var(--pm-rule)}
-.pm-frame .pm-rail nav a.on{
- color:var(--pm-brand);
- background:color-mix(in srgb,var(--pm-paper) 90%,var(--pm-hover)); 
- box-shadow:inset 0 0 0 1px var(--pm-glass-edge),inset 0 1.4px 1px var(--pm-glass-light),var(--pm-glass-depth)
-}
 .pm-title .button.secondary,.pm-frame .pm-find{
  background:var(--pm-paper);
  box-shadow:0 1px 2px rgb(21 43 53 / .035),inset 0 1px 1px var(--pm-glass-light);
@@ -41,28 +36,9 @@ body:has(.pm-frame,.entry-screen),.pm-frame,.entry-screen,.boot-wait{background:
 }
 .pm-frame .choice{background:color-mix(in srgb,var(--pm-base),var(--pm-paper) 60%)}
 @media(min-width:761px){
- .pm-rail{
-  inset:12px auto 12px 12px;width:calc(var(--rail) - 12px);
-  border:1px solid var(--pm-glass-edge);border-radius:20px;
-  box-shadow:inset 0 1px 1px var(--pm-glass-light),0 5px 22px rgb(26 47 57 / .048);
-  padding:18px 12px 14px;
- }
- .pm-rail .pm-account{padding:14px 8px 0}
- .pm-rail>div{padding-bottom:18px}
- .pm-rail nav a{border-radius:12px}
- .pm-rail nav a:nth-child(5){margin-top:15px}
  .pm-top{gap:14px;min-height:68px;padding-block:12px}
  .pm-top .pm-find{width:clamp(165px,20vw,256px);height:40px;border-radius:12px;gap:9px}
  .pm-find kbd{margin-left:auto}
- .pm-frame.collapsed{--rail:94px}
- .collapsed .pm-rail{padding-inline:8px}
- .collapsed .pm-rail>div{padding-left:0;justify-content:center}
- .collapsed .pm-rail nav a{justify-content:center}
-}
-@media(min-width:761px) and (max-width:1040px){
- .pm-frame,.pm-frame.collapsed{--rail:94px}
- .pm-rail{padding-inline:6px}
- .pm-rail nav a{min-height:58px}
 }
 @media(min-width:761px) and (min-height:600px){
  :root:has(.pm-frame):not(:has(.network-status)){--pm-fixed-top:69px}
@@ -94,10 +70,6 @@ body:has(.pm-frame,.entry-screen),.pm-frame,.entry-screen,.boot-wait{background:
    background:var(--pm-glass);
    -webkit-backdrop-filter:saturate(155%) blur(24px);
    backdrop-filter:saturate(155%) blur(24px)
-  }
-  .pm-frame .pm-rail{
-   background:linear-gradient(115deg,var(--pm-glass-light),transparent 55%),var(--pm-glass);
-   -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)
   }
   .pm-frame .pm-dock::before{
    background:color-mix(in srgb,var(--pm-paper) 85%,transparent)

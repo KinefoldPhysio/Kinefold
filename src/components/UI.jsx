@@ -2,13 +2,9 @@ import { cloneElement, useId, useLayoutEffect, useRef } from 'react'
 import { FileText, X } from 'lucide-react'
 import { initials } from '../lib/dates'
 
-export function Brand() {
-  return (
-    <a className="brand" href="#/day" aria-label="Kinefold · My Day">
-      <img src="/app-icon.svg" width="34" height="34" alt="" />
-      <span>Kinefold</span>
-    </a>
-  )
+export function Brand({staticMark=false}) {
+  const mark=<><img src="/app-icon.svg" width="34" height="34" alt=""/><span>Kinefold</span></>
+  return staticMark?<span className="brand">{mark}</span>:<a className="brand" href="#/day" aria-label="Kinefold · My Day">{mark}</a>
 }
 export function IconButton({ label, children, ...props }) {
   return (

@@ -1,7 +1,13 @@
 import {lazy,useState} from 'react'
 import {ArrowRight,Eye,EyeOff} from 'lucide-react'
 import {usbReview} from '../platform/runtime'
-import {Brand,Field} from './UI'
+import {Field} from './UI'
+import {Welcome,EntryPage,PatientAccess} from './Entry'
+
+const roleKey='kinefold-entry'
+function lastEntry(){
+ try{return sessionStorage.getItem(roleKey)==='clinic'?'clinic':''}catch{return ''}
+}
 import {supabase,beginRecovery,hostedAuth} from '../lib/supabase'
 
 const Authenticator=lazy(()=>import('./Authenticator'))
@@ -24,6 +30,7 @@ function messageFor(error,mode){
  return 'Check your code or request a new one.'
 }
 export default function SignIn({expired}){
+ const [role,setRole]=useState(()=>expired?'clinic':lastEntry())
  const [mode,setMode]=useState('login')
  const [email,setEmail]=useState('')
  const [recovery,setRecovery]=useState(null)
@@ -80,11 +87,17 @@ export default function SignIn({expired}){
   }catch(error){setMessage(messageFor(error,'reset'))}
   finally{setBusy(false)}
  }
+ function choose(next){
+   try{if(next==='clinic')sessionStorage.setItem(roleKey,'clinic');else sessionStorage.removeItem(roleKey)}catch{/* current component only */}
+   back()
+   setEmail('')
+   setRole(next)
+ }
+ if(!role)return <Welcome choose={choose}/>
+ if(role==='patient')return <PatientAccess leave={()=>choose('')}/>
  if(mode==='challenge')return <Authenticator auth={recovery.auth} recovery cancel={back} after={()=>switchTo('replace')}/>
  const [title,subtitle,submit]=stages[mode]
- return <main className="entry-screen">
- <div className="entry-wrap">
- <Brand/>
+ return <EntryPage leave={()=>choose('')} busy={busy}>
  <form className="entry-form stack" key={mode} onSubmit={send}>
  <header><h1>{title}</h1><p>{subtitle}</p></header>
  {local&&<p className="sandbox-note">{usbReview?'USB preview · Use fictional details only. Keep the cable connected.':'Local practice · Use fictional details only'}</p>}
@@ -103,6 +116,5 @@ export default function SignIn({expired}){
  {code&&<button type="button" disabled={busy} onClick={resend}>Resend code</button>}
  </div>
  </form>
- </div>
- </main>
+ </EntryPage>
 }
