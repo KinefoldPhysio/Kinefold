@@ -1,8 +1,9 @@
 import { AnatomyButton } from './Anatomy'
-import { useState, useRef } from 'react'
-import {Pencil,MapPin, Circle, Undo2} from 'lucide-react'
-import {coordinates,shapeFor,shiftMark} from '../lib/markings'
-import { Trash2 } from 'lucide-react'
+import { useState, useRef, useLayoutEffect } from 'react'
+import { Pencil, MapPin, Circle, Undo2, Check, Trash2 } from 'lucide-react'
+import { circleAt, coordinates, regionHint, shapeFor, shiftMark } from '../lib/markings'
+import { diagramRadius } from '../lib/anatomy'
+import './BodyChart.css'
 import Select from './Select'
 import { findings, views } from '../lib/recovery'
 
@@ -42,6 +43,32 @@ const sideOutline = `M83 48 Q76 50 74 47 L73 39 L68 37
  C83 301 75 280 78 262 Q73 254 75 244
  L66 207 Q62 193 66 176 C63 159 66 150 66 140
  C64 121 57 110 61 94 C64 79 73 72 78 62 Q82 56 80 49 Z`
+// Quiet, mirrored surface landmarks let the clinician distinguish the
+// posterior view without changing any of the stored coordinates.
+function Landmarks({ front }) {
+  const shoulder = front
+    ? 'M86 66 Q80 68 74 65 T59 65 M45 90 Q52 87 56 79 M56 102 C65 109 78 109 86 104'
+    : 'M80 55 Q78 66 66 70 M55 78 C59 76 68 79 78 84 Q80 96 73 111 Q60 105 56 93 M58 156 Q72 153 80 160 M55 190 Q66 200 85 193'
+  const legs = front
+    ? 'M56 166 Q69 176 81 191 M69 243 Q66 254 75 257 Q83 254 82 244 M73 271 Q71 291 76 309'
+    : 'M64 231 L70 248 M84 232 L80 247 M68 256 Q75 254 82 256 M76 267 Q69 277 74 294 M75 306 L78 324'
+  const arms = front
+    ? 'M33 127 Q37 132 42 131 M22 174 L26 175'
+    : 'M33 128 Q32 134 37 135 L42 133 M22 171 L27 173'
+  return (
+    <g className="body-landmarks">
+      {!front && <path d="M90 62 Q88 94 90 121 T90 153 M90 181 L90 196" />}
+      {[false, true].map((mirror) => (
+        <g key={String(mirror)} transform={mirror ? 'translate(180 0) scale(-1 1)' : undefined}>
+          <path d={shoulder} />
+          <path d={arms} />
+          <path d={legs} />
+          <path d="M75 327 Q76 332 74 334 M55 101 Q51 110 49 116" />
+        </g>
+      ))}
+    </g>
+  )
+}
 function Figure({ view }) {
   const lateral = view === 'Left' || view === 'Right'
   return lateral ? (
@@ -51,6 +78,10 @@ function Figure({ view }) {
     >
       <path d={sideOutline} />
       <path d="M92 69 C80 70 81 85 81 101 L80 132 Q75 144 72 160 L67 181 Q61 190 61 198 L62 211 Q64 215 66 211 L70 199 Q71 204 73 203 Q76 199 76 188 L78 181 C85 164 94 149 96 135 L105 88 C106 76 102 69 92 69Z" />
+      <g className="body-landmarks">
+        <path d="M86 26 Q92 22 91 30 L87 35 M80 49 L87 47 M81 94 Q89 99 99 93 M81 131 Q90 136 95 130 M69 177 L77 179" />
+        <path d="M91 169 Q103 168 103 180 M78 241 Q87 246 81 259 M99 254 Q94 279 91 289 M92 324 Q98 325 95 332" />
+      </g>
     </g>
   ) : (
     <>
@@ -58,6 +89,7 @@ function Figure({ view }) {
         <path d={halfOutline} />
         <path d={halfOutline} transform="translate(180 0) scale(-1 1)" />
       </g>
+      <Landmarks front={view === 'Front'} />
       <g className="body-side" textAnchor="middle">
         <text x="18" y="28">
           {view === 'Front' ? 'R' : 'L'}
@@ -69,30 +101,61 @@ function Figure({ view }) {
     </>
   )
 }
-const clamp = (v) => Math.min(100, Math.max(0, Math.round(v * 10) / 10))
-function Shape({pin,selected=false}){
- const path=pin?.shape
- if(!path)return null
- const stroke=selected?'#167662':'#965029'
- return path.kind==='circle'?<ellipse cx={pin.x*1.8} cy={pin.y*3.6} rx={path.rx*1.8} ry={path.ry*3.6} stroke={stroke} strokeWidth="2" fill={stroke} fillOpacity=".12"/>:
- <polyline points={path.points.map(([x,y])=>x*1.8+','+y*3.6).join(' ')} fill="none" stroke={stroke} strokeLinejoin="round" strokeLinecap="round" strokeWidth="2"/>
+function Shape({ pin, selected = false }) {
+  const path = pin?.shape
+  const stroke = selected ? 'var(--pm-brand)' : 'var(--map-ink)'
+  if (pin?.atlas?.radius)
+    return (
+      <circle
+        className="map-area"
+        cx={pin.x * 1.8}
+        cy={pin.y * 3.6}
+        r={diagramRadius(pin.atlas.radius)}
+        stroke={stroke}
+        strokeWidth="1.6"
+        fill={stroke}
+        fillOpacity=".09"
+      />
+    )
+  if (!path) return null
+  return path.kind === 'circle' ? (
+    <ellipse
+      cx={pin.x * 1.8}
+      cy={pin.y * 3.6}
+      rx={path.rx * 1.8}
+      ry={path.ry * 3.6}
+      stroke={stroke}
+      strokeWidth="2"
+      fill={stroke}
+      fillOpacity=".12"
+    />
+  ) : (
+    <polyline
+      points={path.points.map(([x, y]) => x * 1.8 + ',' + y * 3.6).join(' ')}
+      fill="none"
+      stroke={stroke}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      strokeWidth="2"
+    />
+  )
 }
-function Drawing({ view, pins, selected = -1,preview = null }) {
+function Drawing({ view, pins, selected = -1, preview = null }) {
   return (
     <svg key={view} viewBox="0 0 180 360" aria-hidden="true">
       <Figure view={view} />
-      {pins.map((p,i)=>p.view===view&&<Shape pin={p} key={i} selected={selected===i}/>)}
-      <Shape pin={preview} selected/>
+      {pins.map((p, i) => p.view === view && <Shape pin={p} key={i} selected={selected === i} />)}
+      <Shape pin={preview} selected />
       {pins.map(
         (p, i) =>
           p.view === view && (
             <g transform={'translate(' + p.x * 1.8 + ' ' + p.y * 3.6 + ')'} key={i}>
               <circle
                 className="body-marker"
-                r={selected === i ? 10 : 8}
+                r={selected === i ? 9 : 8}
                 fill={selected === i ? '#17695b' : '#334458'}
                 stroke="white"
-                strokeWidth="2"
+                strokeWidth="1.6"
               />
               <text fill="white" fontSize="10" fontWeight="600" textAnchor="middle" y="4.5">
                 {i + 1}
@@ -117,157 +180,265 @@ export function MapReview({ pins }) {
     </div>
   )
 }
-const tools=[
- {id:'pin',label:'Point',Icon:MapPin},
- {id:'circle',label:'Circle',Icon:Circle},
- {id:'draw',label:'Draw',Icon:Pencil}
+const tools = [
+  { id: 'pin', label: 'Point', Icon: MapPin },
+  { id: 'circle', label: 'Circle', Icon: Circle },
+  { id: 'draw', label: 'Draw', Icon: Pencil },
 ]
 export default function BodyChart({ onExercise, pins, onChange }) {
   const [view, setView] = useState(pins[0]?.view || views[0])
   const [selected, select] = useState(pins.length ? 0 : -1)
   const active = pins[selected]
-  const [tool,changeTool]=useState('pin')
-  const gesture=useRef(null)
-  const [preview,show]=useState(null)
-  const [feedback,announce]=useState('')
-  function point(e){
-   return coordinates(e.currentTarget.getBoundingClientRect(),e.clientX,e.clientY)
-  }
-  function mark(e){
-   if(tool==='pin'||!e.isPrimary||e.button!==0||pins.length>=24)return
-   e.currentTarget.setPointerCapture(e.pointerId)
-   gesture.current={id:e.pointerId,path:[point(e)]}
-   announce('')
-  }
-  function drag(e){
-   const stroke=gesture.current
-   if(stroke?.id!==e.pointerId)return
-   const p=point(e),last=stroke.path.at(-1)
-   if(Math.hypot(last[0]-p[0],2*(last[1]-p[1]))<0.75)return
-   if(stroke.path.length>1000)stroke.path=stroke.path.filter((_,i)=>i%2===0)
-   stroke.path.push(p)
-   show(shapeFor(tool,stroke.path))
-  }
-  function finish(e){
-    const stroke=gesture.current
-    if(stroke?.id!==e.pointerId)return
-    drag(e)
-    const shape=shapeFor(tool,stroke.path)
-    gesture.current=null
-    show(null)
-    if(!shape)return announce(tool==='circle'?'Drag diagonally around the affected area.':'Drag a longer line to mark the area.')
-    addRecord(shape)
-  }
-  function addRecord(shape){
-    if(pins.length>=24)return
-    select(pins.length)
-    onChange([...pins,{view,...shape,region:'',symptom:findings[0],score:null,note:''}])
-    announce('Mark '+(pins.length+1)+' added. Label the region and side.')
-  }
-  const patch = (data) => onChange(pins.map((p, i) => (i === selected ? { ...p, ...data } : p)))
-  function place(e) {
-    if(tool!=='pin'){
-      if(!e.detail)addRecord({x:50,y:50,shape:tool==='circle'?{kind:'circle',rx:9,ry:5}:{kind:'draw',points:[[50,50],[60,52]]}})
-      return
+  const tray = useRef(null)
+  useLayoutEffect(() => {
+    const list = tray.current
+    const pin = list?.children[selected]
+    if (pin) {
+      // Scrolling the tray may never move the page or the current field.
+      const overflow = pin.getBoundingClientRect().right - list.getBoundingClientRect().right
+      const offset = pin.getBoundingClientRect().left - list.getBoundingClientRect().left
+      if (overflow > 0 || offset < 0)
+        list.scrollBy({
+          left: overflow > 0 ? overflow : offset,
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+        })
     }
-    const rect = e.currentTarget.getBoundingClientRect()
-    const x = e.detail ? clamp((100 * (e.clientX - rect.left)) / rect.width) : 50
-    const y = e.detail ? clamp((100 * (e.clientY - rect.top)) / rect.height) : 50
-    const nearby = pins.findIndex((p) => p.view === view && Math.hypot(p.x - x, 2 * (p.y - y)) < 7)
-    if (nearby !== -1 && e.detail) return select(nearby)
-    if (pins.length === 24) return
-    addRecord({x,y})
+  }, [selected])
+  const [tool, changeTool] = useState('pin')
+  const gesture = useRef(null)
+  const [history, remember] = useState([])
+  const [preview, show] = useState(null)
+  const [feedback, announce] = useState('')
+  const suggestion = active && !active.region.trim() && !active.atlas ? regionHint(active) : ''
+  const patch = (data) => onChange(pins.map((p, i) => (i === selected ? { ...p, ...data } : p)))
+  function choose(i, list = pins) {
+    select(i)
+    if (list[i]) setView(list[i].view)
+    changeTool('pin')
+    announce('')
+  }
+  function undo() {
+    const action = history.at(-1)
+    if (!action) return
+    const next = pins.slice()
+    if (action.removed) {
+      if (next.length >= 24) return
+      next.splice(action.i, 0, action.removed)
+      choose(action.i, next)
+    } else {
+      next.splice(action.i, 1)
+      choose(next.length - 1, next)
+    }
+    remember(history.slice(0, -1))
+    onChange(next)
+    announce(action.removed ? 'Mark restored.' : 'Last mark removed.')
+  }
+  function remove() {
+    const next = pins.filter((_, i) => i !== selected)
+    remember([...history.slice(-23), { i: selected, removed: active }])
+    choose(Math.min(selected, next.length - 1), next)
+    onChange(next)
+    announce('Mark removed. Use Undo to restore it.')
+  }
+  function addRecord(pin) {
+    if (pins.length >= 24) return
+    const next = [...pins, pin]
+    remember([...history.slice(-23), { i: pins.length }])
+    choose(pins.length, next)
+    onChange(next)
+    announce('Mark ' + (pins.length + 1) + ' added. Check the region and side.')
+  }
+  function point(e) {
+    return coordinates(e.currentTarget.getBoundingClientRect(), e.clientX, e.clientY)
+  }
+  function mark(e) {
+    if (!e.isPrimary || e.button !== 0) return
+    const [x, y] = point(e)
+    e.currentTarget.setPointerCapture(e.pointerId)
+    gesture.current = { id: e.pointerId, path: [[x, y]], kind: tool, dragging: false }
+    announce('')
+  }
+  function drag(e) {
+    const stroke = gesture.current
+    if (stroke?.id !== e.pointerId) return
+    const p = point(e),
+      last = stroke.path.at(-1)
+    if (Math.hypot(last[0] - p[0], 2 * (last[1] - p[1])) < 0.75) return
+    if (stroke.path.length > 1000) stroke.path = stroke.path.filter((_, i) => i % 2 === 0)
+    stroke.path.push(p)
+    const [sx, sy] = stroke.path[0]
+    if (!stroke.dragging && Math.hypot(sx - p[0], 2 * (sy - p[1])) < 3) return
+    stroke.dragging = true
+    if (stroke.kind !== 'pin' && pins.length < 24) show(shapeFor(stroke.kind, stroke.path))
+  }
+  function cancel() {
+    gesture.current = null
+    show(null)
+  }
+  function finish(e) {
+    const stroke = gesture.current
+    if (stroke?.id !== e.pointerId) return
+    drag(e)
+    cancel()
+    const [x, y] = stroke.path[0]
+    if (!stroke.dragging) {
+      const nearby = pins.findIndex(
+        (p) => p.view === view && Math.hypot(p.x - x, 2 * (p.y - y)) < 7,
+      )
+      if (nearby >= 0) return choose(nearby)
+    }
+    if (pins.length >= 24) return announce('Remove a mark before adding another.')
+    if (stroke.kind === 'pin' && stroke.dragging) return
+    const shape =
+      stroke.kind === 'pin'
+        ? { x, y }
+        : stroke.kind === 'circle' && !stroke.dragging
+          ? circleAt(x, y)
+          : shapeFor(stroke.kind, stroke.path)
+    if (!shape)
+      return announce(
+        tool === 'circle'
+          ? 'Tap to circle or drag across an area.'
+          : 'Draw a longer line to mark the area.',
+      )
+    addRecord({ view, ...shape, region: '', symptom: findings[0], score: null, note: '' })
+  }
+  function keyboardMark(e) {
+    // A keyboard or assistive-technology click has no pointer coordinates.
+    if (e.detail !== 0 || pins.length >= 24) return
+    if (tool === 'draw')
+      return announce('Select Circle or Point and use the arrow keys to position the mark.')
+    addRecord({
+      view,
+      ...(tool === 'circle' ? circleAt(50, 50) : { x: 50, y: 50 }),
+      region: '',
+      symptom: findings[0],
+      score: null,
+      note: '',
+    })
   }
   return (
     <div className="body-chart">
-      <div className="atlas-entry">
-        <strong>2D diagram</strong>
+      <div className="map-controls">
+        <div className="chart-views" role="group" aria-label="Patient view">
+          {views.map((v) => (
+            <button
+              type="button"
+              key={v}
+              aria-pressed={view === v}
+              onClick={() => {
+                setView(v)
+                choose(pins.findIndex((p) => p.view === v))
+              }}
+            >
+              {v}
+            </button>
+          ))}
+        </div>
         <AnatomyButton
           onExercise={onExercise}
           pins={pins}
           view={view}
-          edit={(i) => {
-            setView(pins[i].view)
-            select(i)
-          }}
-          save={(p) => {
-            setView(p.view)
-            select(pins.length)
-            onChange([...pins, p])
-          }}
+          edit={(i) => choose(i)}
+          save={addRecord}
         />
       </div>
-      {active?.atlas && (
-        <small>3D location projected onto the diagram. Confirm the region and side.</small>
-      )}
-      <div className="chart-views">
-        {views.map((v) => (
-          <button
-            type="button"
-            key={v}
-            aria-pressed={view === v}
-            onClick={() => {
-              setView(v)
-              select(pins.findIndex((p) => p.view === v))
-            }}
-          >
-            {v}
-          </button>
-        ))}
-      </div>
-      <div className="mark-tools" role="group" aria-label="Map tool">
-       {tools.map(({id,label,Icon})=>
-        <button type="button" key={id} aria-pressed={tool===id} onClick={()=>{changeTool(id);announce('')}}><Icon size={15}/>{label}</button>)}
-       <button type="button" aria-label="Undo last mark" disabled={!pins.length} onClick={()=>{onChange(pins.slice(0,-1));select(-1);announce('Last mark removed.')}}><Undo2 size={16}/></button>
-      </div>
-      <p className="hint">{tool==='pin'?'Tap to add a point or select an existing number.':tool==='circle'?'Drag from one corner of the affected area to the opposite corner.':'Draw directly on the diagram. Lift to finish each mark.'}</p>
-      <span role="status" className={feedback.startsWith('Drag')?'hint':'visually-hidden'}>{feedback}</span>
       <div className="chart-split">
-        <div>
-          <button
-            type="button"
-            className="body-target"
-            aria-label="Place a body marker"
-            style={{touchAction:tool==='pin'?'manipulation':'none'}}
-            onPointerDown={mark}
-            onPointerMove={drag}
-            onPointerUp={finish}
-            onPointerCancel={()=>{gesture.current=null;show(null)}}
-            onContextMenu={e=>e.preventDefault()}
-            onClick={place}
-            onKeyDown={(e) => {
-              if (
-                !active ||
-                active.atlas ||
-                !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)
-              )
-                return
-              e.preventDefault()
-              patch(shiftMark(active,e.key==='ArrowRight'?2:e.key==='ArrowLeft'?-2:0,e.key==='ArrowDown'?1:e.key==='ArrowUp'?-1:0))
-            }}
+        <div className="marking-stage">
+          <div className="mark-tools" role="group" aria-label="Map tool">
+            {tools.map(({ id, label, Icon }) => (
+              <button
+                type="button"
+                key={id}
+                aria-label={label}
+                title={label}
+                aria-pressed={tool === id}
+                onClick={() => {
+                  changeTool(id)
+                  announce('')
+                }}
+              >
+                <Icon size={18} />
+                <span>{label}</span>
+              </button>
+            ))}
+            <button
+              type="button"
+              title="Undo last mark"
+              aria-label="Undo last mark"
+              disabled={!history.length}
+              onClick={undo}
+            >
+              <Undo2 size={18} />
+              <span>Undo</span>
+            </button>
+          </div>
+          <div className="map-drawing">
+            <button
+              type="button"
+              className="body-target"
+              aria-label="Place a body marker"
+              aria-describedby="map-instruction"
+              style={{ touchAction: tool === 'pin' ? 'manipulation' : 'none' }}
+              onPointerDown={mark}
+              onPointerMove={drag}
+              onPointerUp={finish}
+              onPointerCancel={cancel}
+              onLostPointerCapture={cancel}
+              onContextMenu={(e) => e.preventDefault()}
+              onClick={keyboardMark}
+              onKeyDown={(e) => {
+                if (
+                  !active ||
+                  active.atlas ||
+                  !['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)
+                )
+                  return
+                e.preventDefault()
+                patch(
+                  shiftMark(
+                    active,
+                    e.key === 'ArrowRight' ? 2 : e.key === 'ArrowLeft' ? -2 : 0,
+                    e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0,
+                  ),
+                )
+              }}
+            >
+              <Drawing view={view} pins={pins} selected={selected} preview={preview} />
+            </button>
+          </div>
+          <p id="map-instruction">
+            {tool === 'pin'
+              ? 'Tap to mark a spot or select a number.'
+              : tool === 'circle'
+                ? 'Tap once or drag across an area.'
+                : 'Draw a line, then lift to finish.'}
+            <span className="visually-hidden">
+              {view === 'Front'
+                ? 'Patient’s right is on your left.'
+                : view === 'Back'
+                  ? 'Patient’s left is on your left.'
+                  : view + ' side of patient.'}{' '}
+              Use arrow keys to move a 2D mark.
+            </span>
+          </p>
+          <span
+            role="status"
+            className={feedback.startsWith('Mark ') ? 'visually-hidden' : 'map-feedback'}
           >
-            <Drawing view={view} pins={pins} selected={selected} preview={preview} />
-          </button>
-          <small>
-            {view === 'Front'
-              ? 'Patient’s right is on your left'
-              : view === 'Back'
-                ? 'Patient’s left is on your left'
-                : view + ' side of patient'}
-          </small>
+            {feedback}
+          </span>
         </div>
         <div className="marker-edit">
           {pins.length > 0 && (
-            <div className="pin-list">
+            <div ref={tray} className="pin-list" role="group" aria-label="Marked areas">
               {pins.map((p, i) => (
                 <button
                   type="button"
                   key={i}
                   aria-pressed={selected === i}
-                  onClick={() => {
-                    setView(p.view)
-                    select(i)
-                  }}
+                  title={[p.view, p.region || 'Add a region'].join(' · ')}
+                  onClick={() => choose(i)}
                   aria-label={'Select marker ' + (i + 1) + ' ' + p.region}
                 >
                   {i + 1}
@@ -277,40 +448,61 @@ export default function BodyChart({ onExercise, pins, onChange }) {
           )}
           {active ? (
             <>
-              <label>
-                Region · {selected + 1}
-                <input
-                  maxLength={80}
-                  placeholder="e.g. Left knee"
-                  value={active.region}
-                  onChange={(e) => patch({ region: e.target.value })}
-                />
-              </label>
-              <label>
-                Finding
-                <Select
-                  required
-                  value={active.symptom}
-                  onChange={(e) => patch({ symptom: e.target.value })}
-                >
-                  {findings.map((s) => (
-                    <option value={s} key={s}>
-                      {s}
-                    </option>
-                  ))}
-                </Select>
-              </label>
-              <label>
-                Intensity / 10
-                <input
-                  type="number"
-                  min="0"
-                  max="10"
-                  placeholder="Optional"
-                  value={active.score ?? ''}
-                  onChange={(e) => patch({ score: e.target.value })}
-                />
-              </label>
+              <div className="region-entry">
+                <label>
+                  Region · {selected + 1}
+                  <input
+                    maxLength={80}
+                    placeholder="e.g. Left knee"
+                    value={active.region}
+                    autoComplete="off"
+                    onChange={(e) => patch({ region: e.target.value })}
+                  />
+                </label>
+                {suggestion && (
+                  <button
+                    type="button"
+                    className="apply-region"
+                    aria-label={'Use ' + suggestion}
+                    onClick={() => patch({ region: suggestion })}
+                  >
+                    <Check size={15} />
+                    {suggestion}
+                  </button>
+                )}
+              </div>
+              {active.atlas && (
+                <small className="map-source">
+                  {active.atlas.radius ? '3D area' : '3D point'} · Check the region and side.
+                </small>
+              )}
+              <div className="map-finding-type">
+                <label>
+                  Finding
+                  <Select
+                    required
+                    value={active.symptom}
+                    onChange={(e) => patch({ symptom: e.target.value })}
+                  >
+                    {findings.map((s) => (
+                      <option value={s} key={s}>
+                        {s}
+                      </option>
+                    ))}
+                  </Select>
+                </label>
+                <label>
+                  Intensity / 10
+                  <input
+                    type="number"
+                    min="0"
+                    max="10"
+                    placeholder="Optional"
+                    value={active.score ?? ''}
+                    onChange={(e) => patch({ score: e.target.value })}
+                  />
+                </label>
+              </div>
               <label>
                 Finding notes
                 <textarea
@@ -320,24 +512,15 @@ export default function BodyChart({ onExercise, pins, onChange }) {
                   onChange={(e) => patch({ note: e.target.value })}
                 />
               </label>
-              <button
-                className="remove-finding"
-                type="button"
-                onClick={() => {
-                  onChange(pins.filter((_, i) => i !== selected))
-                  select(-1)
-                }}
-              >
+              <button className="remove-finding" type="button" onClick={remove}>
                 <Trash2 size={15} /> Remove marker
               </button>
             </>
           ) : (
-            <p>
-              Tap a location, then enter the region and side.
-              <span className="marker-keyboard-hint">
-                {' '}
-                Use the arrow keys to adjust a 2D marker.
-              </span>
+            <p className="map-empty">
+              {pins.length
+                ? 'Select a numbered mark to review its finding.'
+                : 'Add a mark to record a finding and its intensity.'}
             </p>
           )}
           {pins.length === 24 && <small>24 markers recorded</small>}

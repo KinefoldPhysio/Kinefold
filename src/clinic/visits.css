@@ -45,7 +45,9 @@
 .mark-tools button:last-child{margin-left:auto}
 .pm-frame .marker-edit input,.pm-frame .marker-edit textarea,.pm-frame .reading-edit input,.pm-frame .reading-edit textarea{background:var(--pm-paper);border-color:var(--pm-rule);color:var(--pm-ink)}
 .pm-frame .body-target{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.pm-frame .observations .body-chart{padding-inline:0}
+.pm-frame .observations,.pm-frame .observations details+details{border-color:var(--pm-rule)}
+.pm-frame .observations summary{color:var(--pm-ink)}
+.pm-frame .observations{background:var(--pm-paper)}
 .pm-frame .observations .chart-views{background:var(--pm-base)}
 .pm-frame .observations .chart-views button[aria-pressed=true]{background:var(--pm-paper);color:var(--pm-ink)}
 .pm-frame .previous-marks p,.visit-findings p{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;line-height:1.65}

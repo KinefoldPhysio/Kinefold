@@ -5,6 +5,8 @@ import {
   Dumbbell,
   ChevronLeft,
   ChevronRight,
+  Circle,
+  SlidersHorizontal,
   Crosshair,
   Hand,
   Minus,
@@ -17,7 +19,18 @@ import {
   Info,
   ArrowRight,
 } from 'lucide-react'
-import { angles, clamp, joints, layerFor, layers, painColor, spatialPin } from '../lib/anatomy'
+import Select from './Select'
+import {
+  angles,
+  clamp,
+  joints,
+  layerFor,
+  layers,
+  painColor,
+  spatialPin,
+  radiusFor,
+  circleLimits,
+} from '../lib/anatomy'
 import { dayLabel } from '../lib/practice'
 import { tap } from '../platform/runtime'
 import { Browser } from './ExerciseLibrary'
@@ -38,7 +51,19 @@ function gesture(points) {
   return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, d: Math.hypot(a.x - b.x, a.y - b.y) }
 }
 
-function Stage({ picker, viewer, layer, focus, pins, select, chosen, onState, state, panMode }) {
+function Stage({
+  picker,
+  viewer,
+  layer,
+  focus,
+  pins,
+  select,
+  chosen,
+  onState,
+  state,
+  panMode,
+  radius,
+}) {
   const canvas = useRef(null),
     overlay = useRef(null),
     pointers = useRef(new Map()),
@@ -73,6 +98,11 @@ function Stage({ picker, viewer, layer, focus, pins, select, chosen, onState, st
           Math.sin((camera.yaw * Math.PI) / 180) * Math.sign(point[0]) > -Math.SQRT1_2
         node.hidden = !near || x < 0 || y < 0 || x > camera.width || y > camera.height
         node.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0) translate(-50%,-50%)'
+        if (node.dataset.radius)
+          node.style.setProperty(
+            '--ring-size',
+            2 * Number(node.dataset.radius) * camera.scale + 'px',
+          )
       }
     }
     function wheel(e) {
@@ -101,7 +131,7 @@ function Stage({ picker, viewer, layer, focus, pins, select, chosen, onState, st
   }, [attempt, viewer, onState])
   useLayoutEffect(() => {
     if (state === 'ready') viewer.current?.show(layer, focus?.id || 0, pins)
-  }, [state, focus, layer, pins, viewer])
+  }, [state, focus, layer, pins, viewer, radius])
   function pointer(e) {
     return { x: e.clientX, y: e.clientY }
   }
@@ -189,6 +219,14 @@ function Stage({ picker, viewer, layer, focus, pins, select, chosen, onState, st
         onPointerCancel={end}
       />
       <div className="atlas-labels" ref={overlay} hidden={state !== 'ready'}>
+        {focus && radius && (
+          <span
+            aria-hidden="true"
+            className="atlas-ring"
+            data-point={focus.point}
+            data-radius={radius}
+          />
+        )}
         {focus && layer !== 'Joints' && (
           <span aria-hidden="true" className="atlas-spot" data-point={focus.point} />
         )}
@@ -205,6 +243,19 @@ function Stage({ picker, viewer, layer, focus, pins, select, chosen, onState, st
               title={j.name}
             />
           ))}
+        {pins.map(
+          (pin, i) =>
+            pin.atlas?.radius && (
+              <span
+                key={'ring' + i}
+                className="atlas-ring saved-ring"
+                aria-hidden="true"
+                data-point={pin.atlas.point}
+                data-radius={pin.atlas.radius}
+                style={{ color: painColor(pin) }}
+              />
+            ),
+        )}
         {pins.map(
           (pin, index) =>
             pin.atlas && (
@@ -270,6 +321,9 @@ export default function Anatomy({
   const [playing, setPlaying] = useState(false)
   const [info, showInfo] = useState(false)
   const [pan, setPan] = useState(false)
+  const [controls, showControls] = useState(false)
+  const [radius, resize] = useState(null)
+  const recording = !review && !picker
   const [state, setState] = useState('loading')
   const [layer, setLayer] = useState('Muscles')
   const [browsing, browse] = useState(false)
@@ -284,7 +338,7 @@ export default function Anatomy({
     dialog.showModal()
     return () => {
       dialog.close()
-      if(previous instanceof HTMLElement)previous.focus({ preventScroll: true })
+      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true })
     }
   }, [])
   useEffect(() => {
@@ -311,7 +365,12 @@ export default function Anatomy({
           }
         : null,
     )
-    if (part) tap()
+    if (part) {
+      tap()
+      if (part.index != null) resize(null)
+      showControls(false)
+      setPan(false)
+    }
   }
   function chosen(index) {
     const pin = pins[index]
@@ -363,8 +422,9 @@ export default function Anatomy({
             <>
               <p>
                 Confirm the structure and side before recording. Positions are approximate. This
-                generic figure is independent of patient imaging. Numbered markers include points on
-                hidden layers. The timeline only includes visits with 3D findings.
+                generic figure is independent of patient imaging. Circles show an approximate area
+                and have no physical scale. Numbered markers include points on hidden layers. The
+                timeline only includes visits with 3D findings.
               </p>
               <p>
                 Pain intensity uses the entered score. Blue means zero, amber 1–3, orange 4–6 and
@@ -398,23 +458,69 @@ export default function Anatomy({
           </p>
         </aside>
       )}
-      <div className="atlas-layers">
-        {layers
-          .filter((name) => !picker || name !== 'Skeleton')
-          .map((name) => (
-            <button
-              disabled={!ready}
-              type="button"
-              key={name}
-              aria-pressed={layer === name}
-              onClick={() => {
-                setLayer(name)
-                select(null)
-              }}
-            >
-              {name}
-            </button>
-          ))}
+      <div className="atlas-actions">
+        <Select
+          required
+          aria-label="Anatomy layer"
+          disabled={!ready}
+          value={layer}
+          onChange={(e) => {
+            setLayer(e.target.value)
+            select(null)
+            setPan(false)
+            showControls(false)
+          }}
+        >
+          {layers
+            .filter((name) => !picker || name !== 'Skeleton')
+            .map((name) => (
+              <option key={name} value={name}>
+                {name}
+              </option>
+            ))}
+        </Select>
+        {recording && (
+          <button
+            type="button"
+            disabled={!ready || Boolean(marked)}
+            aria-pressed={!!radius}
+            className="area-toggle"
+            aria-label="Circle area"
+            title="Circle area"
+            onClick={() => {
+              resize(
+                radius ? null : Math.round(radiusFor(30, viewer.current.camera.scale) / 10) * 10,
+              )
+              showControls(false)
+              setPan(false)
+            }}
+          >
+            <Circle />
+            <span>Circle</span>
+          </button>
+        )}
+        <Tool
+          label="View controls"
+          disabled={!ready}
+          aria-expanded={controls}
+          onClick={() => {
+            if (controls) setPan(false)
+            showControls(!controls)
+          }}
+        >
+          <SlidersHorizontal />
+        </Tool>
+        <Tool
+          label="Reset view"
+          disabled={!ready}
+          onClick={() => {
+            setPan(false)
+            showControls(false)
+            viewer.current?.reset()
+          }}
+        >
+          <RotateCcw />
+        </Tool>
       </div>
       <div className="atlas-stage">
         <Stage
@@ -425,11 +531,12 @@ export default function Anatomy({
           focus={marked ? null : focus}
           layer={layer}
           panMode={pan}
+          radius={radius}
           pins={pins}
           select={select}
           chosen={chosen}
         />
-        {ready && (
+        {ready && controls && (
           <>
             <div className="atlas-orbit">
               {Object.entries(angles).map(([side, angle]) => (
@@ -438,6 +545,8 @@ export default function Anatomy({
                   key={side}
                   onClick={() => {
                     viewer.current?.face(angle)
+                    setPan(false)
+                    showControls(false)
                   }}
                   title={'View from ' + side.toLowerCase()}
                 >
@@ -458,15 +567,6 @@ export default function Anatomy({
                 onClick={() => setPan(!pan)}
               >
                 {pan ? <Rotate3D /> : <Hand />}
-              </Tool>
-              <Tool
-                label="Reset view"
-                onClick={() => {
-                  setPan(false)
-                  viewer.current?.reset()
-                }}
-              >
-                <RotateCcw />
               </Tool>
             </div>
           </>
@@ -536,6 +636,20 @@ export default function Anatomy({
                 findings
               </div>
             )}
+            {!!radius && focus && !marked && (
+              <label className="atlas-sizing">
+                Circle size
+                <input
+                  type="range"
+                  aria-label="Circle size"
+                  min={circleLimits.min}
+                  max={circleLimits.max}
+                  step={10}
+                  value={radius}
+                  onChange={(e) => resize(Number(e.target.value))}
+                />
+              </label>
+            )}
             <div className="atlas-selection">
               <div aria-live="polite">
                 <strong>
@@ -546,7 +660,9 @@ export default function Anatomy({
                         ? 'Tap a joint marker'
                         : picker
                           ? 'Tap a muscle'
-                          : 'Tap a structure')}
+                          : radius
+                            ? 'Tap to place the circle'
+                            : 'Tap a structure')}
                 </strong>
                 <span>
                   {marked
@@ -554,13 +670,14 @@ export default function Anatomy({
                         marked.symptom,
                         marked.score != null && marked.score !== '' ? marked.score + '/10' : null,
                         marked.view,
+                        marked.atlas.radius ? 'Circled area' : null,
                       ]
                         .filter(Boolean)
                         .join(' · ')
                     : picker && focus && !selection
                       ? 'No matching exercises. Try a nearby muscle or joint.'
                       : focus
-                        ? layerFor(focus.id) + ' · Reference anatomy'
+                        ? layerFor(focus.id) + (radius ? ' · Circled area' : ' · Reference anatomy')
                         : (pan ? 'Drag to pan' : 'Drag to rotate') + ' · Pinch or scroll to zoom'}
                 </span>
               </div>
@@ -576,7 +693,11 @@ export default function Anatomy({
                   disabled={!marked && pins.length >= 24}
                   onClick={() => {
                     if (marked) edit(focus.index)
-                    else {save(spatialPin(focus, focus.yaw));setFocus(null)}
+                    else {
+                      save(spatialPin({ ...focus, radius }, focus.yaw))
+                      setFocus(null)
+                      resize(null)
+                    }
                   }}
                 >
                   {marked ? 'Edit finding' : pins.length >= 24 ? 'Limit reached' : 'Add finding'}
@@ -584,7 +705,11 @@ export default function Anatomy({
                 </button>
               )}
             </div>
-            {ready&&!review&&!picker&&pins.some(p=>p.atlas)&&<button type="button" className="atlas-done" onClick={close}>Review findings ({pins.filter(p=>p.atlas).length})</button>}
+            {ready && !review && !picker && pins.some((p) => p.atlas) && (
+              <button type="button" className="atlas-done" onClick={close}>
+                Review findings ({pins.filter((p) => p.atlas).length})
+              </button>
+            )}
             {selection && (
               <button
                 type="button"
@@ -636,7 +761,14 @@ export default function Anatomy({
   )
 }
 
-export function AnatomyButton({ onExercise = null, pins = undefined, visits = undefined, view = undefined, save = null, edit = null }) {
+export function AnatomyButton({
+  onExercise = null,
+  pins = undefined,
+  visits = undefined,
+  view = undefined,
+  save = null,
+  edit = null,
+}) {
   const [open, setOpen] = useState(false)
   const history = visits?.filter((s) => s.observations?.pins.some((p) => p.atlas))
   if (history && !history.length) return null
@@ -645,6 +777,7 @@ export function AnatomyButton({ onExercise = null, pins = undefined, visits = un
     <>
       <button
         className="open-atlas"
+        aria-label={history ? undefined : 'Explore in 3D'}
         data-visit-tool="atlas"
         aria-haspopup="dialog"
         type="button"

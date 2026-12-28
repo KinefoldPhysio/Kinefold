@@ -24,7 +24,7 @@ export const layerFor = (id) =>
 export function facing(yaw) {
   return ['Front', 'Left', 'Back', 'Right'][((Math.round(yaw / 90) % 4) + 4) % 4]
 }
-export function spatialPin({ id, point, name }, yaw) {
+export function spatialPin({ id, point, name, radius }, yaw) {
   const [x, y, z] = point
   const view = facing(yaw)
   const lateral = view === 'Left' || view === 'Right'
@@ -37,7 +37,7 @@ export function spatialPin({ id, point, name }, yaw) {
     symptom: 'Pain',
     score: null,
     note: '',
-    atlas: { version: 1, id, point },
+    atlas: { version: 1, id, point, ...(radius != null ? { radius } : {}) },
   }
 }
 export function painColor(pin) {
@@ -78,3 +78,10 @@ export function unproject(x, y, depth, camera) {
     depth,
   )
 }
+
+// A chart annotation uses reference-model coordinates so that zooming
+// scales the area with the figure. This is never a physical measurement.
+export const circleLimits = { min: 250, max: 2200 }
+export const radiusFor = (pixels, scale) =>
+  clamp(Math.round(pixels / scale), circleLimits.min, circleLimits.max)
+export const diagramRadius = (radius) => radius * ((0.96 * 360) / 17103)

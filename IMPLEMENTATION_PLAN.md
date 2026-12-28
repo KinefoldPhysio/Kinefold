@@ -160,3 +160,19 @@ First layout attempt would have placed a full onboarding card above all appointm
 
 The step previously shared the page animation and vanished during a download or a route change. Moving to a control scrolled the instructions out of view. Keep a compact walkthrough bar above the moving page, with persistent controls and progress, a folding tip and a single scrolling list inside the guide chooser. Only scroll when the control needs revealing. Reserve space for both the walkthrough and the dock, including safe areas and the offline notice. Keep quick changes, slow routes and reduced motion in the browser checks. Preserve discard confirmation and independent role guides.
 
+
+## M9m · Kinefold entry, navigation and clinical marking
+
+Return to the existing Kinefold welcome, Patient and Clinic choices, two-column story and focused phone sign-in form. Preserve this platform’s account recovery, optional authenticator and password controls. Clinic is a display preference only. Patient opens a revocable exercise handout with the clinic-issued link and still needs no account. Validate the origin and fragment locally and send only the grant to the same application API. Keep direct handout links working. Keep the desktop rail white, with intentional groups, compact labels, keyboard access and a quiet collapsed version.
+
+Simplify the body map around one drawing area and a single finding editor. Keep the four views, the original 180 by 360 coordinate space, patient laterality, mark order and all old drawings. Add understated front, posterior and side landmarks drawn in SVG. Keep 3D available on demand, with the less-used controls behind an explicit menu. Allow an area to be indicated around a selected 3D landmark, persisted and reviewed at different zoom levels and on the 2D diagram. Add an optional bounded radius in the existing JSON atlas object and keep version 1 points valid. Circles are approximate annotations, never physical measurements. No SQL or access change. Test saving, reopening, role protection, partial selections, dark mode and touch use.
+
+
+### M9m.1 · Navigation continuity
+
+Preserve the active screen until its lazy route is ready using React's [transition and Suspense model](https://react.dev/reference/react/Suspense). Keep the rail, walkthrough and mobile dock mounted. Use small, short fades and direction with a reduced-motion path, plus focus and list position checks. Recheck loading and edits on rapid navigation.
+
+### M9n · Demonstrations for the full exercise library
+
+Check all 150 exercise IDs including the seven original movements. Use public publisher information and YouTube availability to shortlist examples. Match starting position, support, equipment and movement against the original cue. Make variations visible, require a professional choice before sharing, keep library illustrations usable without a network and avoid automatic contact with YouTube. Never request third-party thumbnails or embeds while viewing charts. Preserve existing programs and custom clinician links. Export the inventory with the movement, clinician's own cue, public video URL, source and review notes. Provide a repeatable check of the public metadata independently of authenticated workflows.
+

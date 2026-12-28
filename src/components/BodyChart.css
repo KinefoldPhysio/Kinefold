@@ -1,0 +1,297 @@
+/* Chart annotations share the same coordinate space inside the editor and
+   the read-only chart, including when a saved visit is printed. */
+:root {
+  --map-ink: #97532d;
+  --map-edge: #70828a;
+  --map-detail: #a4b3b9;
+  --map-body: #f0f3f5;
+}
+:root[data-theme='dark'] {
+  --map-ink: #feb688;
+  --map-edge: #bdccd3;
+  --map-detail: #82959e;
+  --map-body: #35444e;
+}
+.pm-frame :is(.map-review, .map-drawing) .body-figure {
+  stroke: var(--map-edge);
+  fill: var(--map-body);
+  stroke-width: 1.1;
+}
+.pm-frame .body-figure .body-landmarks,
+.pm-frame .body-landmarks {
+  stroke: var(--map-detail);
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1;
+}
+.pm-frame .body-side {
+  font-size: 12px;
+  fill: var(--pm-dim);
+  font-weight: 540;
+}
+.pm-frame .observations .body-chart {
+  container: diagram / inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  padding: 5px clamp(10px, 3vw, 16px) 18px;
+}
+.map-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  justify-content: space-between;
+  min-width: 0;
+}
+.pm-frame .body-chart .map-controls .chart-views {
+  flex: 1;
+  max-width: 356px;
+  padding: 3px;
+  flex-wrap: nowrap;
+  border: 1px solid var(--pm-rule);
+  background: var(--pm-paper);
+}
+.pm-frame .body-chart .map-controls .chart-views button {
+  font-size: 14px;
+  min-height: 40px;
+  color: var(--pm-dim);
+  padding: 0 6px;
+}
+.pm-frame .body-chart .map-controls .chart-views button[aria-pressed='true'] {
+  color: var(--pm-ink);
+  background: var(--pm-hover);
+  font-weight: 600;
+}
+.map-controls .open-atlas {
+  color: var(--pm-brand);
+  border-color: transparent;
+  background: transparent;
+  min-height: 44px;
+  padding: 0 8px;
+  flex-shrink: 0;
+}
+.pm-frame .body-chart .chart-split {
+  display: grid;
+  grid-template-columns: minmax(214px, 0.94fr) minmax(219px, 1.06fr);
+  gap: clamp(18px, 4cqi, 32px);
+}
+.marking-stage {
+  display: grid;
+  grid-template-columns: 50px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px 6px;
+  min-width: 0;
+}
+.map-drawing {
+  min-width: 0;
+}
+.pm-frame .marking-stage .body-target {
+  display: block;
+  width: min(100%, 192px);
+  margin: auto;
+  padding: 0;
+  background: none;
+  outline-offset: 4px;
+  border-radius: 8px;
+}
+.pm-frame .marking-stage .mark-tools {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  gap: 6px;
+  flex-wrap: nowrap;
+}
+.pm-frame .marking-stage .mark-tools button {
+  min-width: 48px;
+  min-height: 52px;
+  margin: 0;
+  flex-direction: column;
+  border: 1px solid transparent;
+  gap: 3px;
+  padding: 4px 0;
+  font-size: 12px;
+  font-weight: 500;
+  border-radius: 10px;
+  color: var(--pm-dim);
+}
+.pm-frame .marking-stage .mark-tools button:hover:not(:disabled) {
+  background: var(--pm-hover);
+}
+.pm-frame .marking-stage .mark-tools button[aria-pressed='true'] {
+  background: var(--pm-paper);
+  box-shadow: var(--pm-glass-depth);
+  color: var(--pm-brand);
+  border-color: var(--pm-rule);
+  font-weight: 600;
+}
+.marking-stage :is(#map-instruction, .map-feedback) {
+  grid-column: 1/-1;
+  color: var(--pm-dim);
+  font-size: 13px;
+  line-height: 1.4;
+  text-align: center;
+}
+.marking-stage .map-feedback:empty {
+  display: none;
+}
+.pm-frame .marker-edit {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.pm-frame .marker-edit label {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--pm-ink);
+}
+.pm-frame .marker-edit .pin-list {
+  flex-wrap: nowrap;
+  max-width: 100%;
+  overflow-x: auto;
+  min-height: 46px;
+  padding: 1px;
+  gap: 6px;
+  scrollbar-width: none;
+}
+.pm-frame .marker-edit .pin-list button {
+  min-width: 44px;
+  height: 44px;
+  outline-offset: -3px;
+  flex-shrink: 0;
+  font-size: 14px;
+  background: var(--pm-paper);
+  border-color: var(--pm-rule);
+  color: var(--pm-ink);
+  font-variant-numeric: tabular-nums;
+}
+.pm-frame .marker-edit .pin-list button[aria-pressed='true'] {
+  color: white;
+  border-color: #176957;
+  background: #176957;
+  font-weight: 600;
+  outline-color: white;
+}
+.pm-frame .marker-edit .map-empty {
+  font-size: 14px;
+  max-width: 28ch;
+  line-height: 1.55;
+  color: var(--pm-dim);
+  padding: 16px 0;
+  align-self: center;
+}
+.pm-frame .marker-edit:has(.map-empty):not(:has(.pin-list)) {
+  align-self: center;
+}
+.pm-frame .marker-edit .map-source {
+  margin: -8px 0 0;
+  text-align: left;
+  color: var(--pm-dim);
+}
+.region-entry {
+  min-width: 0;
+}
+.marker-edit .apply-region {
+  background: var(--pm-paper);
+  border: 1px solid var(--pm-rule);
+  border-radius: 9px;
+  min-height: 40px;
+  padding: 4px 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--pm-brand);
+  font-weight: 550;
+  font-size: 14px;
+  margin-top: 6px;
+}
+.marker-edit .apply-region:hover {
+  background: var(--pm-hover);
+}
+.map-finding-type {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) minmax(85px, 34%);
+}
+.map-finding-type label {
+  justify-content: space-between;
+}
+.pm-frame .map-finding-type input {
+  padding-inline: 8px;
+}
+.pm-frame .marker-edit .remove-finding {
+  justify-self: start;
+  color: var(--pm-danger);
+  font-size: 14px;
+  padding: 0 6px;
+}
+@container diagram (max-width:470px) {
+  .pm-frame .body-chart .chart-split {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .map-controls {
+    gap: 6px;
+  }
+  .pm-frame .body-chart .map-controls .chart-views button {
+    font-size: 13px;
+    min-width: 36px;
+    padding-inline: 3px;
+  }
+  .map-controls .open-atlas {
+    font-size: 0;
+    gap: 0;
+    min-width: 56px;
+    padding: 0 4px;
+  }
+  .map-controls .open-atlas:after {
+    content: '3D';
+    font-size: 14px;
+    margin-left: 6px;
+  }
+  .pm-frame .marking-stage .body-target {
+    width: min(100%, 168px, 22dvh);
+  }
+  .marking-stage {
+    grid-template-columns: 50px minmax(0, 1fr) min(50px, 6cqi);
+    gap: 8px 2px;
+  }
+  .pm-frame .marker-edit .map-empty {
+    display: none;
+  }
+  .pm-frame .marker-edit:has(.map-empty):not(:has(.pin-list)) {
+    display: none;
+  }
+  .pm-frame .marker-edit {
+    gap: 12px;
+  }
+  .pm-frame .marker-edit .apply-region {
+    min-height: 44px;
+  }
+  .pm-frame .map-finding-type input {
+    font-size: 16px;
+    padding-inline: 6px;
+  }
+}
+@container diagram (max-width:300px) {
+  .map-controls .open-atlas svg {
+    display: none;
+  }
+  .map-controls .open-atlas {
+    min-width: 44px;
+  }
+  .map-controls .open-atlas:after {
+    margin-left: 0;
+  }
+  .marking-stage {
+    grid-template-columns: 46px minmax(0, 1fr) min(38px, 3cqi);
+  }
+}
+@media print {
+  :root {
+    --map-ink: #733818;
+    --map-body: #f8f8f8;
+    --map-edge: #61686b;
+    --map-detail: #a1a7aa;
+  }
+}

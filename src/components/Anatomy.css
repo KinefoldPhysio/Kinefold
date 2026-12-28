@@ -115,43 +115,12 @@ body:has(.atlas[open]) .mobile-nav {
 .atlas-info a {
   text-decoration: underline;
 }
-.atlas-layers {
-  margin: 0 16px;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  border-bottom: 1px solid #e4e8ec;
-}
-.atlas-layers button {
-  position: relative;
-  min-width: 0;
-  border-radius: 5px;
-  padding: 0;
-  font-size: 14px;
-  color: #516362;
-}
-.atlas-layers button[aria-pressed='true'] {
-  background: #edf1f4;
-  color: #182e31;
-  border-radius: 8px;
-  font-weight: 600;
-}
-.atlas-layers button:after {
-  position: absolute;
-  inset: auto 10% -1px;
-  content: '';
-  height: 2px;
-  transform: scaleX(0);
-  background: currentColor;
-  transition: transform 0.22s;
-}
-.atlas-layers button[aria-pressed='true']:after {display:none}
 .atlas-stage {
   position: relative;
   flex: 1;
   min-height: 285px;
   overflow: hidden;
-  background: radial-gradient(ellipse at center, #f0f3f5, #fff 74%);
+  background: var(--pm-paper);
 }
 .atlas-stage canvas {
   position: absolute;
@@ -204,8 +173,10 @@ body:has(.atlas[open]) .mobile-nav {
   font-size: 13px;
   padding: 0 6px;
 }
-.atlas button[aria-pressed='true']:not([data-joint]):not(.atlas-layers button) {
-  background: #e8edf0;
+.atlas button[aria-pressed='true']:not([data-joint]),
+.atlas button[aria-expanded='true'] {
+  background: var(--pm-hover);
+  color: var(--pm-brand);
 }
 .atlas-labels {
   position: absolute;
@@ -366,9 +337,6 @@ body:has(.atlas[open]) .mobile-nav {
   .atlas-bottom {
     padding: 11px 13px 15px;
   }
-  .atlas-layers {
-    margin: 0 9px;
-  }
   .atlas header {
     padding: 5px 8px 0 14px;
   }
@@ -378,9 +346,6 @@ body:has(.atlas[open]) .mobile-nav {
   .atlas .atlas-add {
     font-size: 13px;
     padding: 0 10px;
-  }
-  .atlas-layers button {
-    font-size: 13px;
   }
   .atlas-selection span {
     font-size: 12px;
@@ -450,4 +415,167 @@ body:has(.atlas[open]) .mobile-nav {
 }
 :root[data-theme='dark'] .atlas .atlas-exercises {
   border-color: #ffffff30;
+}
+
+.atlas,
+.atlas-info,
+.atlas-tools,
+.atlas-orbit {
+  background: var(--pm-paper);
+  color: var(--pm-ink);
+  border-color: var(--pm-rule);
+}
+.atlas :is(header, .atlas-actions, .atlas-tools, .atlas-orbit) button {
+  color: var(--pm-ink);
+}
+.atlas :is(.atlas-date, .atlas-message, .atlas-selection span) {
+  color: var(--pm-dim);
+}
+.atlas header,
+.atlas-actions {
+  flex-shrink: 0;
+}
+.atlas-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 16px 8px;
+  border-bottom: 1px solid var(--pm-rule);
+}
+.atlas-actions .select-trigger {
+  max-width: 178px;
+  width: auto;
+  flex: 1;
+  min-width: 0;
+  border-radius: 11px;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  padding-inline: 12px;
+  margin-right: auto;
+  border: 1px solid var(--pm-rule);
+  background: var(--pm-paper);
+}
+.atlas-actions .select-trigger span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.atlas-actions .area-toggle {
+  font-weight: 550;
+}
+.atlas-actions .area-toggle svg {
+  width: 17px;
+  height: 17px;
+}
+.atlas-actions button.area-toggle[aria-pressed='true'] {
+  color: var(--pm-brand);
+  background: var(--pm-paper);
+  border: 1px solid var(--pm-brand);
+}
+.atlas .atlas-bottom {
+  border-color: var(--pm-rule);
+  max-height: 47dvh;
+  overflow-y: auto;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+}
+.atlas .atlas-sizing {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  width: 100%;
+  color: var(--pm-dim);
+  font-size: 14px;
+  padding: 0;
+  margin: 0 0 6px;
+}
+.atlas-sizing input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  accent-color: var(--pm-brand);
+  margin: 0;
+  cursor: pointer;
+}
+.atlas-ring {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1.5px white,
+    inset 0 0 0 1px rgb(255 255 255/0.66);
+  background: color-mix(in srgb, currentColor 18%, transparent);
+  border: 2px solid;
+  pointer-events: none;
+  color: #0d5e56;
+}
+.atlas .atlas-tools,
+.atlas .atlas-orbit {
+  border-color: var(--pm-rule);
+  background: var(--pm-paper);
+}
+.atlas :is(.atlas-tools, .atlas-orbit, .atlas-actions, header) button:not(:disabled):hover,
+.atlas .atlas-exercises:hover {
+  background: var(--pm-hover);
+  color: var(--pm-ink);
+}
+.atlas .atlas-readings button {
+  color: var(--pm-ink);
+  border-color: var(--pm-rule);
+}
+.atlas .atlas-readings button:hover {
+  background: var(--pm-hover);
+}
+.atlas .atlas-bottom .atlas-done:hover {
+  background: #105244;
+}
+@media (max-width: 540px) {
+  .atlas-actions {
+    padding-inline: 12px;
+    gap: 4px;
+  }
+  .atlas .atlas-actions .select-trigger {
+    flex: 0 1 132px;
+  }
+  .atlas-actions button.area-toggle {
+    padding-inline: 7px;
+  }
+  .atlas header {
+    padding-top: max(5px, env(safe-area-inset-top));
+  }
+}
+@media (max-width: 350px), (max-height: 540px) and (orientation: landscape) {
+  .atlas-actions .area-toggle span {
+    display: none;
+  }
+  .atlas-actions button.select-trigger {
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .atlas-actions {
+    padding-inline: 6px;
+    gap: 1px;
+  }
+  .atlas .atlas-selection {
+    flex-wrap: wrap;
+  }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  .atlas .atlas-bottom {
+    max-height: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .atlas-ring,
+  .atlas-orbit,
+  .atlas-tools {
+    animation: atlas-fade 0.16s ease-out;
+  }
+}
+@keyframes atlas-fade {
+  from {
+    opacity: 0;
+  }
 }

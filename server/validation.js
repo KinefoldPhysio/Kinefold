@@ -1,3 +1,4 @@
+import { circleLimits } from '../src/lib/anatomy.js'
 import { z } from 'zod'
 import { intakeSchema } from './intake.js'
 
@@ -35,30 +36,45 @@ const percent = z.number().min(0).max(100)
 export const observationsSchema = z.strictObject({
   pins: z
     .array(
-      z.strictObject({
-        view: z.enum(views),
-        shape:z.discriminatedUnion('kind',[
-          z.strictObject({kind:z.literal('circle'),rx:z.number().positive().max(100),ry:z.number().positive().max(100)}),
-          z.strictObject({kind:z.literal('draw'),points:z.array(z.tuple([percent,percent])).min(2).max(200)})
-        ]).optional(),
-        x: percent,
-        y: percent,
-        region: z.string().trim().min(1).max(80),
-        atlas: z
-          .strictObject({
-            version: z.literal(1),
-            id: z.number().int().min(1).max(646),
-            point: z.tuple([
-              z.number().int().min(-3240).max(3240),
-              z.number().int().min(0).max(17150),
-              z.number().int().min(-1060).max(1570),
-            ]),
-          })
-          .optional(),
-        symptom: z.enum(findings),
-        score: z.number().int().min(0).max(10).nullable(),
-        note: z.string().trim().max(500),
-      }).refine(p=>!(p.atlas&&p.shape)),
+      z
+        .strictObject({
+          view: z.enum(views),
+          shape: z
+            .discriminatedUnion('kind', [
+              z.strictObject({
+                kind: z.literal('circle'),
+                rx: z.number().positive().max(100),
+                ry: z.number().positive().max(100),
+              }),
+              z.strictObject({
+                kind: z.literal('draw'),
+                points: z
+                  .array(z.tuple([percent, percent]))
+                  .min(2)
+                  .max(200),
+              }),
+            ])
+            .optional(),
+          x: percent,
+          y: percent,
+          region: z.string().trim().min(1).max(80),
+          atlas: z
+            .strictObject({
+              version: z.literal(1),
+              radius: z.int().min(circleLimits.min).max(circleLimits.max).optional(),
+              id: z.number().int().min(1).max(646),
+              point: z.tuple([
+                z.number().int().min(-3240).max(3240),
+                z.number().int().min(0).max(17150),
+                z.number().int().min(-1060).max(1570),
+              ]),
+            })
+            .optional(),
+          symptom: z.enum(findings),
+          score: z.number().int().min(0).max(10).nullable(),
+          note: z.string().trim().max(500),
+        })
+        .refine((p) => !(p.atlas && p.shape)),
     )
     .max(24),
   measures: z
