@@ -1,5 +1,6 @@
+import SlideGroup from './SelectionMotion'
 import { AnatomyButton } from './Anatomy'
-import { useState, useRef, useLayoutEffect } from 'react'
+import { useState, useRef } from 'react'
 import { Pencil, MapPin, Circle, Undo2, Check, Trash2 } from 'lucide-react'
 import { circleAt, coordinates, regionHint, shapeFor, shiftMark } from '../lib/markings'
 import { diagramRadius } from '../lib/anatomy'
@@ -189,21 +190,6 @@ export default function BodyChart({ onExercise, pins, onChange }) {
   const [view, setView] = useState(pins[0]?.view || views[0])
   const [selected, select] = useState(pins.length ? 0 : -1)
   const active = pins[selected]
-  const tray = useRef(null)
-  useLayoutEffect(() => {
-    const list = tray.current
-    const pin = list?.children[selected]
-    if (pin) {
-      // Scrolling the tray may never move the page or the current field.
-      const overflow = pin.getBoundingClientRect().right - list.getBoundingClientRect().right
-      const offset = pin.getBoundingClientRect().left - list.getBoundingClientRect().left
-      if (overflow > 0 || offset < 0)
-        list.scrollBy({
-          left: overflow > 0 ? overflow : offset,
-          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-        })
-    }
-  }, [selected])
   const [tool, changeTool] = useState('pin')
   const gesture = useRef(null)
   const [history, remember] = useState([])
@@ -320,7 +306,13 @@ export default function BodyChart({ onExercise, pins, onChange }) {
   return (
     <div className="body-chart">
       <div className="map-controls">
-        <div className="chart-views" role="group" aria-label="Patient view">
+        <SlideGroup
+          value={view}
+          variant="map"
+          className="chart-views"
+          role="group"
+          aria-label="Patient view"
+        >
           {views.map((v) => (
             <button
               type="button"
@@ -334,7 +326,7 @@ export default function BodyChart({ onExercise, pins, onChange }) {
               {v}
             </button>
           ))}
-        </div>
+        </SlideGroup>
         <AnatomyButton
           onExercise={onExercise}
           pins={pins}
@@ -345,7 +337,13 @@ export default function BodyChart({ onExercise, pins, onChange }) {
       </div>
       <div className="chart-split">
         <div className="marking-stage">
-          <div className="mark-tools" role="group" aria-label="Map tool">
+          <SlideGroup
+            value={tool}
+            variant="tools"
+            className="mark-tools"
+            role="group"
+            aria-label="Map tool"
+          >
             {tools.map(({ id, label, Icon }) => (
               <button
                 type="button"
@@ -372,7 +370,7 @@ export default function BodyChart({ onExercise, pins, onChange }) {
               <Undo2 size={18} />
               <span>Undo</span>
             </button>
-          </div>
+          </SlideGroup>
           <div className="map-drawing">
             <button
               type="button"
@@ -431,7 +429,13 @@ export default function BodyChart({ onExercise, pins, onChange }) {
         </div>
         <div className="marker-edit">
           {pins.length > 0 && (
-            <div ref={tray} className="pin-list" role="group" aria-label="Marked areas">
+            <SlideGroup
+              value={selected}
+              variant="ring"
+              className="pin-list"
+              role="group"
+              aria-label="Marked areas"
+            >
               {pins.map((p, i) => (
                 <button
                   type="button"
@@ -444,7 +448,7 @@ export default function BodyChart({ onExercise, pins, onChange }) {
                   {i + 1}
                 </button>
               ))}
-            </div>
+            </SlideGroup>
           )}
           {active ? (
             <>

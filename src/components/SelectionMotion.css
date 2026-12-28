@@ -1,0 +1,101 @@
+[data-slide] {
+  position: relative;
+  isolation: isolate;
+}
+[data-slide][data-marked]::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: var(--pick-w);
+  height: var(--pick-h);
+  box-sizing: border-box;
+  transform: translate3d(var(--pick-x), var(--pick-y), 0);
+  z-index: -1;
+  pointer-events: none;
+  background: var(--pm-paper, #fff);
+  box-shadow:
+    inset 0 0 0 1px var(--pm-glass-edge, var(--pm-rule)),
+    var(--pm-glass-depth, 0 1px 3px #23314012);
+  border-radius: var(--pick-radius, 8px);
+}
+[data-slide='segment'] {
+  --pick-radius: 7px;
+}
+[data-slide='tools'] {
+  --pick-radius: 10px;
+}
+[data-slide='map'][data-marked]::before,
+[data-slide='list'][data-marked]::before,
+[data-slide='menu'][data-marked]::before {
+  background: var(--pm-hover, #f2f4f7);
+  box-shadow: none;
+}
+[data-slide='menu'] {
+  --pick-radius: 5px;
+}
+[data-slide='list'] {
+  --pick-radius: 0;
+}
+[data-slide='answers'][data-marked]::before {
+  background: var(--pm-hover);
+  box-shadow: inset 0 0 0 1px var(--pm-glass-edge, var(--pm-rule));
+}
+/* Leave the paint of the real buttons intact until measurement is available.
+   Lazy screen styles can load in any order. */
+[data-slide]:not([data-slide='ring'])[data-marked]
+  > button:is([aria-pressed='true'], [aria-selected='true']),
+[data-slide='menu'][data-marked] .select-option,
+[data-slide='answers'][data-marked] > button[aria-pressed] {
+  background: transparent !important;
+  box-shadow: none !important;
+}
+[data-slide='answers'][data-marked] > button[aria-pressed='true'],
+[data-slide='tools'][data-marked] > button[aria-pressed='true'],
+.rep-filter [data-slide='segment'][data-marked] > button[aria-pressed='true'] {
+  border-color: transparent !important;
+}
+.rep-filter [data-slide='segment'] button {
+  border: 1px solid transparent;
+}
+[data-slide='answers'] button[aria-pressed='true'] {
+  color: var(--pm-ink);
+}
+/* A numeric pain scale must always identify the actual recorded number.
+   Move the outline only, with no intermediate value receiving selection. */
+[data-slide='ring'][data-marked]::before {
+  z-index: 1;
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--pm-brand);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-slide][data-marked]::before {
+    transition-property: transform, width, height;
+    transition-duration: 220ms;
+    transition-timing-function: cubic-bezier(0.2, 0.81, 0.24, 1);
+  }
+  [data-slide='menu'][data-marked]::before,
+  [data-slide='list'][data-marked]::before {
+    transition-duration: 125ms;
+  }
+}
+@media (forced-colors: active) {
+  [data-slide][data-marked]::before {
+    display: none;
+  }
+  [data-slide] :is([aria-selected='true'], [aria-pressed='true'], [data-highlighted]) {
+    outline: 2px solid Highlight;
+    outline-offset: -3px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-slide][data-marked]::before,
+  [data-slide] > button,
+  .select-trigger,
+  .select-option,
+  .select-chevron,
+  .select-content[data-state] {
+    transition: none !important;
+    animation: none !important;
+  }
+}

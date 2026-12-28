@@ -1,3 +1,4 @@
+import { highlightOption, useValueSlide } from './useSelectionMotion'
 import './Select.css'
 import { Children, Fragment, useCallback, useState } from 'react'
 import * as SelectPrimitive from '@radix-ui/react-select'
@@ -20,7 +21,10 @@ export default function Select({
   const attachTrigger = useCallback((node) => {
     setContainer(node?.closest('dialog') || null)
   }, [])
-  const choices = /** @type {import('react').ReactElement<import('react').OptionHTMLAttributes<HTMLOptionElement>>[]} */ (Children.toArray(children))
+  const choices =
+    /** @type {import('react').ReactElement<import('react').OptionHTMLAttributes<HTMLOptionElement>>[]} */ (
+      Children.toArray(children)
+    )
   const options = choices.map((child) => ({
     value: String(child.props.value ?? child.props.children),
     label: child.props.children,
@@ -28,7 +32,11 @@ export default function Select({
   }))
   const placeholder = options.find((option) => option.value === '')?.label || 'Please select'
   const items = options.filter((option) => !required || option.value !== '')
-  const selectedValue = value || (required ? '' : EMPTY)
+  const selectedValue = value === '' || value == null ? (required ? '' : EMPTY) : String(value)
+  const slidingLabel = useValueSlide(
+    selectedValue,
+    options.findIndex((o) => (o.value || EMPTY) === selectedValue),
+  )
   return (
     <SelectPrimitive.Root
       value={selectedValue}
@@ -37,8 +45,14 @@ export default function Select({
       disabled={disabled || !items.length}
       name={name}
     >
-      <SelectPrimitive.Trigger ref={attachTrigger} id={id} aria-label={label} aria-describedby={description} className="select-trigger">
-        <SelectPrimitive.Value placeholder={placeholder} />
+      <SelectPrimitive.Trigger
+        ref={attachTrigger}
+        id={id}
+        aria-label={label}
+        aria-describedby={description}
+        className="select-trigger"
+      >
+        <SelectPrimitive.Value ref={slidingLabel} placeholder={placeholder} />
         <SelectPrimitive.Icon className="select-chevron">
           <ChevronDown size={17} />
         </SelectPrimitive.Icon>
@@ -58,7 +72,11 @@ export default function Select({
           <SelectPrimitive.ScrollUpButton className="select-scroll">
             <ChevronUp size={16} />
           </SelectPrimitive.ScrollUpButton>
-          <SelectPrimitive.Viewport className="select-viewport">
+          <SelectPrimitive.Viewport
+            className="select-viewport"
+            data-slide="menu"
+            onFocusCapture={highlightOption}
+          >
             {items.map((option, index) => (
               <Fragment key={option.value || EMPTY}>
                 {index > 0 && <SelectPrimitive.Separator className="select-separator" />}

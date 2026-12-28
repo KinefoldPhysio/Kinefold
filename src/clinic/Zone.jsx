@@ -1,3 +1,4 @@
+import {useValueSlide} from '../components/useSelectionMotion'
 import {useId,useState} from 'react'
 import {Check, ChevronDown, Globe2} from 'lucide-react'
 import {Dialog} from '../components/UI'
@@ -46,13 +47,14 @@ function ZoneList({value,close,choose}){
 export default function Zone({value,onChange}){
  const id=useId()
  const [open,toggle]=useState(false)
+ const slidingLabel=useValueSlide(value)
  const close=()=>toggle(false)
  const choose=zone=>{if(zone!==value)onChange(zone);close()}
  return <>
   <div className="field">
    <label htmlFor={id}>Clinic time zone</label>
    <button type="button" id={id} className="select-trigger zone-trigger" aria-haspopup="dialog" aria-expanded={open} onClick={()=>toggle(true)}>
-    <Globe2 size={16}/><span>{display(value)}</span><ChevronDown size={17}/>
+    <Globe2 size={16}/><span ref={slidingLabel}>{display(value)}</span><ChevronDown size={17}/>
    </button>
   </div>
   {open&&<ZoneList value={value} close={close} choose={choose}/>}

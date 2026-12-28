@@ -1,3 +1,4 @@
+import SlideGroup from '../components/SelectionMotion'
 import {useState} from 'react'
 import {ArrowLeft,Phone,MessageSquare,UserRound,ChevronDown,Check,Plus,CalendarClock,CalendarX2,MessageCircleMore,ShieldCheck,ArrowUpRight,Send} from 'lucide-react'
 import {api} from '../lib/api'
@@ -61,7 +62,7 @@ function Pending({request:r,item,canDecide}){
  {move&&<>
  {r.selected&&<p><small>Patient preference</small><br/>{label(r.selected)}</p>}
  {!!r.options.length&&<div className="time-offers"><small>Suggested alternatives · {practice.zone}</small>
- <div className="actions">{r.options.map(s=><button type="button" aria-pressed={!!same(chosen,s)} key={s.day+s.time} onClick={()=>pick(s)}>{label(s)}</button>)}</div></div>}
+ <SlideGroup className="actions" value={chosen} variant="ring">{r.options.map(s=><button type="button" aria-pressed={!!same(chosen,s)} key={s.day+s.time} onClick={()=>pick(s)}>{label(s)}</button>)}</SlideGroup></div>}
  {item&&<details className="thread-other" open={r.options.length===0||undefined}>
  <summary>Check another time <ChevronDown size={16}/></summary>
  <div className="stack">

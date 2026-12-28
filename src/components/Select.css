@@ -119,8 +119,8 @@
   align-items: center;
   justify-content: center;
   height: 27px;
-  background: #fff;
-  color: #5a7867;
+  background: var(--pm-paper,#fff);
+  color: var(--pm-dim,#5a7867);
 }
 @keyframes select-open {
   from {

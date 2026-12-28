@@ -1,3 +1,4 @@
+import SlideGroup from '../components/SelectionMotion'
 import {useId,useState} from 'react'
 import {Search,X} from 'lucide-react'
 import {patientMatcher} from '../lib/practice'
@@ -28,9 +29,9 @@ export default function PatientPicker({people,value=null,onChange,locked=false,l
  {who?<div className="patient-picked" role="group" aria-labelledby={id+'-label'}><span className="row-detail"><strong>{who.name}</strong><small>{who.phone||'No phone recorded'}</small></span>
  {!locked&&<IconButton label="Change patient" onClick={()=>{choose(null);requestAnimationFrame(()=>document.getElementById(id)?.focus())}}><X size={17}/></IconButton>}</div>:
  <><div className="pm-query"><Search size={15}/><input className="pm-search" autoComplete="off" value={query} type="search" role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls={open?id+'-list':undefined} aria-activedescendant={open&&choices[selected]?id+'-'+selected:undefined} required={required} id={id} disabled={locked} onKeyDown={handle} onClick={()=>toggle(true)} onFocus={()=>toggle(true)} placeholder="Search by name or phone" onChange={e=>{set(e.target.value);highlight(0);toggle(true)}}/></div>
- {open&&<div className="lookup-list"><div id={id+'-list'} role="listbox" aria-label="Matching patients">
+ {open&&<div className="lookup-list"><SlideGroup value={selected} variant="list" id={id+'-list'} role="listbox" aria-label="Matching patients">
  {choices.map((p,i)=><button type="button" id={id+'-'+i} key={p.id} tabIndex={-1} role="option" aria-selected={i===selected} onMouseDown={e=>e.preventDefault()} onClick={()=>choose(p)}><span>{p.name}</span><small>{p.phone||'No phone'}</small></button>)}
- </div>{!choices.length&&<p role="status">No matches. Check the phone or register the patient first.</p>}
+ </SlideGroup>{!choices.length&&<p role="status">No matches. Check the phone or register the patient first.</p>}
  </div>}</>}
  </div>
 }

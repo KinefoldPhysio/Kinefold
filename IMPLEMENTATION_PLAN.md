@@ -176,3 +176,8 @@ Preserve the active screen until its lazy route is ready using React's [transiti
 
 Check all 150 exercise IDs including the seven original movements. Use public publisher information and YouTube availability to shortlist examples. Match starting position, support, equipment and movement against the original cue. Make variations visible, require a professional choice before sharing, keep library illustrations usable without a network and avoid automatic contact with YouTube. Never request third-party thumbnails or embeds while viewing charts. Preserve existing programs and custom clinician links. Export the inventory with the movement, clinician's own cue, public video URL, source and review notes. Provide a repeatable check of the public metadata independently of authenticated workflows.
 
+
+### M9m.2 · Sliding selections
+
+Keep the existing Radix selects, keyboard controls and native date/time pickers. Animate a new value in the same trigger on selection, including the clinic time zone. Move a single indicator inside each mutually exclusive group, measuring the actual target for unequal labels, horizontal scrolling, wrapped rows and vertical map controls. Keep independent toggles independent. Preferences for reduced motion and forced colors take precedence. Check on phone, tablet, desktop and WebKit, covering quick reversals, keyboard changes, overflow and resize. No patient text or form input is copied for an animation.
+

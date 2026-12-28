@@ -1,3 +1,4 @@
+import SlideGroup from './SelectionMotion'
 import Loading, { RefreshIndicator } from './Loading'
 import { native, shareTemplate } from '../platform/runtime'
 import { useEffect, useRef, useState } from 'react'
@@ -72,13 +73,7 @@ export function IntakeSettings({ onDirty,template,afterPublish }) {
   const fileInput = useRef(null)
   const [aiResponse, setAiResponse] = useState('')
   const [previewSource, setPreviewSource] = useState('file')
-  const tabBar = useRef(null)
   const currentId = tabs.some((tab) => tab.id === activeId) ? activeId : tabs[0]?.id
-  useEffect(() => {
-    tabBar.current
-      ?.querySelector('[aria-pressed="true"]')
-      ?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-  }, [currentId])
   async function load(){
    if(dirty&&!confirm('Reload and lose your draft changes?'))return
    setBusy(true)
@@ -321,10 +316,9 @@ export function IntakeSettings({ onDirty,template,afterPublish }) {
         </p>
       )}
       <fieldset hidden={!loaded} disabled={busy || !loaded} className="intake-editor">
-        <div
+        <SlideGroup value={currentId} variant="answers" role="group"
           className="intake-tabs intake-template-tabs"
           aria-label="Assessment template tabs"
-          ref={tabBar}
         >
           {tabs.map((tab) => (
             <button
@@ -345,7 +339,7 @@ export function IntakeSettings({ onDirty,template,afterPublish }) {
           >
             <Plus size={15} /> Add tab
           </button>
-        </div>
+        </SlideGroup>
         <p className="intake-save-hint">Switching tabs saves the draft. Publishing changes future forms only.</p>
         {tabs.map(
           (tab, index) =>
@@ -796,7 +790,7 @@ export function PatientIntakeForm({ draft, update, children, sessions = [] }) {
            <div className="actions"><input className="pm-search" aria-label="Patient-specific question" placeholder="Question for this patient only" maxLength={240} value={extra} onChange={e=>setExtra(e.target.value)}/><button type="button" className="button secondary" disabled={!extra.trim()} onClick={supplement}>Add question</button></div>
           </details>}
           {assessmentTabs.length > 0 && (
-            <div
+            <SlideGroup value={activeAssessment} variant="answers" role="group"
               className="intake-tabs patient-assessment-tabs"
               aria-label="Patient assessment tabs"
             >
@@ -811,7 +805,7 @@ export function PatientIntakeForm({ draft, update, children, sessions = [] }) {
                   {tab.title}
                 </button>
               ))}
-            </div>
+            </SlideGroup>
           )}
           {assessmentTabs.map((tab) => (
             <section

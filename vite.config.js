@@ -8,7 +8,7 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const sandbox=['sandbox','usb'].includes(mode)
   const {supabaseUrl,publishableKey,apiUrl}=clientConfig(env,{sandbox,local:['development','authqa'].includes(mode)})
-  const handoutOrigin=!sandbox&&env.VITE_APP_URL?origin(env.VITE_APP_URL,'VITE_APP_URL'):'' 
+  const handoutOrigin=!sandbox&&env.VITE_APP_URL?origin(env.VITE_APP_URL,'VITE_APP_URL'):''
   return {
     css: { postcss: { plugins: [themeTokens()] } },
     envPrefix: 'PUBLIC_PLATFORM_UNUSED_',

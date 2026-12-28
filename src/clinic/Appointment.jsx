@@ -1,3 +1,4 @@
+import SlideGroup from '../components/SelectionMotion'
 import {useState} from 'react'
 import {CalendarDays,ChevronDown,CalendarClock,ArrowUpRight,Phone} from 'lucide-react'
 import {recordLink} from '../lib/visits'
@@ -26,8 +27,8 @@ export function Available({form,except,pick}){
  const [all,expand]=useState(false)
  return valid?<div className="slot-options">
  <Result state={state} label="Checking availability">{slots=>slots.length?<><small>Available starts · {practice.zone}</small>
- <div className="actions">{slots.slice(0,all?slots.length:5).map(t=><button type="button" key={t.time} aria-pressed={t.time===form.time} onClick={()=>pick(t.time)}>{ampm(t.time)}</button>)}
- {slots.length>5&&<button type="button" onClick={()=>expand(!all)}>{all?'Fewer times':'More times'}</button>}</div></>:<small>No remaining openings on this day. Try another date.</small>}</Result>
+ <SlideGroup className="actions" value={form.time} variant="ring">{slots.slice(0,all?slots.length:5).map(t=><button type="button" key={t.time} aria-pressed={t.time===form.time} onClick={()=>pick(t.time)}>{ampm(t.time)}</button>)}
+ {slots.length>5&&<button type="button" onClick={()=>expand(!all)}>{all?'Fewer times':'More times'}</button>}</SlideGroup></>:<small>No remaining openings on this day. Try another date.</small>}</Result>
  </div>:null
 }
 function ScheduleForm({item,close,onDone,rooms,people}){

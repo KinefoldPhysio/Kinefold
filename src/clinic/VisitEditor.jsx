@@ -1,3 +1,4 @@
+import SlideGroup from '../components/SelectionMotion'
 import {useState} from 'react'
 import {ArrowLeft,ChevronDown,ClipboardCopy,ClipboardCheck,FilePenLine} from 'lucide-react'
 import {Dialog,Field} from '../components/UI'
@@ -45,7 +46,7 @@ function Context({patient,previous}){
 function Pain({value,change}){
  return <div className="pain-input" role="group" aria-label="Pain score">
  <div className="actions"><strong>Pain score</strong><small>{value==null?'Not recorded':value+' / 10'}</small>{value!=null&&<button className="text-link" type="button" onClick={()=>change(null)}>Clear</button>}</div>
- <div>{Array.from({length:11},(_,n)=><button aria-label={'Pain '+n+' out of 10'} type="button" key={n} aria-pressed={value===n} onClick={()=>change(n)}>{n}</button>)}</div>
+ <SlideGroup variant="ring" value={value}>{Array.from({length:11},(_,n)=><button aria-label={'Pain '+n+' out of 10'} type="button" key={n} aria-pressed={value===n} onClick={()=>change(n)}>{n}</button>)}</SlideGroup>
  <div><small>No pain</small><small>Worst pain</small></div>
  </div>
 }

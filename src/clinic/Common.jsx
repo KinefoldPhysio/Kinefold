@@ -1,3 +1,4 @@
+import SlideGroup from '../components/SelectionMotion'
 import {ChevronRight,AlertCircle} from 'lucide-react'
 import Loading from '../components/Loading'
 export function PageTitle({children,description=null,actions=null}){
@@ -11,7 +12,9 @@ export function Result({state,label,children}){
  return <><Warning {...state}/>{children(state.value)}</>
 }
 export function Choice({items,value,onChange,label,guideTarget=false}){
- return <div className="choice" role="group" aria-label={label} data-guide-anchor={guideTarget||undefined} tabIndex={guideTarget?-1:undefined}>{items.map(([key,title])=><button key={key} type="button" aria-pressed={value===key} onClick={e=>{onChange(key);e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'})}}>{title}</button>)}</div>
+ return <SlideGroup className="choice" value={value} role="group" aria-label={label} data-guide-anchor={guideTarget||undefined} tabIndex={guideTarget?-1:undefined}>
+ {items.map(([key,title])=><button key={key} type="button" aria-pressed={value===key} onClick={()=>onChange(key)}>{title}</button>)}
+ </SlideGroup>
 }
 export function Row({icon:Icon=null,title,sub=null,children=null,onClick=null,href=null}){
  const T=href?'a':onClick?'button':'div'
