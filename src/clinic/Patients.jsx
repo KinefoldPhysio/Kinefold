@@ -88,7 +88,7 @@ function Directory({data}){
  return <div className="stack">
  <PageTitle description={rights.desk?'Registration, contact details and care assignments.':'Patients assigned to your care.'} actions={member.job!=='junior'&&<a className="button primary" href="#/patients/new"><Plus size={17}/>New patient</a>}>Patients</PageTitle>
  <div className="directory-tools">
- <div className="pm-query"><Search size={17}/><input type="search" className="pm-search" aria-label="Search patients" placeholder={rights.clinical?'Name, phone or diagnosis':'Name or phone number'} value={q} onChange={e=>search({...searchState,q:e.target.value})}/></div>
+ <div className="pm-query" data-guide-anchor tabIndex={-1}><Search size={17}/><input type="search" className="pm-search" aria-label="Search patients" placeholder={rights.clinical?'Name, phone or diagnosis':'Name or phone number'} value={q} onChange={e=>search({...searchState,q:e.target.value})}/></div>
  <Choice label="Patient status" value={archived} onChange={archived=>search({...searchState,archived})} items={[['active','Active'],['archive','Archived']]}/>
  {rights.clinical&&<Field label="View"><Select value={sort} onChange={e=>search({...searchState,sort:e.target.value})}><option value="name">Name</option><option value="latest">Most recent</option><option value="new">No visits</option>{rights.payments&&<option value="pending">Unpaid visits</option>}</Select></Field>}
  </div>
@@ -114,6 +114,17 @@ function History({p,close}){
  <summary>Replaced {new Date(v.replaced_at).toLocaleString()} <ChevronDown size={16}/></summary>
  <Details p={v.content}/><IntakeProfile patient={v.content}/>
  </details>):<p>Editing clinical information keeps a copy of the previous version here.</p>}</Result></Dialog>
+}
+// A missing legacy payment status is not evidence that the patient owes money.
+function BalanceLabel({balance,unpriced=0}){
+ const unconfirmed=balance.pending.reduce((sum,s)=>sum+(s.payment_received==null?balanceDue(s):0),0)
+ const remaining=balance.pendingTotal-unconfirmed
+ const lines=[
+   remaining>0&&usd(remaining)+' pending',
+   unconfirmed>0&&usd(unconfirmed)+' to confirm',
+   unpriced>0&&unpriced+(unpriced===1?' unpriced visit':' unpriced visits')
+ ].filter(Boolean)
+ return <span><strong>{lines[0]}</strong>{lines.length>1&&<small>{lines.slice(1).join(' · ')}</small>}</span>
 }
 function Upcoming({booking,zone}){
  const {now}=usePractice()
@@ -150,7 +161,7 @@ function Profile({p,data}){
  const sessions=data.sessions.filter(s=>s.patient_id===p.id&&s.status!=='draft')
  const last=patientProgress(sessions).chronological.at(-1)
  const paymentState=useResource(rights.payments?'/payments?patient_id='+p.id:null,ctx.revision)
- const balances=paymentState.value?.charges||sessions
+ const balances=rights.payments?(paymentState.value?.charges||sessions):[]
  const balance=paymentSummary(balances)
  const edit=()=>go(recordPath(p)+'/edit')
  const remove=rights.remove&&p.practitioner===member.id
@@ -187,7 +198,7 @@ function Profile({p,data}){
   {(data.upcoming||balance.pendingTotal>0||!!paymentState.value?.unpriced.length)&&<div className="sheet profile-timing">
    {data.upcoming&&<Upcoming booking={data.upcoming} zone={ctx.practice.zone}/>}
    {(balance.pendingTotal>0||!!paymentState.value?.unpriced.length)&&<details className="patient-balance">
-    <summary><Wallet size={18}/><span>{[balance.pendingTotal>0?usd(balance.pendingTotal)+' pending or unconfirmed':'',paymentState.value?.unpriced.length?paymentState.value.unpriced.length+' unpriced':''].filter(Boolean).join(' · ')}</span><ChevronDown size={17}/></summary>
+    <summary><Wallet size={18}/><BalanceLabel balance={balance} unpriced={paymentState.value?.unpriced.length}/><ChevronDown size={17}/></summary>
     {balance.pending.map(s=><a key={s.id} className="pm-row" href={'#/payments/patient/'+p.id}>{formatDate(s.service_date||s.session_date)} · {usd(balanceDue(s))} · {paymentLabel(s)}</a>)}
     {!!paymentState.value?.unpriced.length&&<a className="back-action" href={'#/payments/patient/'+p.id}>Review unpriced visits <ChevronRight size={16}/></a>}
    </details>}

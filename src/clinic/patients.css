@@ -170,3 +170,7 @@
  .profile-contact a,.profile-contact a:last-child,.profile-header .actions .button{font-size:13px;gap:4px}
 }
 
+.patient-space .patient-balance summary{padding-block:9px}
+.patient-space .patient-balance summary :is(strong,small){display:block;line-height:1.4}
+.patient-space .patient-balance summary strong{font-weight:560;letter-spacing:-.01em;font-size:14px}
+

@@ -247,7 +247,7 @@ export default function Calendar(){
  const days=calendarDates(day,view)
  const state=useResource('/calendar?from='+days[0]+'&to='+days.at(-1),revision)
  return <div className="stack calendar-page">
- <PageTitle actions={<button className="button primary" onClick={()=>add({day})}><CalendarPlus size={17}/>Appointment</button>}>Calendar</PageTitle>
+ <PageTitle actions={<button className="button primary" data-guide-anchor onClick={()=>add({day})}><CalendarPlus size={17}/>Appointment</button>}>Calendar</PageTitle>
  <div className="calendar-bar">
  <div className="planner-period"><IconButton label="Previous period" onClick={()=>change(movePeriod(day,view,-1))}><ChevronLeft size={18}/></IconButton>
  <label className="date-label"><CalendarDays size={17}/>{dateText(day,view)}<input type="date" aria-label="Go to date" min="1900-01-01" max="2199-12-31" value={day} onChange={e=>{if(e.target.validity.valid&&e.target.value)change(e.target.value)}}/></label>

@@ -14,6 +14,8 @@ test('patient workspace brings the latest plan, chart and next booking together'
  await nav(page,'patients/'+p.id)
  await expect(page.getByText('Next session reminder')).toBeVisible()
  await expect(page.getByText(/45.00 pending/)).toBeVisible()
+ await expect(page.locator('.patient-balance summary')).not.toContainText('unconfirmed')
+ await expect(page.locator('.patient-balance summary')).toContainText('2 unpriced visits')
  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}))
  await snapshot(page,info,'profile')
  await page.getByRole('link',{name:/Next appointment/}).click()

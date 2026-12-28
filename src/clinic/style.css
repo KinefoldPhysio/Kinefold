@@ -19,7 +19,7 @@ body{background:var(--pm-base);color:var(--pm-ink)}
 :where(.pm-frame,.entry-screen) :is(input,select,textarea){font-size:15px}
 :where(.pm-frame,.entry-screen) .field>label{font-size:14px;font-weight:500;color:var(--pm-ink)}
 :where(.pm-frame,.entry-screen) input[type=checkbox]{accent-color:#176957;width:18px;height:18px;flex:none;margin:0}
-:where(.pm-frame,.entry-screen) .text-link{color:var(--pm-brand);font-size:14px}
+:where(.pm-frame,.entry-screen) .text-link{color:var(--pm-brand);font-size:14px;background:none;min-height:36px}
 :where(.pm-frame,.entry-screen) .field :is(input,textarea,select){border-color:var(--pm-rule);border-radius:9px;background:var(--pm-paper);color:var(--pm-ink)}
 :where(.pm-frame,.entry-screen) .field select{width:100%;min-height:44px;padding-inline:10px}
 :is(.pm-grid,.stack)>*{min-width:0}

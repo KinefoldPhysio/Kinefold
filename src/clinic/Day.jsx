@@ -1,4 +1,5 @@
 import {useState} from 'react'
+import {GuideInvite} from './Guide'
 import {stockStatus} from '../lib/operations'
 import {PackageOpen,ReceiptText,Banknote,MessageSquare,CalendarClock,CalendarPlus,Plus,UserPlus,ChevronRight,CalendarDays,Clock3,CheckCheck,FileClock,ArrowUpRight,CalendarCheck2} from 'lucide-react'
 import {formatDate,dateKey} from '../lib/dates'
@@ -61,6 +62,7 @@ function Agenda({data,records}){
  const actions=<><button className="button primary" onClick={book}><CalendarPlus size={17}/>Appointment</button>{member.job!=='junior'&&<a className="button secondary" href="#/patients/new"><UserPlus size={17}/>New patient</a>}</>
  return <div className="stack day-screen">
  <PageTitle description={formatDate(data.today,{weekday:'long',year:'numeric'})+' · '+practice.zone} actions={actions}>My Day</PageTitle>
+ <GuideInvite/>
  <div className="day-spread">
  <div className="stack">
  <div className="sheet day-schedule">
@@ -77,7 +79,7 @@ function Agenda({data,records}){
  {patient&&canRead(patient,ctx)&&<section className="sheet stack upcoming-preview"><div className="day-header"><div><small>Up next · {ampm(timeOf(next.starts_at,practice.zone))}</small><h2>{patient.name}</h2></div><button className="button secondary" onClick={()=>open(next)}>Prepare <ArrowUpRight size={16}/></button></div><ClinicalPreview person={patient} item={next}/></section>}
  </div>
  <aside className="stack">
- <section className="sheet day-tasks">
+ <section className="sheet day-tasks" data-guide-anchor tabIndex={-1}>
  <h2>Needs attention</h2>
  {!total&&<div className="quiet-state"><CheckCheck size={19}/>Nothing pending right now.</div>}
  <Group title="Review appointment changes" icon={CalendarClock} items={changes} initial>{changes.map(r=><Row key={r.id} title={people.get(r.patient_id)?.name} sub={(r.kind==='cancel'?'Cancellation':'Reschedule')+' · '+formatDate(dateKey(r.previous_start,practice.zone),{month:'short'})} href={'#/messages/'+r.patient_id}><small>Review</small></Row>)}</Group>

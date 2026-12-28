@@ -3,7 +3,7 @@ import './PageMotion.css'
 
 // Inside Suspense so that a slow chunk animates when its page actually appears.
 // Keep the shell and all React state mounted. Only the main content moves.
-export default function PageMotion({ main, route, tabIndex }) {
+export default function PageMotion({ main, route, tabIndex, guided = false }) {
   const previous = useRef(null)
   const listScroll = useRef(0)
   useLayoutEffect(() => {
@@ -17,7 +17,7 @@ export default function PageMotion({ main, route, tabIndex }) {
     const direction = sameTab
       ? Math.sign(depth)
       : Math.sign(tabIndex - (from?.tabIndex ?? tabIndex))
-    if (from) {
+    if (from && !guided) {
       const returning = route === '/patients' && sameTab
       window.scrollTo({ top: returning ? listScroll.current : 0, behavior: 'instant' })
     }
@@ -38,6 +38,6 @@ export default function PageMotion({ main, route, tabIndex }) {
       animation?.cancel()
       if (route === '/patients') listScroll.current = window.scrollY
     }
-  }, [route, tabIndex, main])
+  }, [route, tabIndex, main, guided])
   return null
 }

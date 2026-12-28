@@ -1,4 +1,4 @@
-import {Component,lazy,Suspense,useEffect,useState} from 'react'
+import {Component,lazy,Suspense,useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {CloudOff} from 'lucide-react'
 import {supabase,signOutDevice,needsAuthenticator} from './lib/supabase'
 import {BootScreen} from './components/Loading'
@@ -13,6 +13,19 @@ class Fallback extends Component {
  state={failed:false}
  static getDerivedStateFromError(){return {failed:true}}
  render(){return this.state.failed?<div className="access-page"><Brand/><Empty title="Unable to open this page" action={<button className="button primary" onClick={()=>location.reload()}>Reload</button>}>Check the connection and reload your workspace.</Empty></div>:this.props.children}
+}
+function OfflineStatus(){
+ const banner=useRef(null)
+ useLayoutEffect(()=>{
+   const el=banner.current
+   const root=document.documentElement
+   const measure=()=>root.style.setProperty('--pm-network-height',el.offsetHeight+'px')
+   const observer=new ResizeObserver(measure)
+   measure()
+   observer.observe(el)
+   return ()=>{observer.disconnect();root.style.removeProperty('--pm-network-height')}
+ },[])
+ return <div className="network-status" ref={banner} role="status"><CloudOff size={17} aria-hidden="true"/>Offline · Reconnect before saving changes</div>
 }
 function Account(){
  const [session,setSession]=useState(undefined)
@@ -45,7 +58,7 @@ function Account(){
  if(!supabase)return <div className="access-page"><Brand/><Empty title="Set up your practice">Connect Supabase Auth and the Express server using README.md. For local evaluation with synthetic data use npm run local.</Empty></div>
  if(session===undefined)return <BootScreen/>
  return <>
- {!online&&!usbReview&&<div className="network-status" role="status"><CloudOff size={17} aria-hidden="true"/>Offline · Reconnect before saving changes</div>}
+ {!online&&!usbReview&&<OfflineStatus/>}
  {session&&challenge?<Authenticator/>:session?<Workspace key={session.user.id} auth={session}/>:<SignIn expired={expired}/>}
  </>
 }

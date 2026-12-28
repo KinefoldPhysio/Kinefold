@@ -133,7 +133,7 @@ function Register({patients,charges,unpriced,scope}){
  {dated&&<div className="entry-links"><span className="hint">{dayLabel(start)} – {dayLabel(end)}{actor?' · '+(byId.get(actor)?.name||'Selected clinician'):''}</span><a className="text-link" href="#/payments">Clear filters</a></div>}
  <div className="register-tools">
  {!scope&&<input className="pm-search" placeholder="Search by name or phone" aria-label="Search payments" value={needle} onChange={e=>search(e.target.value)} type="search"/>}
- <Choice label="Payment view" items={[['all','All'],['pending','Outstanding'+(pending.length?' '+pending.length:'')],['new','Unpriced'],['paid','Paid']]} value={tab} onChange={select}/>
+ <Choice guideTarget label="Payment view" items={[['all','All'],['pending','Outstanding'+(pending.length?' '+pending.length:'')],['new','Unpriced'],['paid','Paid']]} value={tab} onChange={select}/>
  </div>
  <div className="sheet rows ledger">
  {!!visible.length&&<div className="register-row register-labels"><small>Patient and service</small><small>Service date</small><small>Status</small><small>Amount</small></div>}

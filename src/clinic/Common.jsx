@@ -10,8 +10,8 @@ export function Result({state,label,children}){
  if(!state.value)return state.error?<Warning {...state}/>:<Loading label={label}/>
  return <><Warning {...state}/>{children(state.value)}</>
 }
-export function Choice({items,value,onChange,label}){
- return <div className="choice" role="group" aria-label={label}>{items.map(([key,title])=><button key={key} type="button" aria-pressed={value===key} onClick={e=>{onChange(key);e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'})}}>{title}</button>)}</div>
+export function Choice({items,value,onChange,label,guideTarget=false}){
+ return <div className="choice" role="group" aria-label={label} data-guide-anchor={guideTarget||undefined} tabIndex={guideTarget?-1:undefined}>{items.map(([key,title])=><button key={key} type="button" aria-pressed={value===key} onClick={e=>{onChange(key);e.currentTarget.scrollIntoView({block:'nearest',inline:'nearest'})}}>{title}</button>)}</div>
 }
 export function Row({icon:Icon=null,title,sub=null,children=null,onClick=null,href=null}){
  const T=href?'a':onClick?'button':'div'

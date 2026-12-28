@@ -86,7 +86,7 @@ function VisitList({patients,sessions}){
  {dated&&<div className="entry-links"><span className="hint">{dayLabel(start)} – {dayLabel(end)}{actor?' · '+(ctx.team.find(m=>m.id===actor)?.name||'Selected clinician'):''}</span><a className="text-link" href="#/visits">Clear filters</a></div>}
  <div className="directory-tools">
  <input className="pm-search" type="search" placeholder="Search patients" aria-label="Search visit notes by patient" value={q} onChange={e=>search(e.target.value)}/>
- <Choice items={[['all','All notes'],['missing','Missing'],['draft','Drafts'],['complete','Complete']]} label="Documentation" value={scope} onChange={set}/>
+ <Choice items={[['all','All notes'],['missing','Missing'],['draft','Drafts'],['complete','Complete']]} guideTarget label="Documentation" value={scope} onChange={set}/>
  </div>
  <Result state={docs} label="Matching visits to notes">{items=>{
   const missing=items.filter(a=>within(a,dateKey(a.starts_at,ctx.practice.zone))&&a.note_status==='missing'&&byId.has(a.patient_id))

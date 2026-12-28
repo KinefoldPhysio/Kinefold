@@ -10,7 +10,6 @@ import {SyncAppointment} from './Google'
 import PatientPicker from './PatientPicker'
 import {Choice,Warning,Result,Submit} from './Common'
 import {usePractice,useAction,useGuard,useResource} from './context'
-import './booking.css'
 
 export function Status({status}){
  return <span className={'appt-status flag-'+status}><i/>{statusLabels[status]||status}</span>

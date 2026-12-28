@@ -1,0 +1,174 @@
+.pm-help,.guide-invite,.guide-begin,.guide-index button,.guide-dialog-end,.guide-title button,.guide-buttons,.guide-steps{
+ display:flex;align-items:center
+}
+.pm-help{
+ gap:7px;min-height:40px;justify-content:center;padding-inline:7px;color:var(--pm-dim);font-size:14px;font-weight:500;
+ background:none;border-radius:10px;flex-shrink:0
+}
+.pm-help:hover,.guide-index button:hover,.guide-steps:hover{background:var(--pm-hover);color:var(--pm-brand)}
+.guide-count{font-size:12px;color:var(--pm-brand);font-variant-numeric:tabular-nums;font-weight:600}
+.guide-invite{
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:12px;
+ padding:10px 6px 10px 20px;min-width:0;
+ border:1px solid var(--pm-rule);border-radius:14px;
+ background:var(--pm-paper);
+}
+.guide-invite>svg{color:var(--pm-brand)}
+.guide-invite strong{font-weight:580;font-size:15px;display:block}
+.guide-invite small{display:block}
+.guide-begin,.guide-steps{gap:7px;background:transparent;min-height:44px;color:var(--pm-brand);font-weight:550;padding:0 6px;border-radius:8px}
+.guide-invite .icon-button,.guide-live .icon-button,.pm-frame .pm-help{width:auto;min-width:44px;min-height:44px}
+.guide-invite .icon-button,.guide-live .icon-button{color:var(--pm-dim)}
+.pm-frame .guide-dialog{width:min(94vw,485px)}
+.guide-dialog .choice{width:100%;margin-bottom:22px}
+.guide-dialog .choice button{flex:1;min-height:38px}
+.guide-dialog .guide-intro h3{font-size:17px;letter-spacing:-.025em}
+.guide-intro p{font-size:14px;line-height:1.5;color:var(--pm-dim);margin:4px 0 14px}
+.guide-index{border-top:1px solid var(--pm-rule);border-bottom:1px solid var(--pm-rule)}
+.guide-index button{
+ width:100%;text-align:left;background:none;color:var(--pm-ink);font-size:15px;gap:12px;min-height:51px;
+ padding:11px 3px;font-weight:510;outline-offset:0
+}
+.guide-index button+button{border-top:1px solid var(--pm-rule)}
+.guide-number{color:var(--pm-dim);font-variant-numeric:tabular-nums;font-size:13px;min-width:18px;text-align:center}
+.guide-index button[aria-current],.guide-index button[aria-current] .guide-number{font-weight:620;color:var(--pm-brand)}
+.guide-index button svg{margin-left:auto;flex-shrink:0;color:var(--pm-dim)}
+.guide-index small{display:block;font-weight:400;margin-top:3px}
+.guide-dialog-end{justify-content:flex-end;gap:14px;padding-top:20px}
+.guide-dialog-end .text-link{margin-right:auto;min-height:44px;padding-inline:0;background:none}
+
+.pm-frame .guide-dialog[open]{
+ display:flex;flex-direction:column;overflow:hidden;
+ height:min(666px,calc(100dvh - 48px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))
+}
+.guide-dialog .dialog-header,.guide-dialog .choice,.guide-dialog-end{flex-shrink:0}
+.guide-contents{flex:1 1 0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:6px}
+.guide-contents button:focus-visible{outline-offset:-3px;border-radius:4px}
+.guide-dialog-end{padding-top:14px}
+.guide-index button:hover svg{color:var(--pm-brand)}
+.pm-frame .guide-live .guide-locate{
+ display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
+ font-size:14px;font-weight:540;white-space:nowrap;padding-inline:10px;border-radius:10px
+}
+.guide-locate:disabled,.guide-buttons .icon-button:disabled{opacity:.38;cursor:default}
+.pm-frame .guide-focus:focus{outline:2px solid var(--pm-brand);outline-offset:3px}
+.pm-frame :is(.sheet,.choice).guide-focus:focus{outline-offset:-2px}
+.guide-live{
+ position:sticky;top:var(--pm-sticky-top);z-index:13;background:var(--pm-paper);
+ border-bottom:1px solid var(--pm-glass-edge);
+ box-shadow:0 5px 14px rgb(20 40 45/.034);
+}
+.pm-body .guide-live+main{padding-top:24px;min-height:calc(100dvh - var(--pm-inset))}
+.guide-bar{
+ display:grid;max-width:1440px;margin:auto;padding:9px clamp(22px,3vw,44px) 0;
+ grid-template-columns:auto minmax(0,1fr) auto auto;column-gap:16px;
+ grid-template-areas:"count headline actions pause" "info info actions pause" "progress progress progress progress";
+ align-items:center
+}
+.guide-steps{
+ grid-area:count;min-height:44px;font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums;
+ white-space:nowrap;padding-inline:6px;margin-left:-6px;flex:none
+}
+.guide-title{grid-area:headline;min-width:0}
+.guide-title h2{font-size:16px;line-height:1.28}
+.guide-title button{
+ padding:4px 0;background:none;color:inherit;letter-spacing:inherit;
+ text-align:left;gap:8px;min-height:44px;border-radius:4px;font-weight:600
+}
+.guide-title button svg{color:var(--pm-dim);flex:none}
+.guide-title button[aria-expanded=true] svg{transform:rotate(180deg)}
+.guide-pause{grid-area:pause;justify-self:end;margin-right:-10px}
+.guide-tip{grid-area:info;display:grid;grid-template-rows:1fr;opacity:1}
+.guide-tip>div{overflow:hidden;min-height:0}
+.guide-tip[aria-hidden=true]{grid-template-rows:0fr;opacity:0}
+.guide-tip p{font-size:14px;line-height:1.46;color:var(--pm-dim);max-width:82ch;margin:0;padding-bottom:6px;text-wrap:pretty}
+.guide-buttons{grid-area:actions;gap:6px}
+.guide-buttons .button.primary{min-height:44px;padding-inline:14px;min-width:130px;border-radius:11px}
+.guide-buttons .icon-button{border:1px solid var(--pm-rule);background:var(--pm-paper);border-radius:11px}
+.guide-buttons .icon-button:not(:disabled):hover,.guide-locate:not(:disabled):hover,.guide-pause:hover{background:var(--pm-hover)}
+.guide-progress{grid-area:progress;height:3px;overflow:hidden;margin-top:10px;background:var(--pm-rule);border-radius:4px;position:relative;top:1px}
+.guide-progress div{height:100%;background:var(--pm-brand);transform-origin:left;border-radius:inherit}
+@supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
+ .guide-live{
+  background:color-mix(in srgb,var(--pm-paper) 86%,transparent);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)
+ }
+}
+@media(prefers-reduced-transparency:reduce),(forced-colors:active),(prefers-contrast:more){
+ .guide-live{background:var(--pm-paper);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ .guide-progress div{transition:transform .32s cubic-bezier(.18,.76,.27,1)}
+ .guide-title svg{transition:transform .2s ease}
+ .guide-tip{transition:grid-template-rows .22s cubic-bezier(.2,.75,.25,1),opacity .16s ease}
+ .guide-title button span,.guide-tip p,.guide-contents{animation:guide-copy .24s ease-out}
+ .guide-buttons :is(button,a){transition:background-color .16s,transform .16s,opacity .15s}
+ .guide-buttons button:active:not(:disabled){transform:scale(.975)}
+ .guide-focus:focus{animation:guide-spot .4s ease-out}
+}
+@keyframes guide-copy{from{opacity:0;transform:translateY(4px)}}
+@keyframes guide-spot{from{outline-color:transparent}}
+@media(min-width:761px) and (max-width:930px){
+ .guide-bar{column-gap:8px;grid-template-areas:"count headline actions pause" "info info info info" "progress progress progress progress"}
+ .guide-steps svg{display:none}
+ .guide-buttons .button.primary{min-width:112px;padding-inline:8px}
+ .guide-buttons .guide-locate{padding-inline:3px}
+}
+@media(max-width:760px){
+ .pm-top .pm-help{width:44px;padding:0}
+ .pm-top .pm-help span{display:none}
+ .pm-top .pm-help svg{width:20px;height:20px}
+ .pm-frame .guide-dialog{width:100%}
+ .pm-frame .guide-dialog[open]{height:min(660px,calc(100dvh - 22px - env(safe-area-inset-top)))}
+ .guide-invite{padding:8px 6px 8px 14px;gap:4px 8px;grid-template-columns:minmax(0,1fr) auto auto}
+ .guide-invite>svg,.guide-invite small{display:none}
+ .guide-invite strong,.guide-begin{font-size:14px}
+ .guide-invite .guide-begin{padding:0;gap:3px}
+ .pm-body .guide-live+main{padding-top:20px}
+ .guide-live{top:var(--pm-network-height,env(safe-area-inset-top))}
+ html:has(.pm-frame .guide-live){--pm-sticky-top:var(--pm-network-height,env(safe-area-inset-top))}
+ .guide-bar{
+  grid-template-columns:auto minmax(0,1fr) 34px;
+  grid-template-areas:"count headline pause" "info info info" "actions actions actions" "progress progress progress";
+  column-gap:8px;padding:4px 16px 0
+ }
+ .guide-title h2{font-size:15px}
+ .guide-title button{gap:5px}
+ .guide-steps{font-size:12px}
+ .guide-steps svg{display:none}
+ .guide-buttons{gap:6px;padding-top:4px}
+ .pm-frame .guide-live .guide-locate{margin-right:auto;margin-left:-6px;padding-inline:6px}
+ .guide-tip p{font-size:14px;padding-bottom:7px}
+ .guide-progress{margin-top:10px}
+ .pm-frame:has(.guide-live) .pm-notice{bottom:max(calc(85px + env(safe-area-inset-bottom)),12px)}
+}
+@media(max-width:375px){
+ .guide-invite .guide-begin svg{display:none}
+ .guide-dialog-end{gap:5px}
+ .guide-dialog-end .button{padding-inline:10px}
+ .guide-buttons .button.primary{min-width:111px;padding-inline:9px}
+}
+@media(max-height:520px){
+ .pm-frame .guide-dialog[open]{padding-block:10px max(10px,env(safe-area-inset-bottom))}
+ .guide-dialog .dialog-header,.guide-dialog .choice{margin-bottom:6px}
+ .guide-dialog .dialog-header h2{font-size:17px}
+ .guide-dialog-end{padding-top:6px}
+ .guide-live .guide-bar{padding-top:0}
+ .guide-bar .guide-progress{margin-top:4px}
+ .guide-live .guide-tip>div{max-height:22dvh;overflow-y:auto}
+ .guide-live .guide-tip[aria-hidden=true]>div{visibility:hidden}
+}
+@media(max-height:520px) and (min-width:540px) and (max-width:760px){
+ .guide-live .guide-bar{
+  grid-template-columns:auto minmax(0,1fr) auto auto;
+  grid-template-areas:"count headline actions pause" "info info info info" "progress progress progress progress"
+ }
+ .guide-buttons .button.primary{padding-inline:9px;min-width:110px}
+}
+@media print{
+ .guide-live,.guide-invite,.pm-help{display:none!important}
+}
+
+@media (prefers-reduced-motion:reduce){
+ .guide-live,.guide-live *, .guide-dialog, .guide-dialog *{animation:none!important;transition:none!important}
+}

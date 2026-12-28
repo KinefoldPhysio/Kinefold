@@ -140,3 +140,23 @@ Generate a reproducible, credential-free Supabase installer from the ordered pri
 
 The owner requested Kinefold by name using the existing icon. Use the same supplied SVG mark for the web workspace and public documents and derive launch icons on a plain light field with safe inset for masking. Keep the separate application identifier app.physiomanager.clinic, database names and original assessment interchange format so this build cannot replace the previous Kinefold or break form transfers. Verify device labels, small and large icons, login, My Day, portal, print previews and both themes. Provide a user-operated Android USB preview with explicit device and disconnected-phone handling, without using the physical device or exposing the loopback service to a network. Preserve the normal HTTPS release path.
 
+
+## M9k · First use and visual hierarchy
+
+Review the principal flows again in light and dark, starting with My Day, preparation and a new visit. Provide a small optional guide at first use. The content follows the active role, assigned duties, prescribing rights, and a private rental agreement where relevant. A beginner can walk through real screens with contextual instructions. Experienced users can choose shortcuts. The guide never invents records, sends messages, selects a real patient or makes changes. It respects unsaved-edit guards. Store only a step and display preference, keyed separately per user, role and browser on that device. No analytics. Reopen from the workspace and Settings.
+
+Keep Outfit, Lucide, Kinefold, the existing green for action text, white paper and neutral controls. Put optical depth and restrained motion on the navigation and controls. Keep clinical text at full contrast. Use a white working canvas in light mode, dark surfaces in dark mode. Include a high contrast, no-blur fallback and respect reduced transparency and motion. Review both [Apple’s materials guidance](https://developer.apple.com/design/human-interface-guidelines/materials) and [optional onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding). Check focus around the floating controls using [W3C's sticky control guidance](https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum).
+
+First layout attempt would have placed a full onboarding card above all appointments. It hides the same day’s work for returning staff. Instead use a single compact invitation, a guide index, and contextual, nonblocking steps that move through the working area.
+
+    [Clinic name                        Search     Guide]
+    [My Day                       Appointment    Patient]
+    [A quick introduction for this role           Try  ×]
+    [Today’s schedule               | Needs attention   ]
+    [Next appointment               | Quick actions     ]
+
+
+### M9k.1 · Keep the walkthrough in reach
+
+The step previously shared the page animation and vanished during a download or a route change. Moving to a control scrolled the instructions out of view. Keep a compact walkthrough bar above the moving page, with persistent controls and progress, a folding tip and a single scrolling list inside the guide chooser. Only scroll when the control needs revealing. Reserve space for both the walkthrough and the dock, including safe areas and the offline notice. Keep quick changes, slow routes and reduced motion in the browser checks. Preserve discard confirmation and independent role guides.
+

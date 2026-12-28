@@ -95,7 +95,8 @@ function MemberDialog({person,close,reload}){
  </form></Dialog>
 }
 export function Team(){
- const {team,member,practice,agreements,outgoing,rights,revision,route}=usePractice()
+ const {team,member,practice,agreements,outgoing,rights,revision,route,guide}=usePractice()
+ const privatePractice=guide.scope==='independent'
  const current=agreements.find(a=>a.id===route.split('/')[1])
  const [modal,setModal]=useState(null)
  const act=useAction()
@@ -105,11 +106,11 @@ export function Team(){
   if(confirm(question))act.run(()=>api(path,{method:'DELETE'}),'Updated')
  }
  return <div className="stack">
- <PageTitle description={practice.name} actions={rights.admin&&<button className="button primary" onClick={()=>setModal({})}><Plus size={17}/>Invite member</button>}>Team</PageTitle>
+ <PageTitle description={practice.name} actions={rights.admin&&<button className="button primary" data-guide-anchor={privatePractice?undefined:true} onClick={()=>setModal({})}><Plus size={17}/>Invite member</button>}>Team</PageTitle>
  <Invitations/>
  <div className="sheet rows">{team.map(m=><Row key={m.id} title={m.name+(member.id===m.id?' (you)':'')} sub={roleNames[m.job]+(m.suspended?' · Suspended':'')} onClick={rights.admin&&m.id!==practice.founder&&m.id!==member.id?()=>setModal({person:m}):null} icon={UserRound}/>)}</div>
  {outgoing.length>0&&<section className="sheet rows"><h2>Waiting for acceptance</h2><p>Share this site’s address with your colleague. They must use the invited email.</p>{outgoing.map(i=><Row key={i.id} icon={Mail} title={i.name} sub={i.email+' · '+roleNames[i.job]}><button className="text-link" disabled={act.busy} onClick={()=>remove('/invitations/'+i.id,'Withdraw invitation?')}>Withdraw</button></Row>)}</section>}
- {agreements.length>0&&<section className="sheet rows"><h2>Independent agreements</h2>{agreements.map(a=><Row key={a.id} title={a.practitioner===member.id?a.clinic:a.name} sub={termsText(a)} href={'#/team/'+a.id}><small>Rent</small></Row>)}</section>}
+ {agreements.length>0&&<section className="sheet rows" data-guide-anchor={privatePractice||undefined} tabIndex={-1}><h2>Independent agreements</h2>{agreements.map(a=><Row key={a.id} title={a.practitioner===member.id?a.clinic:a.name} sub={termsText(a)} href={'#/team/'+a.id}><small>Rent</small></Row>)}</section>}
  <Warning error={act.error}/>
  {rights.admin&&<section className="sheet rows"><button className="expand-line" aria-expanded={logs} onClick={()=>showLogs(!logs)}>Recent activity <ChevronDown size={17}/></button>
  {logs&&<Result state={activity} label="Loading activity">{items=><>{items.length===0&&<p>Changes will appear here.</p>}{items.map((i,n)=><Row key={n} title={(team.find(m=>m.id===i.actor)?.name||'System')+' · '+i.action.toLowerCase()+' · '+i.entity.replaceAll('_',' ')} sub={new Date(i.happened_at).toLocaleString()}/>)}</>}</Result>}</section>}
@@ -135,7 +136,7 @@ function SettingsIndex({rights}){
  </nav>:null
 }
 export function Settings(){
- const {member,practice,rights,auth,notify}=usePractice()
+ const {member,practice,rights,auth,notify,guide}=usePractice()
  const theme=useTheme()
  // Freeze the exact values being edited across periodic access refreshes.
  const [baseline,capture]=useState(null)
@@ -155,6 +156,7 @@ export function Settings(){
  <h2>Account</h2>
  <Row title={member.name} sub={auth.user.email}><button className="button secondary" onClick={()=>{if(!dirty||confirm('Discard changes and sign out?')){clear();void signOutDevice()}}}><LogOut size={16}/>Sign out</button></Row>
  <Field label="Appearance"><Select value={theme} onChange={e=>chooseTheme(e.target.value)}><option value="light">Light</option><option value="dark">Dark</option><option value="system">Use device setting</option></Select></Field>
+ <Row title="Kinefold guide" sub={guide.title}><button type="button" className="button secondary" onClick={guide.show}>View guide</button></Row>
  {!import.meta.env.CLINIC_LOCAL&&<Suspense fallback={<p role="status">Checking verification…</p>}><SecuritySettings notify={notify}/></Suspense>}
  </section>
  {rights.clinical&&<GoogleSettings/>}
@@ -192,7 +194,7 @@ function PracticeForm({practice,dirty,mark,stale}){
  <Field label="Partnership terms" hint="Optional note for administrators only. This does not affect collections or create payouts."><textarea name="partnership" defaultValue={practice.partnership||''} maxLength={1000}/></Field>
  <Field label="Administrative FAQ" hint="Public reply for general inquiries. Keep personal and medical details out."><textarea name="faq" defaultValue={practice.faq} maxLength={1200}/></Field>
  </section>
- <section className="sheet stack" id="settings-hours" tabIndex={-1}>
+ <section className="sheet stack" id="settings-hours" data-guide-anchor tabIndex={-1}>
  <h2>Weekly availability</h2>
  <p className="hint">Opening hours in {zone.replaceAll('_',' ')}. A clinician’s own hours can further limit booking times.</p>
  <Hours value={hours} set={next=>{mark(true);setHours(next)}}/>

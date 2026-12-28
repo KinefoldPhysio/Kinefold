@@ -4,13 +4,17 @@ import {Brand,Dialog,Avatar} from './components/UI'
 import Loading,{BootScreen,RefreshIndicator} from './components/Loading'
 import {initials} from './lib/dates'
 import PageMotion from './components/PageMotion'
+import {GuideButton,GuideDialog,GuideStep} from './clinic/Guide'
+import {useGuide} from './clinic/useGuide'
 import {usePractice,useResource,Practice,go} from './clinic/context'
 import {StartPractice,Team,Settings} from './clinic/Team'
 import {Warning} from './clinic/Common'
 import {permissions,roleNames} from './lib/roles'
 import {signOutDevice} from './lib/supabase'
 import {tap} from './platform/runtime'
+import './clinic/booking.css'
 import './clinic/shell.css'
+import './clinic/surfaces.css'
 
 const Reports=lazy(()=>import('./clinic/Reports'))
 const Inventory=lazy(()=>import('./clinic/Inventory'))
@@ -78,15 +82,33 @@ function Office({value,context,notice,dismiss,refreshing}){
  const active=links.indexOf(selected)
  const shortcutKey=navigator.platform?.includes('Mac')?'⌘ K':'Ctrl K'
  const guards=context.guards
+ const mayLeave=useCallback(()=>{
+   if(guards.size&&!confirm('Leave this page and discard unsaved changes?'))return false
+   guards.clear()
+   return true
+ },[guards])
+ const guide=useGuide({
+  member,agreements:value.agreements,route,open,notify:context.notify,
+  navigate(next){
+   if(next===route)return true
+   if(!mayLeave())return false
+   // Change the page and the current step together. Waiting for hashchange
+   // here would briefly unmount the controls on every Next or Back tap.
+   dismiss()
+   setRoute(next)
+   go('/'+next)
+   tap()
+   return true
+  }
+ })
  useLayoutEffect(()=>{
    function change(){
      const next=locationRoute()
      if(next===route)return
-     if(guards.size&&!confirm('Leave this page and discard unsaved changes?')){
+     if(!mayLeave()){
        history.replaceState(null,'','#/'+route)
        return
      }
-     guards.clear()
      dismiss()
      open('')
      setRoute(next)
@@ -100,11 +122,11 @@ function Office({value,context,notice,dismiss,refreshing}){
    window.addEventListener('hashchange',change)
    window.addEventListener('keydown',shortcut)
    return ()=>{window.removeEventListener('hashchange',change);window.removeEventListener('keydown',shortcut)}
- },[route,guards,dismiss])
+ },[route,mayLeave,dismiss])
  useEffect(()=>{document.title=title+' · Kinefold'},[title])
  /** @param {ReturnType<typeof pages>[number]} link */
  const nav=([path,label,Icon])=><a key={path} href={'#/'+path} className={selected[0]===path?'on':''} aria-current={selected[0]===path?'page':undefined} title={label} aria-label={label}><Icon size={19} strokeWidth={1.85}/><span>{label}</span></a>
- return <Practice.Provider value={{...value,...context,route,rights,records,searchState,search,now,google}}>
+ return <Practice.Provider value={{...value,...context,route,rights,records,guide,searchState,search,now,google}}>
  <div className={'app-shell pm-frame'+(compact?' collapsed':'')}>
  <button className="skip-clinic" onClick={()=>{main.current?.focus();main.current?.scrollIntoView({block:'start'})}}>Skip to workspace</button>
  <aside className="pm-rail">
@@ -114,21 +136,23 @@ function Office({value,context,notice,dismiss,refreshing}){
  </aside>
  <div className="pm-body">
  <header className="pm-top">
- <a href="#/day" className="clinic-name"><img src="/app-icon.svg" width="27" height="27" alt="Kinefold"/>{practice.name}</a>
+ <a href="#/day" className="clinic-name"><img src="/app-icon.svg" width="27" height="27" alt="Kinefold"/><span>{practice.name}</span></a>
  <button title="Search workspace" aria-keyshortcuts="Control+K Meta+K" className="pm-find" onClick={()=>open('search')}><Search size={17}/><span>Search</span><kbd>{shortcutKey}</kbd><span className="visually-hidden"> workspace</span></button>
+ <GuideButton/>
  <a href="#/settings" aria-label={'Account settings · '+initials(member.name)} className="pm-face" ><Avatar name={member.name}/></a>
  </header>
+ {guide.running&&<GuideStep main={main}/>}
  <main ref={main} tabIndex={-1} aria-label={title}>
  {refreshing&&<RefreshIndicator/>}
  <Suspense fallback={<Loading label={'Opening '+title}/>}>
- <PageMotion route={'/'+route} main={main} tabIndex={active}/>
+ <PageMotion route={'/'+route} main={main} tabIndex={active} guided={guide.running}/>
  <Screen key={['calendar','assessments'].includes(key)?route:selected[0]}/>
  </Suspense>
  </main></div>
  <nav aria-label="Mobile menu" className="pm-dock" style={{'--count':dock.length+Number(more),'--index':Math.min(active,4)}}>
  {dock.map(nav)}{more&&<button onClick={()=>open('more')} className={active>=4?'on':''}><Ellipsis size={19}/>More</button>}
  </nav>
- {launcher&&<Launcher links={launcher==='search'?links:links.slice(4)} close={()=>open('')} search={launcher==='search'}/>}
+ {launcher==='guide'?<GuideDialog close={()=>open('')}/>:launcher&&<Launcher links={launcher==='search'?links:links.slice(4)} close={()=>open('')} search={launcher==='search'}/>}
  {notice&&<div className="pm-notice" role="status"><CheckCircle2 size={18}/>{notice}<button aria-label="Dismiss" onClick={dismiss}><X size={17}/></button></div>}
  </div></Practice.Provider>
 }

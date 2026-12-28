@@ -164,3 +164,10 @@ Added an isolated Android Preview APK with local web assets, USB-only developmen
 
 Android debug, preview, QA and instrumentation APKs built and Capacitor native assets matched. An initial emulator launch stalled during startup and required waiting for Android System UI. The subsequent native preview install reached the sign-in screen and recovered after tunnel removal and reconnection. The packaged app signed in to a second disposable synthetic practice through a separate emulator test. Three USB tests, two installer tests, type check and lint passed. The 944-file check still matched. No physical device was touched. A combined Android browser-handler diagnostic command was blocked by automatic review, so the default Android browser is not claimed as visually verified. The native preview was tested directly.
 
+
+## M9k · Guided first visit, workspace surfaces and sticky walkthrough
+
+- Added a dismissible, resumable role-specific guide in My Day, Help and Settings. It works on the real screens, respects edit guards, and leaves actions to the user. The shortcut list follows the same permissions. A hashed local preference keeps different staff and roles separate. No analytics.
+- Refined the white and dark reading surfaces, translucent shell and patient balances. Payment review now distinguishes unpaid, unknown historical status and unpriced visits. The patient action area checks permissions before presenting finances.
+- Verified the first pass with 88/88 Playwright cases (9.5 minutes). Separating the walkthrough from the animated and lazy content fixed the disappearing controls. Kept controls pinned, shortened hints, added folding and scroll offsets including offline and keyboard states. The chooser has a single inner scrolling list. Visually inspected mobile and desktop. Additional sticky tests caught leftover reduced-motion transitions. Disabled these entirely inside the tour and passed the targeted checks on Chromium desktop, tablet and phone and iPhone-sized WebKit. Guide unit tests, lint and typechecks passed. Preview refreshed, HTTP 200 in light and dark. No real accounts used by the checks.
+

@@ -151,7 +151,7 @@ function List({box,patients,pid}){
  const threads=Array.from(rows).filter(([id,t])=>byId.has(id)&&(filter==='all'||t.action))
  return <div className="sheet stack inbox-list">
  <PatientPicker label="Find a patient" required={false} people={patients.filter(p=>!p.archived)} onChange={p=>p&&go('/messages/'+p.id)}/>
- <Choice items={[['all','All'],['action','Needs attention']]} label="Filter conversations" value={filter} onChange={change}/>
+ <Choice items={[['all','All'],['action','Needs attention']]} guideTarget label="Filter conversations" value={filter} onChange={change}/>
  <div className="conversation-list">
  {threads.map(([id,t])=><a key={id} className="pm-row" href={'#/messages/'+id} aria-current={id===pid?'true':undefined}>
  <Avatar name={byId.get(id).name}/><span className="row-detail"><strong>{byId.get(id).name}</strong><small>{t.title}</small></span>{t.action&&<MessageSquare size={15}/>}</a>)}
