@@ -1,3 +1,4 @@
+import SlidingPanel from '../components/SlidingPanel'
 import {useState,useRef} from 'react'
 import {Banknote,ChevronDown,ArrowLeft,History,Printer,ReceiptText,Undo2} from 'lucide-react'
 import {balanceDue,collected,parseUsd,usd,paymentLabel} from '../lib/revenue'
@@ -125,7 +126,6 @@ function Register({patients,charges,unpriced,scope}){
  const patient=patients.find(p=>p.id===scope)
  const rows=[...unpriced,...charges].filter(s=>byPatient.has(s.patient_id)&&(!dated||(s.service_date>=start&&s.service_date<=end&&(!actor||actor===s.practitioner)))).sort((a,b)=>b.service_date.localeCompare(a.service_date))
  const filters={all:()=>true,pending:s=>s.id&&balanceDue(s)>0,new:s=>!s.id,paid:s=>s.payment_received}
- const visible=rows.filter(filters[tab])
  const pending=rows.filter(filters.pending)
  return <div className="stack register">
  {scope&&<a href={'#/patients/'+scope} className="back-action"><ArrowLeft size={16}/>{patient?.name||'Patient'}</a>}
@@ -135,7 +135,10 @@ function Register({patients,charges,unpriced,scope}){
  {!scope&&<input className="pm-search" placeholder="Search by name or phone" aria-label="Search payments" value={needle} onChange={e=>search(e.target.value)} type="search"/>}
  <Choice guideTarget label="Payment view" items={[['all','All'],['pending','Outstanding'+(pending.length?' '+pending.length:'')],['new','Unpriced'],['paid','Paid']]} value={tab} onChange={select}/>
  </div>
- <div className="sheet rows ledger">
+ <SlidingPanel className="sheet rows ledger" value={tab} order={['all','pending','new','paid']} select={select}>{current=>{
+ const tab=current,visible=rows.filter(filters[tab])
+ return <>
+
  {!!visible.length&&<div className="register-row register-labels"><small>Patient and service</small><small>Service date</small><small>Status</small><small>Amount</small></div>}
  {visible.slice(0,max).map(s=><button type="button" className="register-row" key={itemId(s)} onClick={()=>open(s)}>
  <span className="row-detail"><strong>{byPatient.get(s.patient_id).name}</strong><small>{[s.service,byId.get(s.practitioner)?.name].filter(Boolean).join(' · ')}</small></span>
@@ -144,7 +147,8 @@ function Register({patients,charges,unpriced,scope}){
  </button>)}
  {visible.length>max&&<button className="button secondary" onClick={()=>more(n=>n+80)}>Show more payments</button>}
  {!visible.length&&<Empty icon={Banknote} title={needle?'No matching patients':tab==='pending'?'No outstanding balances':tab==='new'?'All visits priced':'No payments in this view'}>Mark an appointment completed or finish a visit to add a charge here.</Empty>}
- </div>
+
+ </>}}</SlidingPanel>
  {item&&<Details row={item} person={patients.find(p=>p.id===item.patient_id)} close={()=>open(null)} today={today}/>}
  </div>
 }

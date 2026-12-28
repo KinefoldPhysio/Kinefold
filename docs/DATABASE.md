@@ -1,0 +1,10 @@
+# Kinefold database
+
+Use a dedicated empty Supabase PostgreSQL 15+ database per environment. Clinics share the database within that environment. Do not apply this installer to the supplied project at vkfcvoalnjhalwehgjtd, which belongs to the existing application.
+
+1. Open SQL Editor in the new project. Run [setup/clinic-setup.sql](../setup/clinic-setup.sql) once as administrator. It installs the versioned schema, restricted roles and policies in one transaction. Stop on any error. Keep pm private, outside exposed schemas, public storage and Realtime publications.
+2. Connect privately as database administrator using psql over verified TLS. Run the interactive command `\password clinic_api` and set a unique generated password. Keep it in a secret manager.
+3. Set DATABASE_URL on Express to `postgresql://clinic_api:ENCODED_PASSWORD@HOST:5432/postgres` using the actual direct connection host and percent-encoded password. If direct IPv6 is unavailable use the project session pooler host, port and username format with clinic_api.PROJECT_REF. Omit URL options. Where needed mount the provider CA outside static directories and set PG_CA_FILE to that path. Never use the owner account for the app.
+4. Check `select name from pm.versions order by name;` against the installer. Test /api/ready and two separate clinics with synthetic data. Confirm the restricted role can assume pm_runtime and pm_worker and cannot bypass RLS. Never grant it ownership.
+5. For upgrades take a verified backup first. Use `npm run db:upgrade -- 014` only if 014 is the last installed version, substituting the actual three-digit version. Review generated SQL under artifacts and test on staging before applying. Never rerun fresh setup as an upgrade.
+6. Document backup access, retention and purge schedules with the clinic. Account closure, archival and clinical record disposal are separate operations. Include exported copies, devices and backup expiry in deletion handling. Restrict restore access and repeat authorization checks after restoration.

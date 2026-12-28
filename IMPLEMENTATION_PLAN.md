@@ -181,3 +181,18 @@ Check all 150 exercise IDs including the seven original movements. Use public pu
 
 Keep the existing Radix selects, keyboard controls and native date/time pickers. Animate a new value in the same trigger on selection, including the clinic time zone. Move a single indicator inside each mutually exclusive group, measuring the actual target for unequal labels, horizontal scrolling, wrapped rows and vertical map controls. Keep independent toggles independent. Preferences for reduced motion and forced colors take precedence. Check on phone, tablet, desktop and WebKit, covering quick reversals, keyboard changes, overflow and resize. No patient text or form input is copied for an animation.
 
+
+### M9o · In-page continuity
+
+Keep the active control, search and header stationary. Slide the results in the same direction as the selection and adapt the height on changes between a short list and an empty state. Handle quick changes and keyboard use without copying private data to an outgoing screen or animating each keystroke. Use the same timing across the visits list, record, finance and operations views. Preserve the body-map coordinates, focus and list scroll. Smooth the calendar paging, opening and dismissal of dialogs, collapsible panels and accessibility alternatives. Verify animation frames, narrow layouts, patient details, busy states, dark theme, and a true no-motion path.
+
+
+### M9o.1 · Full-width swipe and 2D-first chart
+
+The clinician asked for a true edge-to-edge swipe and a single, clearer diagram. Replace the short slide with a gesture-driven two-panel transition. The adjacent panel is rendered only during the gesture from already authorized records, inert and hidden from assistive technology, then unmounted. No screen capture, persistent cache, cloned form or extra read. Respect horizontal intent, vertical scrolling, taps, browser back edges and reduced motion. Keep buttons as the single-tap and keyboard alternative.
+
+Retire the 3D viewer from the product. Preserve laterality, the exact 2D positions, drawing geometry, original atlas metadata, historical labels and projected areas. Surface muscle selection and matching exercise actions directly alongside the single active mark, without opening a 3D scene. Keep prior programs, the four viewing sides and saved visit review interoperable. Keep attribution for retained assets. Verify that mobile and web bundles no longer fetch or package the 3D scene.
+
+
+### Release gate and diagram update
+Use the 2D projection for existing anatomical annotations and new marks. Keep the reference mesh outside public assets. Require new staging Auth, restricted PostgreSQL and successful readiness before promotion. Validate signed mobile apps independently.

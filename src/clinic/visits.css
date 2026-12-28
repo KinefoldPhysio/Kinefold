@@ -108,3 +108,23 @@
  .visit-save .tick{font-size:13px;line-height:1.4}
 }
 .context-panel .record-fields{padding-bottom:8px}
+
+.visit-tools{justify-content:space-between}
+.visit-tools .pm-search{flex:1 1 240px;max-width:500px}
+.visit-tools .choice{flex:none}
+.visit-tools .choice button{min-width:86px;min-height:38px;white-space:nowrap}
+.visit-results .pm-row{min-height:59px}
+@media(max-width:760px){
+  .visit-list .pm-title .actions{display:grid;grid-template-columns:1fr 1fr;width:100%;gap:9px}
+  .visit-list .pm-title .actions .button{padding-inline:6px;min-height:48px;font-size:14px;gap:7px}
+  .visit-tools .pm-search{max-width:none}
+  .visit-tools .choice{width:100%}
+  .visit-tools .choice button{flex:1 0 auto;min-width:0;min-height:42px;padding-inline:7px;font-size:14px}
+}
+@media(max-width:380px){
+ .visit-tools .choice button{font-size:13px;padding-inline:4px}
+}
+@media(max-width:346px){
+ .visit-list .pm-title .actions .button{font-size:13px}
+ .visit-list .pm-title .actions .button svg{display:none}
+}

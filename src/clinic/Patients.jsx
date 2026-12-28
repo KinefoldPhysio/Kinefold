@@ -1,3 +1,4 @@
+import SlidingPanel from '../components/SlidingPanel'
 import {useCallback,useState} from 'react'
 import {CalendarPlus,Archive,ArrowLeft,ChevronDown,ChevronRight,FileClock,MessageCircle,Pencil,Wallet,CalendarDays,Phone,Plus,Search,Trash2,Users} from 'lucide-react'
 import {canRead,clinicianList} from '../lib/roles'
@@ -83,7 +84,6 @@ function Editor({patient,data}){
 function Directory({data}){
  const {member,team,rights,searchState,search}=usePractice()
  const {q='',archived='active',sort='name'}=searchState
- const rows=directoryRows(data.patients,data.sessions,q,archived==='archive',sort)
  const limit=searchState.limit||60
  return <div className="stack">
  <PageTitle description={rights.desk?'Registration, contact details and care assignments.':'Patients assigned to your care.'} actions={member.job!=='junior'&&<a className="button primary" href="#/patients/new"><Plus size={17}/>New patient</a>}>Patients</PageTitle>
@@ -92,7 +92,11 @@ function Directory({data}){
  <Choice label="Patient status" value={archived} onChange={archived=>search({...searchState,archived})} items={[['active','Active'],['archive','Archived']]}/>
  {rights.clinical&&<Field label="View"><Select value={sort} onChange={e=>search({...searchState,sort:e.target.value})}><option value="name">Name</option><option value="latest">Most recent</option><option value="new">No visits</option>{rights.payments&&<option value="pending">Unpaid visits</option>}</Select></Field>}
  </div>
- <div className="sheet directory">
+ <SlidingPanel className="sheet directory" value={archived} order={['active','archive']} select={archived=>search({...searchState,archived})}>{current=>{
+ const rows=directoryRows(data.patients,data.sessions,q,current==='archive',sort)
+ const archived=current
+ return <>
+
  {!rows.length?<Empty icon={Users} title={q?'No matching patients':archived==='archive'?'No archived patients':sort==='name'?'No patients yet':'No patients in this view'}>{q?'Search by name or phone.':member.job==='junior'?'Your assigned patients will appear here.':'New registrations and assignments appear here.'}</Empty>:<>
  <div className="directory-head"><span>Patient</span><span>Phone</span><span>Practitioner</span>{rights.clinical&&<span>Last visit</span>}</div>
  {rows.slice(0,limit).map(({person:p,lastVisit},i)=><a href={'#'+recordPath(p)} className="person" key={p.id}>
@@ -102,7 +106,8 @@ function Directory({data}){
  </a>)}
  {rows.length>limit&&<button className="button secondary" onClick={()=>search({...searchState,limit:limit+60})}>Show more patients</button>}
  </>}
- </div>
+
+ </>}}</SlidingPanel>
  </div>
 }
 function Details({p}){

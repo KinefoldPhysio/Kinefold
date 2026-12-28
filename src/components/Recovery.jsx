@@ -1,4 +1,3 @@
-import { AnatomyButton } from './Anatomy'
 import { ChevronDown, ScanLine, Ruler, Plus, Trash2 } from 'lucide-react'
 import Select from './Select'
 import BodyChart, { MapReview } from './BodyChart'
@@ -157,12 +156,11 @@ export function ObservationEditor({ onExercise, draft, update, sessions }) {
     </div>
   )
 }
-export function VisitFindings({ value, visit = null }) {
+export function VisitFindings({ value }) {
   if (!value) return null
   return (
     <section className="visit-findings">
       <h3>Clinical findings</h3>
-      {visit && <AnatomyButton visits={[visit]} />}
       <MapReview pins={value.pins} />
       <p>{observationText(value)}</p>
     </section>
@@ -235,7 +233,6 @@ export function RecoveryStrip({ records }) {
   return (
     <section className="recovery-strip">
       <h3>Recovery</h3>
-      <AnatomyButton visits={tracked} />
       {tracked.length === 1 ? (
         <VisitFindings value={last.observations} />
       ) : (

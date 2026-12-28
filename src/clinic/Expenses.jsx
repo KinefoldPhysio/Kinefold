@@ -1,3 +1,4 @@
+import SlidingPanel from '../components/SlidingPanel'
 import {useState} from 'react'
 import {CalendarClock,ArrowRight,ChevronLeft,ChevronRight,Plus,Repeat2,ReceiptText,Pencil} from 'lucide-react'
 import {Dialog,Field,Empty,IconButton} from '../components/UI'
@@ -142,6 +143,10 @@ function Costs({ledger:{expenses,budget,schedule},month,move,today}){
  <IconButton label="Next month" onClick={()=>move(shiftMonth(month,1))}><ChevronRight size={18}/></IconButton>
  </div>}
  </div>
+ <SlidingPanel  contentClass="stack" value={recurring?'due':'paid'} order={['paid','due']} select={value=>go('/expenses'+(value==='due'?'/due':''))}>{current=>{
+ const recurring=current==='due'
+ return <>
+
  {recurring?<section className="sheet rows">
  {schedule.length?schedule.map(r=><Row key={r.id} icon={r.next_due<=today?CalendarClock:Repeat2} title={r.title} sub={[cadences[r.cadence],r.vendor,'Due '+dayLabel(r.next_due)].filter(Boolean).join(' · ')} onClick={()=>open({rule:r})}><span className={r.next_due<=today?'op-alert':''}>{usd(r.amount_cents)}</span></Row>):<Empty icon={Repeat2} title="No recurring expenses">Add a recurring expense for rent, utilities or subscriptions. You can confirm the actual cost each time.</Empty>}
  </section>:<>
@@ -162,6 +167,8 @@ function Costs({ledger:{expenses,budget,schedule},month,move,today}){
  <span className="op-cost">{e.voided&&<small>Voided</small>} {usd(e.amount_cents)}</span></Row>):<Empty icon={ReceiptText} title={expenses.length?'No matches':'No expenses this month'}>{expenses.length?'Try another search or category.':'Record a payment or add the cost of an item in Inventory.'}</Empty>}
  </section>
  </>}
+
+ </>}}</SlidingPanel>
  {editor==='budget'?<Budget budget={budget} month={month} spent={spent} close={close}/>:selected||editor?.rule?<Due rule={selected||editor.rule} today={today} close={close} paid={paid}/>:editor?<ExpenseEditor record={editor.expense} today={today} paid={paid} close={close}/>:rid&&<Warning error="This reminder is no longer active."/>}
  </div>
 }

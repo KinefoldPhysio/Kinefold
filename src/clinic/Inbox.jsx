@@ -1,3 +1,4 @@
+import SlidingPanel from '../components/SlidingPanel'
 import SlideGroup from '../components/SelectionMotion'
 import {useState} from 'react'
 import {ArrowLeft,Phone,MessageSquare,UserRound,ChevronDown,Check,Plus,CalendarClock,CalendarX2,MessageCircleMore,ShieldCheck,ArrowUpRight,Send} from 'lucide-react'
@@ -149,15 +150,19 @@ function List({box,patients,pid}){
  for(const r of box.pending)rows.set(r.patient_id,{title:requestLabel(r.kind)+' · '+when(r.previous_start,practice.zone),action:true})
  for(const f of box.failures)if(!rows.has(f.patient_id))rows.set(f.patient_id,{title:status[f.state]+' · Check delivery',action:true})
  for(const t of box.threads)if(!rows.has(t.patient_id))rows.set(t.patient_id,{title:t.needs_reply?'Staff follow-up needed':t.takeover?'Staff handling':t.body||'Appointment contact',action:t.needs_reply})
- const threads=Array.from(rows).filter(([id,t])=>byId.has(id)&&(filter==='all'||t.action))
+ const threadsFor=filter=>Array.from(rows).filter(([id,t])=>byId.has(id)&&(filter==='all'||t.action))
  return <div className="sheet stack inbox-list">
  <PatientPicker label="Find a patient" required={false} people={patients.filter(p=>!p.archived)} onChange={p=>p&&go('/messages/'+p.id)}/>
  <Choice items={[['all','All'],['action','Needs attention']]} guideTarget label="Filter conversations" value={filter} onChange={change}/>
- <div className="conversation-list">
+ <SlidingPanel className="conversation-list" value={filter} order={['all','action']} select={change}>{current=>{
+ const filter=current,threads=threadsFor(filter)
+ return <>
+
  {threads.map(([id,t])=><a key={id} className="pm-row" href={'#/messages/'+id} aria-current={id===pid?'true':undefined}>
  <Avatar name={byId.get(id).name}/><span className="row-detail"><strong>{byId.get(id).name}</strong><small>{t.title}</small></span>{t.action&&<MessageSquare size={15}/>}</a>)}
  {!threads.length&&<p className="hint">{filter==='all'?'Find a patient to log a call or an appointment change.':'No conversations need attention.'}</p>}
- </div></div>
+
+ </>}}</SlidingPanel></div>
 }
 export default function Inbox(){
  const {route,revision,records,practice,rights}=usePractice()

@@ -73,7 +73,7 @@ export default function VisitEditor({patient,record,appointment,sessions}){
  const back=record?recordUrl(record):'/patients/'+patient.id
  const update=(k,v)=>{mark(true);set(old=>({...old,[k]:typeof v==='function'?v(old[k]):v}))}
  const field=k=>({value:form[k]??'',onChange:e=>update(k,e.target.value)})
- const ai=mode=><FieldAIHelp patient={patient} sessions={sessions} draft={form} update={update} mode={mode}/>
+ const ai=mode=><FieldAIHelp patient={patient} sessions={sessions} draft={form} mode={mode}/>
  const input=(key,rows=2,extra={})=><Field label={noteFields.find(([id])=>id===key)[1]} action={['treatment','assessment'].includes(key)?ai(key):null}><textarea maxLength={10000} rows={rows} {...field(key)} {...extra}/></Field>
  function apply(values){
   mark(true);verify(false);review([...new Set([...copied,...Object.keys(values)])]);set({...form,...values});open(false)

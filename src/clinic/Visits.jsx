@@ -1,3 +1,4 @@
+import SlidingPanel from '../components/SlidingPanel'
 import {lazy,Suspense,useState} from 'react'
 import {BookOpen,ArrowLeft,FileClock,Plus,FileText,Trash2,CalendarPlus,Pencil,ChevronDown,CheckCircle2} from 'lucide-react'
 import {usePractice,useAction,useResource,go} from './context'
@@ -25,7 +26,7 @@ function VisitInfo({s,patient=null}){
  {noteFields.filter(([k])=>s[k]).map(([k,label])=><div key={k}><dt>{label}</dt><dd>{s[k]}</dd></div>)}
  {s.follow_up&&<div><dt>Follow-up</dt><dd>{dayLabel(s.follow_up)}</dd></div>}
  </dl>
- {s.observations&&<Suspense fallback={<Loading compact label="Loading findings"/>}><Findings visit={s} value={s.observations}/></Suspense>}
+ {s.observations&&<Suspense fallback={<Loading compact label="Loading findings"/>}><Findings value={s.observations}/></Suspense>}
  {s.program&&<Suspense fallback={<Loading compact label="Loading exercises"/>}><ProgramReview program={s.program} visit={s} patient={patient}/></Suspense>}
  </div>
 }
@@ -69,6 +70,7 @@ function Detail({visit:s,patient:p}){
  {history&&<Changes visit={s} close={()=>show(false)}/>}
  </div>
 }
+const noteFilters=[['all','All notes'],['missing','Missing'],['draft','Drafts'],['complete','Complete']]
 function VisitList({patients,sessions}){
  const ctx=usePractice()
  const docs=useResource('/documentation',ctx.revision)
@@ -81,25 +83,28 @@ function VisitList({patients,sessions}){
  const [q,search]=useState('')
  const people=patients.filter(p=>canRead(p,ctx))
  const byId=new Map(people.filter(patientMatcher(q)).map(p=>[p.id,p]))
- const filtered=sessions.filter(s=>within(s,s.session_date)&&byId.has(s.patient_id)&&(scope==='all'||s.status===scope))
+ const filtered=sessions.filter(s=>within(s,s.session_date)&&byId.has(s.patient_id))
  const [limit,more]=useState(60)
- return <div className="stack">
+ return <div className="stack visit-list">
  <PageTitle actions={<><button className="button secondary" type="button" onClick={()=>showLibrary(true)}><BookOpen size={16}/>Exercise library</button><button className="button primary" type="button" onClick={()=>open(true)}><Plus size={16}/>Record visit</button></>} description="Visit notes for your patients and appointments waiting for a record.">Visits</PageTitle>
  {dated&&<div className="entry-links"><span className="hint">{dayLabel(start)} – {dayLabel(end)}{actor?' · '+(ctx.team.find(m=>m.id===actor)?.name||'Selected clinician'):''}</span><a className="text-link" href="#/visits">Clear filters</a></div>}
- <div className="directory-tools">
+ <div className="directory-tools visit-tools">
  <input className="pm-search" type="search" placeholder="Search patients" aria-label="Search visit notes by patient" value={q} onChange={e=>search(e.target.value)}/>
- <Choice items={[['all','All notes'],['missing','Missing'],['draft','Drafts'],['complete','Complete']]} guideTarget label="Documentation" value={scope} onChange={set}/>
+ <Choice items={noteFilters} guideTarget label="Documentation" value={scope} onChange={set}/>
  </div>
  <Result state={docs} label="Matching visits to notes">{items=>{
   const missing=items.filter(a=>within(a,dateKey(a.starts_at,ctx.practice.zone))&&a.note_status==='missing'&&byId.has(a.patient_id))
-  const entries=scope==='missing'?missing:filtered
-  return <div className="sheet rows">
-  {scope!=='missing'&&missing.length>0&&<Row title={missing.length+' completed '+(missing.length===1?'visit needs':'visits need')+' a note'} icon={FileClock} onClick={()=>set('missing')}/>}
-  {!entries.length&&<Empty icon={scope==='missing'?CheckCircle2:FileText} title={q?'No matching visits':scope==='missing'?'No missing records':'No notes in this view'}>{scope==='missing'?'Completed appointments without a note will appear here.':'Saved drafts and completed notes are organized by date.'}</Empty>}
+  return <SlidingPanel className="sheet rows visit-results" value={scope} order={noteFilters.map(([id])=>id)} select={set}>{current=>{
+  const scope=current
+  const entries=scope==='missing'?missing:filtered.filter(s=>scope==='all'||s.status===scope)
+ return <>
+  {scope==='all'&&missing.length>0&&<Row title={missing.length+' completed '+(missing.length===1?'visit needs':'visits need')+' a note'} icon={FileClock} onClick={()=>set('missing')}/>}
+  {!entries.length&&<Empty icon={scope==='missing'?CheckCircle2:FileText} title={q?'No matching visits':scope==='missing'?'No missing records':scope==='draft'?'No drafts':scope==='complete'?'No completed notes':'No notes in this view'}>{q?'Try a different name or clear the search.':scope==='missing'?'Completed appointments without a note will appear here.':scope==='draft'?'Visits you save for later will appear here.':scope==='complete'?'Completed notes are organized by visit date.':'Start a visit to record an assessment or treatment.'}</Empty>}
   {entries.slice(0,limit).map(s=><Row key={s.id} href={'#'+(s.starts_at?newVisit(s.patient_id,s.id):recordLink(s))} title={byId.get(s.patient_id)?.name}
    sub={s.starts_at?dayLabel(dateKey(s.starts_at,ctx.practice.zone))+' · '+s.service:dayLabel(s.session_date)+' · '+statusTitle[s.status]+(s.pain_score!=null?' · Pain '+s.pain_score+'/10':'')}>{s.starts_at&&<small>Start note</small>}</Row>)}
   {entries.length>limit&&<button className="button secondary" onClick={()=>more(n=>n+60)}>Show more visits</button>}
-  </div>
+
+ </>}}</SlidingPanel>
  }}</Result>
  {browse&&<Suspense fallback={<Loading compact label="Opening exercise library"/>}><ExerciseLibrary close={()=>showLibrary(false)}/></Suspense>}
  {create&&<Dialog title="Record visit" onClose={()=>open(false)}>

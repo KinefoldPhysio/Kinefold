@@ -1,3 +1,4 @@
+import SlidingPanel from '../components/SlidingPanel'
 import {useState} from 'react'
 import {ChevronLeft,ChevronRight,PackageOpen,Plus,Pencil,ArrowDownLeft,ArrowUpRight,History,Wrench} from 'lucide-react'
 import {Dialog,Field,Empty} from '../components/UI'
@@ -135,7 +136,7 @@ function StockList({rows,today}){
  const [mode,filter]=useState('current')
  const active=rows.filter(s=>!s.archived)
  const count=active.filter(s=>stockStatus(s,today).attention).length
- const list=rows.filter(s=>(mode==='archived'?s.archived:!s.archived&&(mode==='current'||s.kind===mode||mode==='alerts'&&stockStatus(s,today).attention))&&[s.name,s.supplier,s.lot,s.location].join(' ').toLowerCase().includes(query.toLowerCase().trim()))
+ const itemsFor=mode=>rows.filter(s=>(mode==='archived'?s.archived:!s.archived&&(mode==='current'||s.kind===mode||mode==='alerts'&&stockStatus(s,today).attention))&&[s.name,s.supplier,s.lot,s.location].join(' ').toLowerCase().includes(query.toLowerCase().trim()))
  const selected=rows.find(s=>s.id===id)
  const close=()=>go('/inventory')
  return <div className="stack operations">
@@ -144,7 +145,10 @@ function StockList({rows,today}){
  <input className="pm-search" type="search" value={query} onChange={e=>search(e.target.value)} aria-label="Search inventory" placeholder="Item, supplier, lot or location"/>
  <Choice label="Show inventory" items={[['current','All'],['alerts',count?'Alerts · '+count:'Alerts'],['supply','Supplies'],['equipment','Equipment'],['archived','Archived']]} value={mode} onChange={filter}/>
  </div>
- <div className="sheet rows op-list">
+ <SlidingPanel className="sheet rows op-list" value={mode} order={['current','alerts','supply','equipment','archived']} select={filter}>{current=>{
+ const mode=current,list=itemsFor(mode)
+ return <>
+
  {list.length?<><div className="op-line op-labels"><small>Item</small><small>On hand</small><small>Expiry or service</small><small>Location</small></div>
  {list.map(s=>{
   const status=stockStatus(s,today)
@@ -155,7 +159,8 @@ function StockList({rows,today}){
   <span className={s.location?'op-location':'op-location op-blank'}>{s.location||'—'}</span><ChevronRight size={16}/>
   </a>
  })}</>:<Empty title={!rows.length?'Start with your first item':mode==='alerts'&&!query?'Stock is up to date':'No matching items'} icon={PackageOpen}>{!rows.length?'Set a low-stock level or service date to see reminders on My Day.':mode==='alerts'&&!query?'You’ll see low stock, expiry and servicing reminders here.':'Change the search or filter.'}</Empty>}
- </div>
+
+ </>}}</SlidingPanel>
  {id==='new'?<Dialog title="Add item" onClose={close} focusField={false}><ItemFields today={today} close={close}/></Dialog>:selected?<Detail key={selected.id} item={selected} today={today} close={close}/>:id?<Warning error="This item is no longer available."/>:null}
  </div>
 }

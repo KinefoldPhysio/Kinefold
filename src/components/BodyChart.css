@@ -46,15 +46,17 @@
 }
 .pm-frame .body-chart .map-controls .chart-views {
   flex: 1;
-  max-width: 356px;
+  max-width: 500px;
+  margin-inline: auto;
   padding: 3px;
   flex-wrap: nowrap;
   border: 1px solid var(--pm-rule);
   background: var(--pm-paper);
 }
 .pm-frame .body-chart .map-controls .chart-views button {
+  flex: 1;
   font-size: 14px;
-  min-height: 40px;
+  min-height: 44px;
   color: var(--pm-dim);
   padding: 0 6px;
 }

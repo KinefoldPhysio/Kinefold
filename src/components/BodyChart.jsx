@@ -1,5 +1,6 @@
 import SlideGroup from './SelectionMotion'
-import { AnatomyButton } from './Anatomy'
+import { Browser } from './ExerciseLibrary'
+import { atlasExercises } from '../lib/atlas-exercises'
 import { useState, useRef } from 'react'
 import { Pencil, MapPin, Circle, Undo2, Check, Trash2 } from 'lucide-react'
 import { circleAt, coordinates, regionHint, shapeFor, shiftMark } from '../lib/markings'
@@ -190,6 +191,10 @@ export default function BodyChart({ onExercise, pins, onChange }) {
   const [view, setView] = useState(pins[0]?.view || views[0])
   const [selected, select] = useState(pins.length ? 0 : -1)
   const active = pins[selected]
+  const [browsing,browse]=useState(false)
+  const region=active?.region.trim().toLowerCase().replace(/^(left|right) /,'')
+  const joint=['shoulder','elbow','wrist','hip','knee','ankle'].indexOf(region)
+  const selection=region && atlasExercises(joint>=0?635+2*joint:active.atlas?.id||273,region)
   const [tool, changeTool] = useState('pin')
   const gesture = useRef(null)
   const [history, remember] = useState([])
@@ -327,13 +332,7 @@ export default function BodyChart({ onExercise, pins, onChange }) {
             </button>
           ))}
         </SlideGroup>
-        <AnatomyButton
-          onExercise={onExercise}
-          pins={pins}
-          view={view}
-          edit={(i) => choose(i)}
-          save={addRecord}
-        />
+
       </div>
       <div className="chart-split">
         <div className="marking-stage">
@@ -475,9 +474,11 @@ export default function BodyChart({ onExercise, pins, onChange }) {
                   </button>
                 )}
               </div>
+              {selection&&<button type="button" className="button secondary" onClick={()=>browse(true)}>{selection.label} exercises ({selection.entries.length})</button>}
+              {browsing&&selection&&<Browser selection={selection} close={()=>browse(false)} chooseEntry={onExercise&&((entry)=>{if(onExercise(entry))browse(false)})}/>}
               {active.atlas && (
                 <small className="map-source">
-                  {active.atlas.radius ? '3D area' : '3D point'} · Check the region and side.
+                  Saved projection · Check the region and side.
                 </small>
               )}
               <div className="map-finding-type">

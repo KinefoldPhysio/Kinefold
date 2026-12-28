@@ -1,3 +1,4 @@
+import SlidingPanel from '../components/SlidingPanel'
 import {useState,Suspense,lazy} from 'react'
 import {Activity,ChevronDown,FilePenLine} from 'lucide-react'
 import {patientProgress} from '../lib/patient-progress'
@@ -11,7 +12,6 @@ import Select from '../components/Select'
 import './visits.css'
 
 const Compare=lazy(()=>import('../components/Recovery').then(m=>({default:m.RecoveryComparison})))
-const Atlas=lazy(()=>import('../components/Anatomy').then(m=>({default:m.AnatomyButton})))
 
 function PainTrend({scored}){
  if(scored.length<2)return null
@@ -34,7 +34,6 @@ function CompareVisits({sessions}){
  const [to,select]=useState('')
  const first=chronological.find(v=>v.id===from)||chronological[0]
  const last=chronological.find(v=>v.id===to)||chronological.at(-1)
- const hasMarks=chronological.some(s=>s.observations?.pins.some(p=>p.atlas))
  const step=chronological.indexOf(last)>chronological.indexOf(first)
  return <div className="stack">
  <PainTrend scored={scored}/>
@@ -44,7 +43,6 @@ function CompareVisits({sessions}){
  </div>
  {step?<Suspense fallback={<Loading compact label="Comparing findings"/>}><Compare a={first} b={last}/></Suspense>:<p className="hint">Choose two different visits in date order.</p>}
  </section>}
- {hasMarks&&<Suspense fallback={<Loading compact label="Loading anatomy"/>}><Atlas visits={chronological}/></Suspense>}
  <div>{sessions.map(s=><details key={s.id} className="response-review" open={s.id===last?.id||undefined}>
  <summary>{dayLabel(s.session_date)} · {s.pain_score!=null?'Pain '+s.pain_score+'/10':'No score'} <ChevronDown size={17}/></summary>
  <dl className="record-fields">{[['Assessment',s.assessment],['Pain management',s.pain_management],['Progress and response',s.progress],['Next session plan',s.plan]].map(([label,value])=>value&&<div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
@@ -67,7 +65,13 @@ export default function PatientVisits({visits}){
  </div>
  <Choice label="Patient record" items={[['history','Session history'],['progress','Assessment & pain']]} value={tab} onChange={select}/>
  {!!drafts.length&&<div>{drafts.map(s=><Row icon={FilePenLine} key={s.id} title={dayLabel(s.session_date)} sub="Unfinished note" href={'#'+recordLink(s)}/>)}</div>}
+ <SlidingPanel  value={tab} order={['history','progress']} select={select}>{current=>{
+ const tab=current
+ return <>
+
  {!sessions.length?<Empty icon={Activity} title="No completed visits yet">Record a visit to track findings, response and pain over time.</Empty>:tab==='history'?
  <div>{sessions.map(s=><Row key={s.id} title={dayLabel(s.session_date)} sub={[s.pain_score!=null?'Pain '+s.pain_score+'/10':'',s.treatment.slice(0,100)+(s.treatment.length>100?'…':'')].filter(Boolean).join(' · ')} href={'#'+recordLink(s)}>{s.amount_cents!=null&&<small>{usd(s.amount_cents)}<br/>{paymentLabel(s)}</small>}</Row>)}</div>:<CompareVisits sessions={sessions}/>}
+
+ </>}}</SlidingPanel>
  </section>
 }

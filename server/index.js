@@ -10,7 +10,6 @@ import {supabaseIdentity} from './identity.js'
 import {serverConfig} from './deployment.js'
 import {expireReceipts} from './receipts.js'
 import {verifyDatabase} from './readiness.js'
-import {createClinicalAssistant} from './clinical-assistant.js'
 dotenv.config({path:'.env.server',quiet:true})
 const env=process.env
 const urls=serverConfig(env)
@@ -35,7 +34,6 @@ const app=createApp({
    available:me=>me.org_id===env.CLINIC_TEMPLATE_ORG_ID,
    load:()=>JSON.parse(readFileSync(env.CLINIC_TEMPLATE_FILE,'utf8'))
  }:null,
- clinicalAssistant:env.GEMINI_API_KEY?createClinicalAssistant({key:env.GEMINI_API_KEY,model:env.GEMINI_MODEL||undefined,fallbackModels:env.GEMINI_FALLBACK_MODELS?.split(',')}):null,
  distPath:fileURLToPath(new URL('../dist',import.meta.url)),
  trustProxy
 })

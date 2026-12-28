@@ -20,7 +20,7 @@ import { observationsSchema } from '../server/validation.js'
 
 test('reference figure packs all three indexed layers and stable IDs', async () => {
   const file = gunzipSync(
-    await readFile(new URL('../public/anatomy/figure-v1.bin', import.meta.url)),
+    await readFile(new URL('../reference/anatomy/figure-v1.bin', import.meta.url)),
   )
   const start = file.readUInt32LE(0)
   const { version, names, vertices, ends } = JSON.parse(file.toString('utf8', 4, start))
@@ -101,7 +101,7 @@ test('optional 3D location survives the session contract, preserves 2D and rejec
 
 test('atlas filters respect the model structure, side and joint area', async () => {
   const file = gunzipSync(
-    await readFile(new URL('../public/anatomy/figure-v1.bin', import.meta.url)),
+    await readFile(new URL('../reference/anatomy/figure-v1.bin', import.meta.url)),
   )
   const { names } = JSON.parse(file.toString('utf8', 4, file.readUInt32LE(0)))
   const match = (name) => atlasExercises(names.indexOf(name) + 1, name)

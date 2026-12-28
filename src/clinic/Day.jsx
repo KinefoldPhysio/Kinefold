@@ -1,3 +1,4 @@
+import SlidingPanel from '../components/SlidingPanel'
 import {useState} from 'react'
 import {GuideInvite} from './Guide'
 import {stockStatus} from '../lib/operations'
@@ -46,6 +47,7 @@ function Agenda({data,records}){
  const {patients}=records
  const people=new Map(patients.map(p=>[p.id,p]))
  const visible=a=>!mine||a.practitioner===member.id
+ const roleFilter=rights.desk&&rights.clinical&&team.filter(t=>t.job!=='secretary').length>1?change:null
  const appointments=data.appointments.filter(visible)
  const upcoming=appointments.filter(a=>a.patient_id&&!inactive(a)&&a.status!=='completed'&&Date.parse(a.ends_at)>now)
  const next=upcoming[0]
@@ -67,8 +69,14 @@ function Agenda({data,records}){
  <div className="stack">
  <div className="sheet day-schedule">
  <div className="day-header"><div><h2>Today’s schedule</h2><small>{appts.length?appts.length+(appts.length===1?' visit · ':' visits · ')+upcoming.length+' remaining':'No scheduled visits'}</small></div>
- {rights.desk&&rights.clinical&&team.filter(t=>t.job!=='secretary').length>1?<Choice label="Show appointments" items={[['mine','Mine'],['all','Clinic']]} value={mode} onChange={change}/>:<a href="#/calendar" className="compact-link">Calendar <ArrowUpRight size={16}/></a>}</div>
+ {roleFilter?<Choice label="Show appointments" items={[['mine','Mine'],['all','Clinic']]} value={mode} onChange={change}/>:<a href="#/calendar" className="compact-link">Calendar <ArrowUpRight size={16}/></a>}</div>
+ <SlidingPanel  value={mode} order={['mine','all']} select={roleFilter}>{current=>{
+ const appointments=data.appointments.filter(a=>current==='all'||a.practitioner===member.id)
+ return <>
+
  {appointments.length?<ScheduleList items={appointments} people={people} open={open} day/>:<Empty icon={CalendarDays} title="Your day is open" action={<button className="button secondary" onClick={book}><Plus size={16}/>Add appointment</button>}>Scheduled visits and blocked time will appear in order here.</Empty>}
+
+ </>}}</SlidingPanel>
  </div>
  {active&&<section className="sheet rows"><h2>Google Calendar</h2>
  <Result state={google} label="Checking connected calendars">{g=><>

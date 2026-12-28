@@ -12,10 +12,10 @@
 .person:last-child{border-radius:0 0 14px 14px}
 .person>div{color:var(--pm-ink);min-width:0}
 .person .avatar,.patient-title .avatar{flex-shrink:0}
-.directory>.button{margin:12px}
+.directory [data-switch-content]>.button{margin:12px}
 .directory .avatar,.pm-account .avatar,.pm-face .avatar,.patient-title .avatar{color:var(--pm-brand);background:var(--pm-hover);font-weight:560}
 @media(hover:hover){.person:hover,.intake-table tbody tr:hover{background:var(--pm-base)}}
-@media(prefers-reduced-motion:no-preference){.person{transition:background-color .15s}.profile-split,.directory,.intake-table tbody{animation:pm-appear 180ms ease-out}}
+@media(prefers-reduced-motion:no-preference){.person{transition:background-color .15s}.intake-table tbody{animation:pm-appear 180ms ease-out}}
 @keyframes pm-appear{from{opacity:.78}}
 .pm-body main:has(.patient-editor-page){background:var(--pm-paper);max-width:none}
 .pm-body .patient-editor-page{max-width:1000px;background:var(--pm-paper)}

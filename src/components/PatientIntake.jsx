@@ -9,8 +9,6 @@ import {
   ChevronDown,
   Copy,
   Download,
-  ClipboardList,
-  LoaderCircle,
   Plus,
   Trash2,
   Upload,
@@ -27,7 +25,6 @@ import {
 import './PatientIntake.css'
 import {
   patientSummaryContext,
-  formatPatientSummary,
   compactSummary,
   profileSummary,
   hasIntakeAnswer,
@@ -900,7 +897,6 @@ export function PatientIntakeForm({ draft, update, children, sessions = [] }) {
               key={patientSummaryContext(draft, sessions)}
               draft={draft}
               update={update}
-              sessions={sessions}
             />
           )}
         </section>
@@ -920,83 +916,22 @@ export function PatientIntakeForm({ draft, update, children, sessions = [] }) {
   )
 }
 
-function IntakeSummary({ draft, update, sessions }) {
-  const [context, setContext] = useState(() => patientSummaryContext(draft, sessions))
-  const [reviewed, review]=useState(false)
-  const [generated, setGenerated] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
+function IntakeSummary({ draft, update }) {
   const intake = draft.intake
-  async function generate() {
-    setBusy(true)
-    setError('')
-    setGenerated(false)
-    try {
-      const response = await api('/clinical-assistant', {
-        method: 'POST',
-        body: { topic: 'Patient intake summary', context, mode: 'summary', consented: true },
-      })
-      // A late response must never replace answers edited while the request was in flight.
-      const summary = formatPatientSummary(response)
-      update('intake', (current) => (current === intake ? { ...current, summary } : current))
-      setGenerated(true)
-    } catch (e) {
-      setError(e.message)
-    } finally {
-      setBusy(false)
-    }
-  }
-  return (
-    <section className="intake-summary-editor">
-      <h3>Patient assessment summary</h3>
-      {generated && <p role="status">Summary generated. Review it below, then save the patient.</p>}
-      <Field label="Summary for patient profile">
-        <textarea
-          rows={5}
-          maxLength={10000}
-          value={profileSummary(intake)}
-          onChange={(e) => update('intake', { ...intake, summary: e.target.value })}
-        />
-      </Field>
-      <details className="intake-ai-options intake-summary-context">
-        <summary>
-          Draft a summary with Gemini <ChevronDown size={16} aria-hidden="true" />
-        </summary>
-        <p>Review the exact information below and remove identifiers. The summary is only a draft for your clinical review.</p>
-        <Field label="Clinical information to share">
-          <textarea
-            rows={5}
-            maxLength={200000}
-            value={context}
-            onChange={(event) => {review(false);setContext(event.target.value)}}
-          />
-        </Field>
-        <label className="tick"><input type="checkbox" checked={reviewed} onChange={e=>review(e.target.checked)}/>I reviewed the text, removed identifiers and have permission to share it with Gemini.</label>
-      <div className="intake-summary-action">
-        <button
-          type="button"
-          className="button secondary"
-          disabled={!reviewed || busy || context.trim().length < 10 || context.length > 200000}
-          onClick={generate}
-        >
-          {busy ? <LoaderCircle size={16} className="spin" /> : <ClipboardList size={16} />}
-          {busy ? 'Generating summary…' : 'Generate summary'}
-        </button>
-      </div>
-      </details>
-      {context.length > 200000 && (
-        <p className="form-error">
-          This record is too large for one AI request. Shorten the text in Draft a summary with Gemini.
-        </p>
-      )}
-      {error && (
-        <p className="form-error" role="alert">
-          {error}
-        </p>
-      )}
-      <p>Save patient keeps this summary in the patient profile.</p>
-    </section>
-  )
+  const lines = [['Diagnosis',draft.condition],['Symptoms',draft.symptoms],['Goal',draft.goals],
+    ...intake.tabs.flatMap(t=>t.questions.filter(q=>[false,true,0].includes(intake.answers[q.id])||intake.answers[q.id]).map(q=>[q.label,answerText(intake.answers[q.id])]))]
+    .filter(([,v])=>v&&String(v).trim()!=='-').map(([k,v])=>k+' — '+String(v).replace(/\s+/g,' ').trim()).filter(v=>v.length<=160).slice(0,3)
+  const text=lines.join('\n')
+  return <section className="intake-summary-editor">
+    <Field label="Summary for patient profile">
+      <textarea rows={5} maxLength={10000} value={profileSummary(intake)} onChange={e=>update('intake',{...intake,summary:e.target.value})}/>
+    </Field>
+    {text&&text!==profileSummary(intake)&&<details className="supplement"><summary>Draft from this record <ChevronDown size={16}/></summary>
+      <p style={{whiteSpace:'pre-line'}}>{text}</p>
+      <p>Review these selected entries before saving. This stays on your device until you save.</p>
+      <button type="button" className="button secondary" onClick={()=>update('intake',{...intake,summary:text})}>{profileSummary(intake)?'Replace summary with draft':'Use draft'}</button>
+    </details>}
+  </section>
 }
 
 export function IntakeProfile({ patient, onEdit = null }) {
