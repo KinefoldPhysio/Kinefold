@@ -1,0 +1,104 @@
+.movement-video {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+.library-preview .movement-video {
+  margin-top: 12px;
+  padding-inline: 2px;
+}
+.movement-video a,
+.exercise-steps .movement-video a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 5px 0;
+  width: 100%;
+  min-height: 48px;
+  border-radius: 7px;
+  font-size: 15px;
+  line-height: 1.4;
+  font-weight: 570;
+  color: var(--pm-brand, #176957);
+  text-decoration: none;
+}
+.movement-video a svg {
+  flex-shrink: 0;
+}
+.movement-video a svg:last-child {
+  margin-inline-start: auto;
+  color: var(--pm-dim, #53676d);
+}
+.movement-video a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.movement-video .video-source {
+  display: block;
+  font-size: 13px;
+  font-weight: 420;
+  overflow-wrap: anywhere;
+  margin-top: 1px;
+  color: var(--pm-dim, #53676d);
+}
+.video-note {
+  display: block;
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 400;
+  padding-bottom: 4px;
+  color: var(--pm-dim, #53676d);
+}
+.video-note strong {
+  color: var(--pm-ink, #182e31);
+  font-weight: 560;
+  margin-inline-end: 3px;
+}
+.exercise-reference {
+  display: grid;
+  gap: 5px;
+  border-top: 1px solid var(--pm-rule);
+  padding-top: 9px;
+}
+.video-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+.video-options .tick {
+  font-size: 14px;
+  line-height: 1.4;
+  min-height: 44px;
+  font-weight: 480;
+}
+.exercise-reference .text-link {
+  background: none;
+  color: var(--pm-brand);
+  font-size: 14px;
+  min-height: 44px;
+  padding-inline: 0;
+  justify-self: start;
+}
+.exercise-reference .field {
+  margin: 0;
+}
+.video-options .text-link {
+  color: var(--pm-dim);
+}
+.handout .movement-video {
+  border-top: 1px solid var(--pm-rule);
+  padding-top: 8px;
+}
+.handout .movement-video a {
+  font-size: 16px;
+}
+.handout .video-note {
+  font-size: 15px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .exercise-reference .movement-video {
+    animation: reveal-section 0.18s ease-out;
+  }
+}

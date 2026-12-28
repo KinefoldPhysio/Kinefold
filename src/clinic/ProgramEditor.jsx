@@ -1,3 +1,4 @@
+import VideoChoice from './VideoChoice'
 import {useState} from 'react'
 import {createPortal} from 'react-dom'
 import {Plus,BookOpen,Dumbbell,Trash2,ChevronUp,ChevronDown,Bookmark,History,CopyPlus} from 'lucide-react'
@@ -37,7 +38,7 @@ function ExerciseForm({entry,close,apply}){
  <Field label="Resistance"><input {...input('resistance')} maxLength={150} placeholder="If applicable"/></Field>
  </div>
  <Field label="Instructions"><textarea {...input('cue')} rows={4} required maxLength={1400} placeholder="Explain the setup, movement and side."/></Field>
- <Field label="YouTube link" hint="Optional. Verify the source and movement first. Written instructions are always included."><input {...input('video')} type="url" inputMode="url" maxLength={400} placeholder="https://youtu.be/…"/></Field>
+ <VideoChoice reference={form.reference} url={form.video} onChange={video=>{warn('');set({...form,video})}}/>
  <Warning error={error}/>
  <div className="form-end"><button type="submit" className="button primary">{entry.index>=0?'Update exercise':'Add to program'}</button></div>
  </form>

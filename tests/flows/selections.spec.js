@@ -25,6 +25,7 @@ test('sliding selections follow focus, pointer and quick reversals, with an imme
 }, info) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
+  await page.addInitScript(() => localStorage.setItem('physio-clinic-theme', 'system'))
   await start(page)
   await nav(page, 'patients')
   const group = page.getByRole('group', { name: 'Patient status' })
@@ -82,6 +83,7 @@ test('sliding selections follow focus, pointer and quick reversals, with an imme
   await expect(trigger).toHaveText('Name')
   expect(await page.evaluate(() => window.valueChanges)).toBe(2)
   await page.emulateMedia({ reducedMotion: 'no-preference', colorScheme: 'dark' })
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
   await nav(page, 'inventory')
   const inventory = page.getByRole('group', { name: 'Show inventory' })
   await expect(inventory).toBeVisible()

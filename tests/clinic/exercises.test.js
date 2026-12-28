@@ -2,7 +2,8 @@ import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import request from 'supertest'
 import {fixture} from './fixture.js'
-import {videoCode,drafted,parseExercise,dose} from '../../src/lib/prescriptions.js'
+import {videoFor,videos} from '../../src/lib/library-videos.js'
+import {videoCode,drafted,parseExercise,dose,watchLink} from '../../src/lib/prescriptions.js'
 import {library,lookupExercises,regions} from '../../src/lib/movements.js'
 import {illustrations} from '../../src/lib/illustrations.js'
 
@@ -103,4 +104,27 @@ test('therapist templates, scoped links, checks, revocation and changes in acces
  await owner.as(db=>db.query('update members set suspended=true where id=$1',[clinician.id]))
  await post(last.link.split('#')[1]).expect(404)
  await clinician.get(path).expect(423)
+})
+
+test('every exercise has a distinct publisher reference and a written fallback, with no implicit change to any plan',()=>{
+ assert.deepEqual(Object.keys(videos).sort(),library.map(entry=>entry.id).sort())
+ const ids=new Set()
+ for(const movement of library){
+   const info=videoFor(movement.id)
+   assert.ok(info.channel.trim().length, movement.name)
+   assert.ok(!info.note||info.note.length<160)
+   assert.ok(movement.cue.trim().length,movement.name)
+   assert.equal(videoCode(watchLink(info.id)),info.id)
+   assert.ok(!ids.has(info.id),movement.name)
+   ids.add(info.id)
+   const entry={...drafted(movement),sets:'3',seconds:'10',frequency:'Testing only'}
+   assert.equal(parseExercise(entry).video,'')
+   const reviewed=parseExercise({...entry,video:watchLink(info.id)})
+   assert.equal(reviewed.video,info.id)
+   assert.equal(drafted(reviewed).video,watchLink(info.id))
+   assert.equal(parseExercise({...drafted(reviewed),video:''}).video,'')
+   assert.equal(reviewed.cue,movement.cue)
+ }
+ assert.equal(ids.size,150)
+ for(const id of [null,undefined,'unlisted','toString','__proto__'])assert.equal(videoFor(id),null)
 })

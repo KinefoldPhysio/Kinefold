@@ -669,3 +669,85 @@
   touch-action: pan-y;
   appearance: auto;
 }
+
+/* Keep controls on the current clinic surface. The illustration keeps its
+   own background so the same outlines work in print and dark appearance. */
+.dialog.library-dialog,
+.library-dialog .library-preview .demo-toggle,
+.library-dialog
+  :is(
+    .library-search,
+    .library-row,
+    .exercise-toggle,
+    .library-filters .select-trigger,
+    .library-apply
+  ),
+.library-dialog .library-sort[aria-pressed='false'] {
+  color: var(--pm-ink);
+  background: var(--pm-paper);
+  border-color: var(--pm-rule);
+}
+.library-dialog
+  :is(
+    .library-count,
+    .library-count span,
+    .exercise-toggle span,
+    .exercise-toggle svg,
+    .library-row small,
+    .library-preview small,
+    .library-preview p
+  ) {
+  color: var(--pm-dim);
+}
+.library-dialog :is(.library-search input, .exercise-group h4) {
+  color: var(--pm-ink);
+}
+.library-dialog .library-search input::placeholder {
+  color: var(--pm-dim);
+  opacity: 1;
+}
+.library-dialog
+  :is(
+    .library-count button,
+    .exercise-region h3,
+    .exercise-options .library-row svg,
+    .library-preview .demo-toggle
+  ) {
+  color: var(--pm-brand);
+}
+.library-dialog :is(.exercise-region h3, .exercise-group + .exercise-group, .exercise-options) {
+  border-color: var(--pm-rule);
+}
+.library-dialog .library-search:focus-within {
+  border-color: var(--pm-brand);
+}
+.library-dialog :is(.exercise-toggle, .library-row):is(:focus-visible, :hover) {
+  background: var(--pm-hover);
+}
+.library-dialog .movement {
+  background: var(--pm-paper);
+  border-color: var(--pm-rule);
+}
+.library-dialog .movement-controls {
+  border-color: var(--pm-rule);
+}
+.library-dialog .movement-controls button:not(:nth-child(2)) {
+  color: var(--pm-brand);
+}
+.library-dialog .movement figcaption {
+  color: var(--pm-ink);
+}
+.library-dialog .library-preview .demo-toggle {
+  z-index: 2;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .library-dialog .library-preview > :is(.movement, .movement-video) {
+    animation: demo-entry 190ms cubic-bezier(0.2, 0.8, 0.24, 1);
+  }
+}
+@keyframes demo-entry {
+  from {
+    opacity: 0.5;
+    transform: translateX(6px);
+  }
+}

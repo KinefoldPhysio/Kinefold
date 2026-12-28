@@ -1,7 +1,7 @@
 .program-editor .actions .back-action,.program-editor .actions .button{min-height:44px}
 .program-editor .actions .button{padding-inline:12px}
 .program-editor :is(.back-action,.icon-button),.program-review :is(.back-action,.icon-button){margin:0}
-.ordered-exercise,.selected-exercise,.exercise-edit,.ordered-exercise>div,.exercise-summary,.grant-active,.template-select summary,.exercise-steps>a{display:flex;align-items:center;gap:10px}
+.ordered-exercise,.selected-exercise,.exercise-edit,.ordered-exercise>div,.exercise-summary,.grant-active,.template-select summary{display:flex;align-items:center;gap:10px}
 .ordered-exercise,.selected-exercise,.template-select summary{justify-content:space-between;flex-wrap:wrap}
 .ordered-exercise{padding:5px 0;gap:3px;border-top:1px solid var(--pm-rule)}
 .ordered-exercise>div{margin-left:auto;gap:0}
@@ -27,7 +27,6 @@
 .exercise-steps{display:grid;gap:14px}
 .exercise-steps .movement{background:#fff;color:#183431;max-width:420px;width:100%;margin:0 auto}
 .exercise-steps .movement-scene{max-height:265px}
-.exercise-steps a{width:max-content;max-width:100%;min-height:44px;color:var(--pm-brand);font-weight:550}
 .grant-active{font-size:14px;color:var(--pm-brand)}
 .template-select summary{padding:12px 0;cursor:pointer;font-weight:550;overflow-wrap:anywhere}
 .template-select summary small{font-weight:450}
@@ -69,7 +68,7 @@
  .handout .exercise-summary{padding:16px 14px}
  .handout .expanded-movement{padding-inline:14px}
  .handout header{margin-bottom:24px}
- .prescribe-dialog input,.prescribe-dialog textarea{font-size:16px}
+ .prescribe-dialog input:not([type=checkbox]),.prescribe-dialog textarea{font-size:16px}
 }
 @media(prefers-reduced-motion:no-preference){
  .expanded-movement{animation:openSteps .15s ease-out}

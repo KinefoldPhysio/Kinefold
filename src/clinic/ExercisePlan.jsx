@@ -1,8 +1,9 @@
+import ExerciseVideo from '../components/ExerciseVideo'
 import {useState} from 'react'
-import {Check,ChevronDown,Circle,ExternalLink} from 'lucide-react'
+import {Check,ChevronDown,Circle} from 'lucide-react'
 import MovementDemo from '../components/MovementDemo'
 import {library} from '../lib/movements'
-import {dose,watchLink} from '../lib/prescriptions'
+import {dose} from '../lib/prescriptions'
 import './programs.css'
 
 const demos=new Map(library.map(m=>[m.id,m]))
@@ -11,8 +12,7 @@ export function ExerciseSteps({item}){
  return <div className="exercise-steps">
  {demo&&<MovementDemo movement={demo} showCue={false}/>}
  <p>{item.cue}</p>
- {item.video&&<a href={watchLink(item.video)} target="_blank" rel="noreferrer noopener" referrerPolicy="no-referrer">
- <ExternalLink size={16}/>Watch on YouTube</a>}
+ <ExerciseVideo reference={item.reference} video={item.video}/>
  </div>
 }
 

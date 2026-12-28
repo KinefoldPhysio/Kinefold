@@ -14,6 +14,8 @@ import { Dialog } from './UI'
 import Select from './Select'
 import { library, lookupExercises, regions, focusGroups } from '../lib/movements'
 import MovementDemo from './MovementDemo'
+import ExerciseVideo from './ExerciseVideo'
+import { videoFor } from '../lib/library-videos'
 
 const sections = regions.map((region) => ({
   region,
@@ -21,7 +23,7 @@ const sections = regions.map((region) => ({
     library.some((m) => m.area === region && m.focus === group),
   ),
 }))
-export function Browser({ chooseEntry, close, selection = null }) {
+export function Browser({ chooseEntry = null, close, selection = null }) {
   const [scope, setScope] = useState(selection)
   const [query, setQuery] = useState('')
   const [area, filter] = useState('')
@@ -242,7 +244,8 @@ export function Browser({ chooseEntry, close, selection = null }) {
             </small>
             <h3>{item.name}</h3>
             <MovementDemo movement={item} />
-            <p>Check the movement and adapt the side, range and dosage for your patient.</p>
+            <ExerciseVideo reference={item.id} video={videoFor(item.id)?.id} />
+            {chooseEntry && <p>Review the demo before including it in a patient’s plan.</p>}
           </div>
           {chooseEntry && (
             <div className="library-apply">

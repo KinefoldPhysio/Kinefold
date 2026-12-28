@@ -1,5 +1,5 @@
 import {lazy,Suspense,useState} from 'react'
-import {ArrowLeft,FileClock,Plus,FileText,Trash2,CalendarPlus,Pencil,ChevronDown,CheckCircle2} from 'lucide-react'
+import {BookOpen,ArrowLeft,FileClock,Plus,FileText,Trash2,CalendarPlus,Pencil,ChevronDown,CheckCircle2} from 'lucide-react'
 import {usePractice,useAction,useResource,go} from './context'
 import {PageTitle,Result,Warning,Choice,Row} from './Common'
 import {Empty,Dialog} from '../components/UI'
@@ -15,6 +15,7 @@ import './patients.css'
 import './visits.css'
 
 const ProgramReview=lazy(()=>import('./ProgramReview'))
+const ExerciseLibrary=lazy(()=>import('../components/ExerciseLibrary').then(m=>({default:m.Browser})))
 const VisitEditor=lazy(()=>import('./VisitEditor'))
 const Findings=lazy(()=>import('../components/Recovery').then(m=>({default:m.VisitFindings})))
 function VisitInfo({s,patient=null}){
@@ -71,6 +72,7 @@ function Detail({visit:s,patient:p}){
 function VisitList({patients,sessions}){
  const ctx=usePractice()
  const docs=useResource('/documentation',ctx.revision)
+ const [browse,showLibrary]=useState(false)
  const [create,open]=useState(ctx.route==='visits/new')
  const [,view,start,end,actor]=ctx.route.split('/')
  const dated=start&&end&&[start,end].every(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&Number.isFinite(Date.parse(d)))
@@ -82,7 +84,7 @@ function VisitList({patients,sessions}){
  const filtered=sessions.filter(s=>within(s,s.session_date)&&byId.has(s.patient_id)&&(scope==='all'||s.status===scope))
  const [limit,more]=useState(60)
  return <div className="stack">
- <PageTitle actions={<button className="button primary" onClick={()=>open(true)}><Plus size={16}/>Record visit</button>} description="Visit notes for your patients and appointments waiting for a record.">Visits</PageTitle>
+ <PageTitle actions={<><button className="button secondary" type="button" onClick={()=>showLibrary(true)}><BookOpen size={16}/>Exercise library</button><button className="button primary" type="button" onClick={()=>open(true)}><Plus size={16}/>Record visit</button></>} description="Visit notes for your patients and appointments waiting for a record.">Visits</PageTitle>
  {dated&&<div className="entry-links"><span className="hint">{dayLabel(start)} – {dayLabel(end)}{actor?' · '+(ctx.team.find(m=>m.id===actor)?.name||'Selected clinician'):''}</span><a className="text-link" href="#/visits">Clear filters</a></div>}
  <div className="directory-tools">
  <input className="pm-search" type="search" placeholder="Search patients" aria-label="Search visit notes by patient" value={q} onChange={e=>search(e.target.value)}/>
@@ -99,6 +101,7 @@ function VisitList({patients,sessions}){
   {entries.length>limit&&<button className="button secondary" onClick={()=>more(n=>n+60)}>Show more visits</button>}
   </div>
  }}</Result>
+ {browse&&<Suspense fallback={<Loading compact label="Opening exercise library"/>}><ExerciseLibrary close={()=>showLibrary(false)}/></Suspense>}
  {create&&<Dialog title="Record visit" onClose={()=>open(false)}>
  <PatientPicker people={people.filter(p=>!p.archived)} onChange={p=>{if(p){open(false);go(newVisit(p.id))}}}/>
  <p className="hint">For a scheduled visit, start from the appointment to keep the note linked.</p>

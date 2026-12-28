@@ -1,11 +1,23 @@
 import {test,expect} from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import {library} from '../../src/lib/movements.js'
-import {drafted,parseExercise} from '../../src/lib/prescriptions.js'
+import {videoFor} from '../../src/lib/library-videos.js'
+import {drafted,parseExercise,watchLink} from '../../src/lib/prescriptions.js'
 import {start,snapshot,createCaseload,call} from './common.js'
 test('therapist assigns, shares, checks progress, revokes and reuses a handout',async({page,browser},info)=>{
  test.setTimeout(210000)
  const errs=[]
+ const providerRequests=[]
+ page.on('request',r=>{ if(!r.url().startsWith('http://127.0.0.1:4191/')) providerRequests.push(r.url()) })
+ const source=videoFor('tuck')
+ const expectedUrl=watchLink(source.id)
+ const checkLink=async(container)=>{
+    const link=container.getByRole('link',{name:/Watch on YouTube/})
+    await expect(link).toHaveAttribute('href',expectedUrl)
+    await expect(link).toHaveAttribute('rel',/noreferrer/)
+    await expect(link).toHaveAttribute('referrerpolicy','no-referrer')
+    await expect(link).toContainText(source.channel)
+ }
  page.on('pageerror',err=>errs.push(err.message))
  await start(page)
  const {patients,today}=await createCaseload(page)
@@ -17,14 +29,27 @@ test('therapist assigns, shares, checks progress, revokes and reuses a handout',
  await dlg.getByRole('searchbox').fill('chin tuck')
  await dlg.getByRole('button',{name:'Chin tuck',exact:true}).click()
  await expect(dlg.locator('.movement-scene')).toHaveCount(1)
+ await checkLink(dlg)
  await snapshot(page,info,'library')
  await dlg.getByRole('button',{name:'Use this exercise'}).click()
  await dlg.getByLabel('Sets').fill('2')
  await dlg.getByLabel('Reps').fill('8')
  await dlg.getByLabel('Frequency').fill('Clinic schedule')
  await dlg.getByLabel('Resistance').fill('As agreed')
+ await checkLink(dlg)
+ const include=dlg.getByRole('checkbox',{name:'Include video in plan'})
+ await expect(include).not.toBeChecked()
+ await include.check()
+ await dlg.getByRole('button',{name:'Use my link'}).click()
+ await expect(dlg.getByLabel('YouTube link')).toHaveValue('')
+ await dlg.getByLabel('YouTube link').fill('https://youtu.be/abc1234-def')
+ await dlg.getByRole('button',{name:'Back to library video'}).click()
+ await expect(include).toBeChecked()
  await snapshot(page,info,'dose')
  await dlg.getByRole('button',{name:'Add to program'}).click()
+ await page.locator('.exercise-edit').first().click()
+ await expect(include).toBeChecked()
+ await dlg.getByRole('button',{name:'Update exercise'}).click()
  await page.getByLabel('Note to patient').fill('Use the instructions provided during your visit.')
  await page.getByRole('button',{name:'Save template'}).click()
  await dlg.getByLabel('Template name').fill('Clinic starter')
@@ -55,6 +80,7 @@ test('therapist assigns, shares, checks progress, revokes and reuses a handout',
  await expect(paper).toContainText('Instructions from practitioner')
  await expect(paper).not.toContainText(/Confidential assessment|Private details|Chris Park|abc1234-def|home-exercises#/)
  await expect(paper.locator('svg.movement-scene')).toHaveCount(2)
+ await expect(paper.locator('a[href*=youtube]')).toHaveCount(0)
  await snapshot(page,info,'exercise-print')
  if(info.project.name==='desktop'){
   await page.emulateMedia({media:'print'})
@@ -82,6 +108,7 @@ test('therapist assigns, shares, checks progress, revokes and reuses a handout',
   await expect(patient.getByRole('heading',{name:'Your exercises'})).toBeVisible()
   await expect(patient.locator('body')).not.toContainText(/Private details|Confidential assessment|Chris Park/)
   await expect(patient.locator('body')).toContainText('2 sets · 8 reps')
+  await checkLink(patient)
   await snapshot(patient,info,'my-exercises')
   const audit=await new AxeBuilder({page:patient}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
   expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([])
@@ -111,11 +138,20 @@ test('therapist assigns, shares, checks progress, revokes and reuses a handout',
  await expect(page.getByLabel('Note to patient')).toHaveValue('')
  const templates=await call(page,'exercise-templates')
  expect(JSON.stringify(templates)).not.toContain('Use the instructions')
+ expect(templates[0].items[0].video).toBe(source.id)
+ await page.locator('.exercise-edit').first().click()
+ await expect(include).toBeChecked()
+ await include.uncheck()
+ await dlg.getByRole('button',{name:'Update exercise'}).click()
+ expect(providerRequests).toEqual([])
  if(info.project.name==='desktop'){
   // Complete the draft in the new chart before leaving it.
   await page.getByLabel('Treatment performed',{exact:true}).fill('Synthetic second record')
   await page.getByRole('button',{name:'Complete visit'}).click()
   await expect(page.getByRole('button',{name:'Print exercises'})).toBeVisible()
+  await page.locator('button.exercise-summary').first().click()
+  await expect(page.locator('.expanded-movement .movement-scene')).toHaveCount(1)
+  await expect(page.locator('.expanded-movement .movement-video')).toHaveCount(0)
   const items=library.slice(0,30).map(entry=>parseExercise({...drafted(entry),frequency:'Test frequency',sets:'2',seconds:'12'}))
   const visit=await call(page,'visits','POST',{session_date:today,patient_id:patients[1].id,status:'complete',treatment:'Hidden treatment',notes:'Private details',program:{items,instructions:'Discuss <example> & review'}})
   await page.goto('/#/visits/'+visit.id)
@@ -128,3 +164,45 @@ test('therapist assigns, shares, checks progress, revokes and reuses a handout',
  }
  expect(errs).toEqual([])
 })
+
+test('browse demos without a chart, compare against publisher links and return to the same position',async({page},info)=>{
+ test.setTimeout(240000)
+ const contacts=[]
+ page.on('request',r=>{if(r.url().startsWith('https:'))contacts.push(new URL(r.url()).origin)})
+ await page.emulateMedia({colorScheme:'dark',reducedMotion:'reduce'})
+ await page.addInitScript(()=>localStorage.setItem('physio-clinic-theme','system'))
+ await start(page)
+ await page.goto('/#/visits')
+ await expect(page.locator('html')).toHaveAttribute('data-theme','dark')
+ await page.getByRole('button',{name:'Exercise library'}).click()
+ const dlg=page.getByRole('dialog',{name:'Exercise library'})
+ await expect(dlg.getByRole('status')).toHaveText('150 exercises')
+ await dlg.locator('.library-sort').click()
+ await expect(dlg.locator('.library-row')).toHaveCount(150)
+ await snapshot(page,info,'exercise-index')
+ const entries=info.project.name==='desktop'?library:library.filter(m=>['tuck','trap','hip'].includes(m.id))
+ for(const entry of entries){
+    const row=dlg.getByRole('button',{name:entry.name, exact:true})
+    await row.scrollIntoViewIfNeeded()
+    const y=await dlg.locator('.library-rows').evaluate(e=>e.scrollTop)
+    await row.click()
+    const demo=videoFor(entry.id)
+    await expect(dlg.getByRole('link',{name:/Watch on YouTube/})).toHaveAttribute('href',watchLink(demo.id))
+    await expect(dlg.getByRole('figure')).toContainText(entry.cue)
+    await expect(dlg.getByRole('button',{name:'Use this exercise'})).toHaveCount(0)
+    if(demo.note)await expect(dlg.locator('.video-note')).toContainText(demo.note)
+    else await expect(dlg.locator('.video-note')).toHaveCount(0)
+    if(entry.id==='trap'){
+      await snapshot(page,info,'exercise-example')
+      const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
+      expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([])
+    }
+    await dlg.getByRole('button',{name:'Back to results'}).click()
+    await expect(row).toBeFocused()
+    expect(await dlg.locator('.library-rows').evaluate(e=>e.scrollTop)).toBeCloseTo(y,0)
+ }
+ await dlg.getByRole('button',{name:'Close',exact:true}).click()
+ await expect(page.getByRole('heading',{name:'Visits',exact:true})).toBeVisible()
+ expect(contacts).toEqual([])
+})
+

@@ -25,6 +25,8 @@
     "db:setup": "node scripts/schema.js",
     "db:upgrade": "node scripts/schema.js --after",
     "check:bundle": "node scripts/check-bundle.js",
+    "check:videos": "node scripts/check-videos.js",
+    "exercises:list": "node scripts/exercise-guide.js",
     "typecheck": "tsc -p jsconfig.json",
     "check:mobile": "node scripts/check-mobile-config.js",
     "local": "npm run build:local && node scripts/local.js",
