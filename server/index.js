@@ -17,7 +17,18 @@ const {configured,supabaseUrl,publishableKey,databaseUrl,encryptionKey,trustProx
 const database=configured?postgres(databaseUrl,env.PG_CA_FILE&&readFileSync(env.PG_CA_FILE,'utf8')):null
 if(database) {
  try{await verifyDatabase(database)}
- catch{
+ catch(error){
+   // Keep startup diagnostics useful without logging SQL, connection strings,
+   // credentials, session tokens, or any clinical data.
+   const code=typeof error?.code==='string'&&/^[A-Z0-9_]+$/.test(error.code)?error.code:'unclassified'
+   const message=typeof error?.message==='string'?error.message:''
+   const category=/password authentication failed/i.test(message)?'database_authentication':
+     /certificate|tls|ssl/i.test(message)?'database_tls':
+     /permission denied|must be member/i.test(message)?'database_role_permissions':
+     /timeout|timed out/i.test(message)?'database_connection_timeout':
+     /does not exist|undefined table|undefined function/i.test(message)?'database_schema':
+     'database_readiness_check'
+   console.error('clinic_database_startup_check_failed',{code,category})
    await database.close()
    throw Error('Clinic database verification failed. Check TLS, the server login, session verification, RLS and schema release in README.md.')
  }
