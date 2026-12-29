@@ -72,7 +72,7 @@ export default function PageMotion({ main, route, tabIndex, guided = false }) {
         }))
       }
       if (page.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        const distance = isPhone ? (sameTab ? 12 : 7) : 0
+        const distance = isPhone ? (sameTab ? 18 : Math.min(96, page.clientWidth * .23)) : 0
         const x = direction * distance
         const y = x ? 0 : sameTab ? 6 : 4
         animation = page.animate(
@@ -80,7 +80,7 @@ export default function PageMotion({ main, route, tabIndex, guided = false }) {
             { opacity: 0.54, transform: 'translate3d(' + x + 'px,' + y + 'px,0)' },
             { opacity: 1, transform: 'translate3d(0,0,0)' },
           ],
-          { duration: isPhone ? 220 : 205, easing: 'cubic-bezier(.2,.75,.24,1)' },
+          { duration: isPhone ? 315 : 205, easing: 'cubic-bezier(.2,.75,.24,1)' },
         )
       }
     }

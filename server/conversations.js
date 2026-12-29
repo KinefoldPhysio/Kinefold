@@ -1,3 +1,4 @@
+import {businessSender} from './business-sender.js'
 import {z} from 'zod'
 import {dateKey,formatDate} from '../src/lib/dates.js'
 import {ampm,duration,calendarTime} from '../src/lib/schedule.js'
@@ -17,9 +18,9 @@ export async function thread(db,org,patient){
  await db.query('insert into conversations(org_id,patient_id) values($1,$2) on conflict(patient_id) do nothing',[org,patient])
  return db.need("select *,coalesce(last_inbound>now()-interval '24 hours',false) as can_reply from conversations where patient_id=$1 for update",[patient])
 }
-async function writeStaff(db,me,patient,topic,body,booking,send=false){
- return db.need('insert into messages(org_id,patient_id,direction,topic,body,state,actor,appointment_id,expected_version) values(pm.org(),$1,$2,$3,$4,$5,$6,$7,$8) returning id,state',
- [patient,send?'out':'call',topic,body,send?'queued':'recorded',me.id,booking?.id??null,booking?.version??null])
+async function writeStaff(db,me,patient,topic,body,booking,sender=null){
+ return db.need('insert into messages(org_id,patient_id,direction,topic,body,state,actor,appointment_id,expected_version,business_number) values(pm.org(),$1,$2,$3,$4,$5,$6,$7,$8,$9) returning id,state',
+ [patient,sender?'out':'call',topic,body,sender?'queued':'recorded',me.id,booking?.id??null,booking?.version??null,sender])
 }
 export async function alternatives(db,a,practice,now=Date.now()){
  // The slot service uses pm.actor() to limit free/busy and room visibility.
@@ -108,10 +109,12 @@ async function handleReply(db,clinic,p,chat,topic,text){
 }
 
 // Verified provider input only. Never dispatch raw messages to a language service or a secretary.
-export async function inbound(database,{org,phone,sid,text,stop=false}){
+export async function inbound(database,{org,phone,sid,text,sender,transport,stop=false}){
  return database.worker(async db=>{
   const people=await db.rows('select * from patients where org_id=$1 and pm.message_number(phone)=$2 order by id for update',[org,phone])
   const topic=stop?'stop':interpret(text)
+  // Opt-outs apply across the clinic, even when sent to a retired sender.
+  if(topic!=='stop'&&(await businessSender(db,transport,org))?.number!==sender)return
   if(people.length!==1){
    if(topic==='stop')await db.query('update patients set contact_allowed=false where org_id=$1 and pm.message_number(phone)=$2 and contact_allowed',[org,phone])
    return
@@ -119,15 +122,19 @@ export async function inbound(database,{org,phone,sid,text,stop=false}){
   const p=people[0]
   if(!p.contact_allowed||p.archived)return
   const clinic=await db.need('select id,name,zone,phone,address,hours,faq from practices where id=$1',[org])
-  const msg=await db.first("insert into messages(org_id,patient_id,provider_id,direction,topic,body,state) values($1,$2,$3,'in',$4,$5,'received') on conflict(provider_id) do nothing returning id",[org,p.id,sid,topic,intentText[topic]])
+  const msg=await db.first("insert into messages(org_id,patient_id,provider_id,direction,topic,body,state,business_number) values($1,$2,$3,'in',$4,$5,'received',$6) on conflict(provider_id) do nothing returning id",[org,p.id,sid,topic,intentText[topic],sender])
   if(!msg)return
   if(text)await db.query('insert into inbound_text(id,org_id,patient_id,content) values($1,$2,$3,$4)',[msg.id,org,p.id,text])
   const chat=await thread(db,org,p.id)
-  await db.query('update conversations set last_inbound=now() where id=$1',[chat.id])
+  if(chat.last_sender!==sender){
+    chat.last_reminder=null
+    chat.last_version=null
+  }
+  await db.query('update conversations set last_inbound=now(),last_sender=$2,last_reminder=$3,last_version=$4 where id=$1',[chat.id,sender,chat.last_reminder,chat.last_version])
   const result=await handleReply(db,clinic,p,chat,topic,text)
   if(!result)return
   const {appointment:a}=result
-  await db.query("insert into messages(org_id,patient_id,direction,topic,body,state,appointment_id,expected_version,dedupe) values($1,$2,'out',$3,$4,'queued',$5,$6,$7)",[org,p.id,result.topic,result.body,a?.id??null,a?.version??null,'reply:'+sid])
+  await db.query("insert into messages(org_id,patient_id,direction,topic,body,state,appointment_id,expected_version,dedupe,business_number) values($1,$2,'out',$3,$4,'queued',$5,$6,$7,$8)",[org,p.id,result.topic,result.body,a?.id??null,a?.version??null,'reply:'+sid,sender])
  })
 }
 
@@ -135,21 +142,23 @@ export async function pendingChanges(db){
  return db.rows("select r.id,r.patient_id,r.kind,r.channel,r.selected,r.created_at,r.previous_start,a.practitioner from change_requests r join appointments a on a.id=r.appointment_id where r.state='pending' order by r.created_at")
 }
 export function conversationRoutes(route,transport){
- const enabled=org=>!!transport?.channels?.get(org)
- route('get','/inbox',null,async({db,me})=>({
-  connected:enabled(me.org_id),automated:!!transport?.channels?.get(me.org_id)?.template,
+ route('get','/inbox',null,async({db,me})=>{
+  const sender=await businessSender(db,transport,me.org_id)
+  return {
+  connected:!!sender,automated:!!sender?.template,
   pending:await pendingChanges(db),
   threads:await db.rows("select c.patient_id,c.updated_at,c.takeover,c.needs_reply,last.body,last.direction,last.state,last.created_at from conversations c left join lateral (select body,direction,state,created_at from messages where patient_id=c.patient_id order by created_at desc,direction desc limit 1) last on true order by c.needs_reply desc,c.updated_at desc"),
   failures:await db.rows("select distinct on (patient_id) patient_id,state,created_at from messages m where state in ('failed','uncertain','suppressed') and created_at>now()-interval '7 days' and not exists(select 1 from messages x where x.patient_id=m.patient_id and x.created_at>m.created_at and x.direction<>'in') order by patient_id,created_at desc")
- }))
+ }})
  route('get','/inbox/:id',null,async({db,params,me})=>{
   const pid=id.parse(params.id)
   const person=await db.need('select id,pm.can_contact(id) as eligible from patients where id=$1',[pid])
-  const chat=await db.first("select takeover,needs_reply,updated_at,last_inbound,last_inbound>now()-interval '24 hours' as recent from conversations where patient_id=$1",[pid])
+  const sender=await businessSender(db,transport,me.org_id)
+  const chat=await db.first("select takeover,needs_reply,updated_at,last_inbound,coalesce(last_sender=$2 and last_inbound>now()-interval '24 hours',false) as recent from conversations where patient_id=$1",[pid,sender?.number??null])
   const messages=await db.rows("select m.id,m.actor,m.body,m.state,m.direction,m.created_at,m.topic,t.content from messages m left join inbound_text t on t.id=m.id where m.patient_id=$1 order by m.created_at desc,m.direction desc limit 100",[pid])
   const requests=await db.rows("select * from change_requests where patient_id=$1 order by (state='pending') desc,created_at desc limit 50",[pid])
   const appointments=await db.rows("select * from appointments where patient_id=$1 and "+active+" order by starts_at limit 100",[pid])
-  return {messages:messages.reverse(),requests,appointments,chat,eligible:person.eligible,connected:enabled(me.org_id)}
+  return {messages:messages.reverse(),requests,appointments,chat,eligible:person.eligible,connected:!!sender}
  })
  route('post','/inbox/:id',null,async({db,me,params,body})=>{
    const data=z.discriminatedUnion('action',[
@@ -159,8 +168,9 @@ export function conversationRoutes(route,transport){
    const patient=await db.need('select id,pm.can_contact(id) as eligible,archived from patients where id=$1 for share',[id.parse(params.id)])
    const chat=await thread(db,me.org_id,patient.id)
    if(data.action==='reply'){
-    if(!enabled(me.org_id)||!chat.can_reply||!patient.eligible)conflict('Messaging is unavailable. Check consent, the phone number and the reply window.')
-    await writeStaff(db,me,patient.id,'custom',data.text,null,true)
+    const sender=await businessSender(db,transport,me.org_id)
+    if(!sender||sender.number!==chat.last_sender||!chat.can_reply||!patient.eligible)conflict('Messaging is unavailable. Check consent, the phone number and the reply window.')
+    await writeStaff(db,me,patient.id,'custom',data.text,null,sender.number)
    }else if(data.action==='call'){
     await writeStaff(db,me,patient.id,'followup','Phone follow-up recorded.')
    }else if(['takeover','resume'].includes(data.action)){
@@ -200,8 +210,9 @@ export function conversationRoutes(route,transport){
   const saved=data.approve?await reviseBooking(db,a.id,{version:a.version,...(change?{...selected,status:'confirmed'}:{status:'cancelled'})},clinic.zone):a
   const text=data.approve?change?'Your appointment has moved to '+stamp(saved.starts_at,clinic.zone)+'.':'Your appointment on '+stamp(a.starts_at,clinic.zone)+' has been cancelled.':'Your requested change was declined. Your original appointment on '+stamp(a.starts_at,clinic.zone)+' is unchanged.'
   const chat=await thread(db,me.org_id,a.patient_id)
-  const automatic=!!(enabled(me.org_id)&&r.channel==='whatsapp'&&chat.can_reply&&!chat.takeover&&(await db.need('select pm.can_contact($1) as allowed',[a.patient_id])).allowed)
-  await writeStaff(db,me,a.patient_id,'decision',text,saved,automatic)
+  const sender=await businessSender(db,transport,me.org_id)
+  const automatic=!!(sender&&sender.number===chat.last_sender&&r.channel==='whatsapp'&&chat.can_reply&&!chat.takeover&&(await db.need('select pm.can_contact($1) as allowed',[a.patient_id])).allowed)
+  await writeStaff(db,me,a.patient_id,'decision',text,saved,automatic?sender.number:null)
   await db.query('update conversations set needs_reply=$1 where id=$2',[!automatic,chat.id])
   return {appointment:saved,queued:automatic}
  })

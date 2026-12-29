@@ -1,3 +1,4 @@
+import {useChartEntrance} from './useChartEntrance'
 import {ArrowUpRight,ChevronDown} from 'lucide-react'
 import {days} from '../lib/roles'
 import {hours,percent,rate} from '../lib/reporting'
@@ -10,23 +11,27 @@ import ReportChart from './ReportChart'
 const count=n=>n==null?'Not available':n.toLocaleString('en-US')
 const display=(n,format)=>n==null?'Not available':format(n)
 const openRange=(route,r)=>'#/'+route+'/'+r.start+'/'+r.end+(r.practitioner?'/'+r.practitioner:'')
+function Figure({value}){
+ return <span className="rep-figure" key={value}>{value}</span>
+}
 function Stats({rows}){
  return <dl className="rep-stats">{rows.map(([label,n,previous,format=count,sub])=><div key={label}>
- <dt>{label}</dt><dd>{display(n,format)}
- <small>{sub||('Prior '+display(previous,format))}</small></dd>
+ <dt>{label}</dt><dd><Figure value={display(n,format)}/>
+ <small><Figure value={sub||('Prior '+display(previous,format))}/></small></dd>
  </div>)}</dl>
 }
 function line(label,amount,description){
- return <div className="rep-line" key={label}><span>{label}{description&&<small>{description}</small>}</span><strong>{amount}</strong></div>
+ return <div className="rep-line" key={label}><span>{label}{description&&<small>{description}</small>}</span><strong><Figure value={amount}/></strong></div>
 }
 function LabeledList({title,empty,rows,labels=null,select=null}){
+ const chart=useChartEntrance()
  const peak=Math.max(1,...rows.map(r=>r.total))
- return <section className="sheet report-block">
+ return <section ref={chart} className="sheet report-block">
  <h2>{title}</h2>
  {!rows.length?<p className="hint">{empty}</p>:rows.map(({name,total,id})=>{
   const T=select?'button':'div'
   return <T className="rep-category" key={id||name} {...(select?{onClick:()=>select(id)}:{})}>
-   <span><span>{labels&&Object.hasOwn(labels,name)?labels[name]:name}</span><b>{usd(total)}</b></span>
+   <span><span>{labels&&Object.hasOwn(labels,name)?labels[name]:name}</span><b><Figure value={usd(total)}/></b></span>
    <span className="rep-scale"><span style={{width:Math.max(0,total/peak*100)+'%'}}/></span>
   </T>
  })}

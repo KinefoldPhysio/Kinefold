@@ -15,8 +15,9 @@ test('inventory reminders, linked spending, budget and recurring costs',async({p
  }
  const submit=async name=>{await button(name,modal).click();await expect(modal).toHaveCount(0)}
  if(['iphone','mobile'].includes(info.project.name)){
-  await button('More').click()
-  await modal.getByRole('link',{name:'Inventory'}).click()
+  await page.getByRole('link',{name:'More',exact:true}).click()
+  await expect(modal).toHaveCount(0)
+  await page.getByRole('main').getByRole('link',{name:'Inventory',exact:true}).click()
  }else await page.locator('.pm-rail').getByRole('link',{name:'Inventory'}).click()
  await page.getByRole('link',{name:'Add item'}).click()
  await field('Item name').fill('Sports tape')

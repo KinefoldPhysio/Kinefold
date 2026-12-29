@@ -16,6 +16,7 @@ import { library, lookupExercises, regions, focusGroups } from '../lib/movements
 import ExerciseVideo from './ExerciseVideo'
 import { videoFor } from '../lib/library-videos'
 import DisclosurePanel from './DisclosurePanel'
+import './Exercises.css'
 
 const sections = regions.map((region) => ({
   region,
@@ -239,7 +240,6 @@ export function Browser({ chooseEntry = null, close, selection = null }) {
               className="demo-toggle"
               ref={back}
               type="button"
-              style={{ color: 'var(--pm-ink)', backgroundColor: 'var(--pm-paper)' }}
               onClick={() => show(null)}
             >
               <ArrowLeft size={16} />

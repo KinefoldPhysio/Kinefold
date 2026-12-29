@@ -5,6 +5,9 @@ import Loading,{BootScreen,RefreshIndicator} from './components/Loading'
 import {initials} from './lib/dates'
 import PageMotion from './components/PageMotion'
 import Rail from './clinic/Rail'
+import More from './clinic/More'
+import {preparePage} from './clinic/navigation'
+import {useTabSwipe} from './clinic/useTabSwipe'
 import {GuideButton,GuideDialog,GuideStep} from './clinic/Guide'
 import {useGuide} from './clinic/useGuide'
 import {usePractice,useResource,Practice,go} from './clinic/context'
@@ -57,15 +60,15 @@ function pages(rights){
 }
 function locationRoute(){return location.hash.slice(2).split('?')[0]||'day'}
 
-function Launcher({links,close,search}){
+function Launcher({links,close}){
  const ctx=usePractice()
  const [q,setQ]=useState('')
- const results=useResource(search&&q.trim()?'/records?view=search':null,ctx.revision)
+ const results=useResource(q.trim()?'/records?view=search':null,ctx.revision)
  const patients=results.value?.patients||[]
  const term=q.trim().toLowerCase()
- const matches=[...links.filter(([,label])=>label.toLowerCase().includes(term)),...(term&&search?patients.filter(patientMatcher(q)).slice(0,8).map(p=>['patients/'+p.id,p.name+', '+(p.phone||'No phone')+(p.archived?', Archived':''),Users]):[])]
- return <Dialog title={search?'Find anything':'More'} onClose={close} focusField={search}>
- {search&&<input className="pm-search" aria-label="Search workspace" value={q} onChange={e=>setQ(e.target.value)} placeholder="Patient, phone or page" onKeyDown={e=>{if(e.key==='Enter'&&matches.length===1){go('/'+matches[0][0]);close()}}}/>}
+ const matches=[...links.filter(([,label])=>label.toLowerCase().includes(term)),...(term?patients.filter(patientMatcher(q)).slice(0,8).map(p=>['patients/'+p.id,p.name+', '+(p.phone||'No phone')+(p.archived?', Archived':''),Users]):[])]
+ return <Dialog title="Find anything" onClose={close}>
+ <input className="pm-search" aria-label="Search workspace" value={q} onChange={e=>setQ(e.target.value)} placeholder="Patient, phone or page" onKeyDown={e=>{if(e.key==='Enter'&&matches.length===1){go('/'+matches[0][0]);close()}}}/>
  <div className="launcher">{results.loading&&<Loading compact label="Searching patients"/>}<Warning error={results.error} retry={results.retry}/>{!results.loading&&!results.error&&matches.length===0&&<p>No matches. Try a shorter search.</p>}{matches.map(([key,label,Icon])=><a href={'#/'+key} key={key} onClick={close}><Icon size={18}/>{label}</a>)}</div>
  </Dialog>
 }
@@ -76,7 +79,9 @@ function Office({value,context,notice,dismiss,refreshing}){
  const [now,setNow]=useState(Date.now)
  useEffect(()=>{const id=setInterval(()=>setNow(Date.now()),30000);return ()=>clearInterval(id)},[])
  const links=pages(rights)
- const [route,setRoute]=useState(locationRoute)
+ const [{route,landing},setDestination]=useState(()=>({route:locationRoute(),landing:null}))
+ const navigation=useRef(null)
+ const [pendingTab,indicate]=useState('')
  const [launcher,open]=useState('')
  const [compact,collapse]=useState(()=>{try{return localStorage.getItem('kinefold-menu')==='compact'}catch{return false}})
  useEffect(()=>{try{localStorage.setItem('kinefold-menu',compact?'compact':'expanded')}catch{/* In memory only. */}},[compact])
@@ -84,13 +89,15 @@ function Office({value,context,notice,dismiss,refreshing}){
  const requested=useRef(route)
  const main=useRef(null)
  const key=route.split('/')[0]
- const selected=links.find(([path])=>path===key)||links[0]
+ const selected=key==='more'?/** @type {ReturnType<typeof pages>[number]} */ (['more','More',Ellipsis,More]):links.find(([path])=>path===key)||links[0]
  const [section,title,,Screen]=selected
- const records=useResource(recordsPath(key===section?route:section),context.revision)
- const google=useResource(rights.clinical&&['day','calendar','settings'].includes(section)?'/google':null,context.revision)
+ const records=useResource(recordsPath(key===section?route:section),context.revision,'',landing)
+ const google=useResource(rights.clinical&&['day','calendar','settings'].includes(section)?'/google':null,context.revision,'',landing)
  const dock=links.length>5?links.slice(0,4):links
  const more=dock.length<links.length
- const active=links.indexOf(selected)
+ const active=key==='more'?dock.length:links.indexOf(selected)
+ const tabs=[...dock.map(item=>item[0]),...(more?['more']:[])]
+ const pendingIndex=tabs.indexOf(pendingTab)
  const shortcutKey=navigator.platform?.includes('Mac')?'⌘ K':'Ctrl K'
  const guards=context.guards
  const mayLeave=useCallback(()=>{
@@ -107,12 +114,16 @@ function Office({value,context,notice,dismiss,refreshing}){
    // here would briefly unmount the controls on every Next or Back tap.
    requested.current=next
    dismiss()
-   setRoute(next)
+   navigation.current?.abort()
+   indicate('')
+   setDestination({route:next,landing:null})
    go('/'+next)
    tap()
    return true
   }
  })
+ useTabSwipe(main,route,tabs,switching||guide.running||!!launcher||!!pendingTab)
+ useEffect(()=>()=>navigation.current?.abort(),[])
  useLayoutEffect(()=>{
    function change(){
      const next=locationRoute()
@@ -124,8 +135,20 @@ function Office({value,context,notice,dismiss,refreshing}){
      requested.current=next
      dismiss()
      open('')
-     // Keep the shell and last committed page while the next module loads.
-     transition(()=>setRoute(next))
+     navigation.current?.abort()
+     const controller=new AbortController()
+     navigation.current=controller
+     const component=links.find(([path])=>path===next)?.[3]
+     if(component&&'prepare' in component&&typeof component.prepare==='function')component.prepare()
+     indicate(next)
+     transition(async()=>{
+       const landing=component?await preparePage(next,{revision:context.revision,zone:practice.zone,rights},controller.signal):null
+       if(controller.signal.aborted||requested.current!==next)return
+       transition(()=>{
+         setDestination({route:next,landing})
+         indicate('')
+       })
+     })
      tap()
    }
    function shortcut(e){
@@ -136,13 +159,13 @@ function Office({value,context,notice,dismiss,refreshing}){
    window.addEventListener('hashchange',change)
    window.addEventListener('keydown',shortcut)
    return ()=>{window.removeEventListener('hashchange',change);window.removeEventListener('keydown',shortcut)}
- },[route,mayLeave,dismiss])
+ },[route,mayLeave,dismiss,context.revision,practice.zone,rights,links])
  useEffect(()=>{document.title=title+', Kinefold'},[title])
  /** @param {ReturnType<typeof pages>[number]} link */
  const nav=([path,label,Icon,Component])=>{
  const prepare=()=>{if('prepare' in Component&&typeof Component.prepare==='function')Component.prepare()}
  return <a onPointerEnter={prepare} onFocus={prepare} onPointerDown={prepare} key={path} href={'#/'+path} className={selected[0]===path?'on':''} aria-current={selected[0]===path?'page':undefined} title={label} aria-label={label}><Icon size={19} strokeWidth={1.85}/><span>{label}</span></a>}
- return <Practice.Provider value={{...value,...context,route,rights,records,guide,searchState,search,now,google}}>
+ return <Practice.Provider value={{...value,...context,route,landing,links,primaryCount:dock.length,rights,records,guide,searchState,search,now,google}}>
  <div className={'app-shell pm-frame'+(compact?' collapsed':'')}>
  <button className="skip-clinic" onClick={()=>{main.current?.focus();main.current?.scrollIntoView({block:'start'})}}>Skip to workspace</button>
  <Rail links={links} renderLink={nav} active={section} member={member} compact={compact} collapse={collapse}/>
@@ -161,10 +184,10 @@ function Office({value,context,notice,dismiss,refreshing}){
  <Screen key={['calendar','assessments'].includes(key)?route:selected[0]}/>
  </Suspense>
  </main></div>
- <nav aria-label="Mobile menu" className="pm-dock" style={{'--count':dock.length+Number(more),'--index':Math.min(active,4)}}>
- {dock.map(nav)}{more&&<button onClick={()=>open('more')} className={active>=4?'on':''}><Ellipsis size={19}/>More</button>}
+ <nav aria-label="Mobile menu" className="pm-dock" style={{'--count':dock.length+Number(more),'--index':pendingIndex>=0?pendingIndex:Math.min(active,4)}}>
+ {dock.map(nav)}{more&&<a href="#/more" className={active>=dock.length?'on':''} aria-current={key==='more'?'page':undefined}><Ellipsis size={19}/><span>More</span></a>}
  </nav>
- {launcher==='guide'?<GuideDialog close={()=>open('')}/>:launcher&&<Launcher links={launcher==='search'?links:links.slice(4)} close={()=>open('')} search={launcher==='search'}/>}
+ {launcher==='guide'?<GuideDialog close={()=>open('')}/>:launcher&&<Launcher links={links} close={()=>open('')}/>}
  {notice&&<div className="pm-notice" role="status"><CheckCircle2 size={18}/>{notice}<button aria-label="Dismiss" onClick={dismiss}><X size={17}/></button></div>}
  </div></Practice.Provider>
 }

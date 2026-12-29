@@ -143,3 +143,21 @@
  .trend-column.chosen{background:none}
  .pm-reports .rep-split .rep-aside{border-top:0}
 }
+
+.rep-figure { display:inline-block; font-variant-numeric:tabular-nums }
+.rep-results { min-width:0 }
+.rep-results[aria-busy=true] .rep-comparison { color:var(--pm-dim) }
+@media screen and (prefers-reduced-motion:no-preference) {
+  [data-offscreen] :is(.trend-column,.rep-scale)>span { animation-play-state:paused }
+  .rep-figure { animation:rep-change 260ms cubic-bezier(.18,.75,.24,1) both }
+  .trend-column>span {
+    transform-origin:center bottom;
+    transition:height 370ms cubic-bezier(.23,.78,.22,1),opacity 160ms;
+    animation:rep-rise 410ms cubic-bezier(.2,.75,.2,1) calc(var(--step)*13ms) backwards;
+  }
+  .rep-scale>span { transform-origin:left; transition:width 370ms ease; animation:rep-length 440ms ease-out backwards }
+  .trend-column { transition:background-color 150ms }
+}
+@keyframes rep-change { from { opacity:.2; transform:translateY(3px) } }
+@keyframes rep-rise { from { transform:scaleY(0) } }
+@keyframes rep-length { from { transform:scaleX(0) } }

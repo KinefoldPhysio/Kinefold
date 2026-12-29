@@ -51,7 +51,9 @@ try {
  const button=name=>page.getByRole('button',{name,exact:true})
  const field=name=>page.getByLabel(name,{exact:true})
  const link=name=>page.getByRole('link',{name,exact:true})
- await button('Clinic').click()
+ const clinic=button('Clinic')
+ await expect(clinic.or(button('Create account'))).toBeVisible()
+ if(await clinic.isVisible())await clinic.click()
  await button('Create account').click()
  assert.equal(await page.evaluate(()=>window.Capacitor?.getPlatform()),'android')
  console.log('Capacitor WebView ready',await page.evaluate(()=>({width:innerWidth,height:innerHeight,scale:devicePixelRatio})))
@@ -63,6 +65,23 @@ try {
  await button('Create practice').click()
  const dock=page.locator('.pm-dock')
  await expect(dock).toBeVisible()
+ await expect(page.getByRole('heading',{name:'My Day',level:1})).toBeVisible()
+ // Drive the emulator's Android input stack, rather than dispatching DOM events.
+ const gesture=await page.getByRole('heading',{name:'My Day',level:1}).evaluate(el=>{
+   const y=el.getBoundingClientRect().top+el.getBoundingClientRect().height/2
+   return [innerWidth*.74,y,innerWidth*.18,y].map(v=>String(Math.round(v*devicePixelRatio)))
+ })
+ await run('shell','input','swipe',...gesture,'230')
+ await expect(page.getByRole('heading',{name:'Calendar',level:1})).toBeVisible()
+ await button('Appointment').click()
+ const booking=page.getByRole('dialog',{name:'New appointment'})
+ await expect(booking).toBeVisible()
+ await expect.poll(()=>booking.evaluate(el=>Math.abs(el.offsetHeight-innerHeight))).toBeLessThanOrEqual(1)
+ await expect(dock).toBeHidden()
+ await run('shell','input','keyevent','KEYCODE_BACK')
+ await expect(booking).toHaveCount(0)
+ await expect(dock).toBeVisible()
+ console.log('Android swipe and full-screen appointment Back passed.')
  await dock.getByRole('link',{name:'Patients'}).click()
  await link('New patient').click()
  await field('Full name *').fill('Synthetic Patient')
@@ -96,8 +115,9 @@ try {
  await expect(page.getByText('Synthetic test note',{exact:true})).toBeVisible()
  await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1)
  console.log('Reloaded saved visit. Checking native back.')
- await dock.getByRole('button',{name:'More'}).click()
- await expect(sheet.getByRole('heading',{name:'More',exact:true})).toBeVisible()
+ await dock.getByRole('link',{name:'More'}).click()
+ await expect(page.getByRole('heading',{name:'More',exact:true})).toBeVisible()
+ await expect(sheet).toHaveCount(0)
  const keyboardOpen=async()=>/mInputShown=true/.test(await run('shell','dumpsys','input_method'))
  // Android consumes Back to dismiss the IME first.
  if(await keyboardOpen()){
@@ -107,7 +127,8 @@ try {
  }
  await run('shell','input','keyevent','KEYCODE_BACK')
  await expect(sheet).toHaveCount(0)
- console.log('Native back closed the More menu.')
+ await expect(link('Edit visit')).toBeVisible()
+ console.log('Native Back returned from More to the visit.')
  // Open only the local system dialog. Never select a printer or save a file.
  async function preview(name){
   const activity=async()=>{
@@ -128,8 +149,8 @@ try {
  await page.locator('.ledger').getByRole('button',{name:/Synthetic Patient/}).click()
  await preview('Print receipt')
  await sheet.getByRole('button',{name:'Close',exact:true}).click()
- await dock.getByRole('button',{name:'More'}).click()
- await sheet.getByRole('link',{name:'Reports'}).click()
+ await dock.getByRole('link',{name:'More'}).click()
+ await page.getByRole('main').getByRole('link',{name:'Reports',exact:true}).click()
  await button('Export').click()
  await preview('Print daily totals')
  await sheet.getByRole('button',{name:'Close',exact:true}).click()

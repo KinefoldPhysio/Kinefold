@@ -171,3 +171,70 @@ test('from signed provider request to approval, guarded delivery, retry handling
  await inbound('CONFIRM').expect(200)
  assert.equal((await clerk.get('inbox/'+clone.id)).body.messages.length,0)
 })
+
+test('only a clinic admin can switch its sender and conversation windows cannot follow the switch',async t=>{
+ const transport={}
+ const f=await fixture({transport})
+ t.after(f.close)
+ const owner=await f.practice('owner'),other=await f.practice('other')
+ const clerk=await f.join(owner,'reception','secretary')
+ const phone='+12025550103',first='+12025550111',second='+12025550112',foreign='+12025550113'
+ const deliveries=[]
+ const origin='https://clinic.example.test'
+ const account=stamp('AC'),secret=stamp('test-'),template=stamp('HX')
+ const settings={TWILIO_ENABLED:'true',TWILIO_ACCOUNT_SID:account,TWILIO_AUTH_TOKEN:secret,
+   TWILIO_CHANNELS:JSON.stringify({[owner.org]:{number:first,additional:[{number:second,template}]},[other.org]:{number:foreign}})}
+ const provider=()=>({messages:{create:async options=>{
+   const sid=stamp('SM')
+   deliveries.push({...options,sid})
+   return {sid,status:'queued'}
+ }}})
+ assert.throws(()=>whatsappConfig({...settings,TWILIO_CHANNELS:JSON.stringify({[owner.org]:{number:first,additional:[{number:foreign}]},[other.org]:{number:foreign}})},origin,provider))
+ Object.assign(transport,whatsappConfig(settings,origin,provider))
+ const connected=async user=>(await user.get('integrations').expect(200)).body.whatsapp
+ const channel=await connected(owner)
+ assert.equal(channel.number,first)
+ assert.equal(channel.automated,false)
+ assert.deepEqual(channel.options,[{number:first,automated:false},{number:second,automated:true}])
+ assert.doesNotMatch(JSON.stringify(channel),new RegExp(template))
+ assert.deepEqual((await connected(other)).options,[{number:foreign,automated:false}])
+ await clerk.get('integrations').expect(403)
+ const {revision,name,address,zone,hours,faq,partnership,reminders,reminder_hours}= (await owner.get('access')).body.practice
+ const data={revision,name,address,phone:'+12025550190',zone,hours,faq,partnership,reminders,reminder_hours}
+ await clerk.put('practice',{...data,whatsapp_sender:second}).expect(403)
+ await owner.put('practice',{...data,whatsapp_sender:foreign}).expect(400)
+ const patient=(await owner.post('patients',{name:'Test patient',phone,contact_allowed:true,practitioner:owner.id})).body
+ const path='inbox/'+patient.id
+ const receive=(Body,to)=>{
+   const url='/api/whatsapp/incoming'
+   const fields={Body,To:'whatsapp:'+to,From:'whatsapp:'+phone,MessageSid:stamp('SM'),AccountSid:account}
+   return request(f.app).post(url).type('form').set('x-twilio-signature',twilio.getExpectedTwilioSignature(secret,origin+url,fields)).send(fields).expect(200)
+ }
+ await receive('hours',second)
+ assert.equal((await clerk.get(path)).body.messages.length,0)
+ await receive('hours',first)
+ assert.equal((await clerk.get(path)).body.chat.recent,true)
+ const change=await owner.put('practice',{...data,whatsapp_sender:second}).expect(200)
+ assert.equal(change.body.phone,data.phone)
+ await owner.put('practice',{...data,whatsapp_sender:first}).expect(409)
+ assert.equal((await connected(owner)).number,second)
+ assert.equal((await clerk.get('inbox')).body.automated,true)
+ assert.equal((await clerk.get(path)).body.chat.recent,false)
+ await clerk.post(path,{action:'reply',text:'Staff reply'}).expect(409)
+ await sendQueue(f.db,transport)
+ assert.equal(deliveries.length,0)
+ assert.equal((await clerk.get(path)).body.messages.at(-1).state,'suppressed')
+ await receive('hours',first)
+ await receive('hours',second)
+ await sendQueue(f.db,transport)
+ assert.equal(deliveries.length,1)
+ assert.equal(deliveries[0].from,'whatsapp:'+second)
+ await clerk.post(path,{action:'reply',text:'Please call reception.'}).expect(201)
+ await sendQueue(f.db,transport)
+ assert.equal(deliveries[1].from,'whatsapp:'+second)
+ await receive('STOP',first)
+ assert.equal((await clerk.get(path)).body.eligible,false)
+ transport.channels.get(owner.org).additional=[]
+ assert.equal((await connected(owner)).connected,false)
+ assert.equal((await clerk.get('inbox')).body.connected,false)
+})

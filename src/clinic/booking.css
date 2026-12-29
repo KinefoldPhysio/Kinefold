@@ -21,7 +21,23 @@
 .lookup-list button+button{border-top:1px solid var(--pm-rule)}
 .lookup-list button:is(:hover,[aria-selected=true]){background:var(--pm-hover)}
 .lookup-list small{flex-shrink:0;max-width:40%}
-.slot-options .actions{margin-top:6px;gap:6px}
+.slot-options{display:grid;gap:5px;min-width:0;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(46px,auto)}
+.slot-options>small{line-height:20px}
+.slot-controls,.slot-message,.slot-times{display:flex;gap:6px;align-items:center}
+.slot-controls{min-width:0}
+.slot-controls>button{flex:none;display:grid;place-items:center;width:38px}
+.slot-controls>button:disabled{opacity:.38}
+.slot-message{justify-content:space-between}
+.slot-message small{line-height:1.35}
+.slot-viewport{overflow-x:auto;overscroll-behavior-x:contain;position:relative;min-width:0;flex:1;scrollbar-width:none}
+.slot-times{width:max-content;padding:1px}
+.slot-times button{flex:none;font-variant-numeric:tabular-nums;min-height:44px}
+.slot-times button:focus-visible{outline-offset:-3px}
+@media(prefers-reduced-motion:no-preference){
+ .slot-controls{animation:pm-fade .2s ease-out}
+ .slot-check{animation:slot-enter .18s ease-out .65s backwards}
+}
+@keyframes slot-enter{from{opacity:0}}
 .slot-options button{background:var(--pm-paper);border:1px solid var(--pm-rule);padding:6px 11px;border-radius:8px;min-height:38px;color:var(--pm-ink);font-size:14px}
 .slot-options button:is(:hover,[aria-pressed=true]){border-color:var(--pm-brand);color:var(--pm-brand);background:var(--pm-hover)}
 .booking-when{padding-block:14px;border-block:1px solid var(--pm-rule);flex-wrap:wrap}
@@ -56,3 +72,45 @@
  @keyframes pm-dialog{from{opacity:.4;transform:translateY(14px)}}
  @keyframes pm-fade{from{opacity:.4}}
 }
+
+.dialog-header .mobile-back {display:none}
+.dialog[data-leaving] {pointer-events:none}
+@media (max-width:760px){
+  .pm-frame .dialog[data-mobile-page] {
+    position:fixed; inset:0; margin:0; height:100dvh; width:100%; max-width:100%; max-height:100dvh;
+    border-radius:0; padding:0 max(18px,env(safe-area-inset-right)) 0 max(18px,env(safe-area-inset-left));
+    border:0; box-shadow:none; overflow-y:auto; overscroll-behavior:contain;
+    scroll-padding:calc(75px + env(safe-area-inset-top)) 0 calc(94px + env(safe-area-inset-bottom));
+  }
+  .pm-frame .dialog[data-mobile-page]::backdrop {background:rgb(12 22 30/.16);backdrop-filter:none}
+  .pm-frame .dialog[data-mobile-page] .dialog-header {
+    position:sticky; top:0; z-index:8; gap:4px; align-items:center; justify-content:flex-start;
+    background:var(--pm-paper); border-bottom:1px solid var(--pm-rule); margin:0 -18px 20px;
+    padding:calc(7px + env(safe-area-inset-top)) 18px 7px 6px;
+  }
+  .pm-frame .dialog[data-mobile-page] .dialog-header h2 {font-size:20px;line-height:1.28;font-weight:600}
+  .pm-frame .dialog[data-mobile-page] .dialog-header .icon-button {margin:0;order:-1;width:44px;height:44px;color:var(--pm-ink)}
+  .dialog[data-mobile-page] .mobile-back {display:block}
+  .pm-frame .dialog[data-mobile-page] .dialog-header .icon-button:focus-visible {outline-offset:-4px}
+  .pm-frame .booking-form .field,.pm-frame .booking-form .patient-lookup {margin:0}
+  .dialog[data-mobile-page] .mobile-back+svg {display:none}
+  .pm-frame .dialog[data-mobile-page]:not(.booking-form) {padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+  .pm-frame .booking-form form {min-height:calc(100dvh - 80px - env(safe-area-inset-top));display:flex;flex-direction:column;gap:19px}
+  .pm-frame .booking-form .choice {width:100%;align-self:stretch;display:flex}
+  .pm-frame .booking-form .choice button {flex:1;min-height:40px;white-space:nowrap}
+  .pm-frame .booking-form .pm-grid {gap:16px}
+  .pm-frame .booking-form .form-end {
+    display:flex;position:sticky;bottom:0;z-index:6;margin:auto -18px 0;
+    padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:var(--pm-paper);border-top:1px solid var(--pm-rule)
+  }
+  .pm-frame .booking-form .form-end .primary {width:100%;min-height:49px}
+  .pm-frame .booking-form .form-end .secondary {display:none}
+}
+@media screen and (max-width:760px) and (prefers-reduced-motion:no-preference) {
+  .pm-frame .dialog[open]{animation:clinic-sheet-in 315ms cubic-bezier(.2,.83,.22,1)}
+  .pm-frame .dialog[data-mobile-page][open]{animation:clinic-page-in 330ms cubic-bezier(.2,.8,.22,1)}
+  .dialog[open][data-leaving]::backdrop{animation:clinic-dim-out 210ms ease both}
+}
+@keyframes clinic-page-in {from{transform:translate3d(100%,0,0)}}
+@keyframes clinic-sheet-in {from{transform:translate3d(0,100%,0)}}
+@keyframes clinic-dim-out {to{opacity:0}}

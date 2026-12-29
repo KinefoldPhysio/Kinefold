@@ -45,31 +45,95 @@ const sideOutline = `M83 48 Q76 50 74 47 L73 39 L68 37
  C83 301 75 280 78 262 Q73 254 75 244
  L66 207 Q62 193 66 176 C63 159 66 150 66 140
  C64 121 57 110 61 94 C64 79 73 72 78 62 Q82 56 80 49 Z`
-// Quiet, mirrored surface landmarks let the clinician distinguish the
-// posterior view without changing any of the stored coordinates.
-function Landmarks({ front }) {
-  const shoulder = front
-    ? 'M86 66 Q80 68 74 65 T59 65 M45 90 Q52 87 56 79 M56 102 C65 109 78 109 86 104'
-    : 'M80 55 Q78 66 66 70 M55 78 C59 76 68 79 78 84 Q80 96 73 111 Q60 105 56 93 M58 156 Q72 153 80 160 M55 190 Q66 200 85 193'
-  const legs = front
-    ? 'M56 166 Q69 176 81 191 M69 243 Q66 254 75 257 Q83 254 82 244 M73 271 Q71 291 76 309'
-    : 'M64 231 L70 248 M84 232 L80 247 M68 256 Q75 254 82 256 M76 267 Q69 277 74 294 M75 306 L78 324'
-  const arms = front
-    ? 'M33 127 Q37 132 42 131 M22 174 L26 175'
-    : 'M33 128 Q32 134 37 135 L42 133 M22 171 L27 173'
+// All four views use the same clinical coordinate system as historic visits.
+// Shape and tone suggest muscle groups without competing with annotations.
+function Anterior() {
+  return (
+    <>
+      {/* Neck, clavicle, deltoid and pectoral outlines */}
+      <path d="M81 46 C84 52 86 59 88 66 M79 56 Q80 61 82 63 M88 69 Q74 63 59 68" />
+      <path className="anatomy-plane" d="M60 66 Q46 67 43 77 L40 94 Q50 90 55 80Z" />
+      <path className="anatomy-plane" d="M60 70 Q78 66 88 73 L88 98 Q81 106 65 102 Q57 100 55 90 L54 87" />
+      <path className="anatomy-light" d="M60 75 Q74 70 84 76 M45 81 Q47 73 54 71" />
+      {/* Upper arm and flexors */}
+      <path className="anatomy-plane" d="M53 88 C55 103 47 121 37 126 Q34 118 39 105 Q43 94 53 88Z" />
+      <path d="M53 96 Q56 102 51 110 M36 128 Q39 131 44 128 M33 125 Q31 133 28 139" />
+      <path className="anatomy-plane" d="M34 132 Q40 142 27 165 L21 177 Q23 151 34 132Z" />
+      <path d="M40 135 Q36 142 34 150 M18 180 L25 182 M16 188 Q18 191 19 197 M14 197 L12 208" />
+      {/* Rib margin, rectus and obliques */}
+      <path className="anatomy-plane" d="M59 103 Q64 107 77 108 Q71 123 75 149 Q68 151 62 142 C64 129 62 117 59 103Z" />
+      <path d="M61 108 L68 112 M63 115 L69 119 M64 123 L70 126 M87 107 Q80 109 78 116 Q75 136 79 151 M78 119 Q83 117 88 118 M78 132 Q84 130 88 131 M79 145 Q84 144 88 145" />
+      <path d="M60 155 C68 155 78 164 84 174 M58 163 Q67 173 78 184 Q84 190 88 197" />
+      {/* Anterior thigh, patella, shin and ankle */}
+      <path className="anatomy-plane" d="M62 172 C57 190 62 217 71 238 C76 222 77 194 62 172Z" />
+      <path className="anatomy-plane" d="M56 180 C53 203 59 221 66 234 Q63 223 61 210" />
+      <path className="anatomy-plane" d="M72 183 Q81 188 86 201 L84 225 Q83 240 78 243 Q73 238 75 228 Q79 203 72 183Z" />
+      <path d="M65 238 Q69 241 69 246 Q66 252 71 257 Q77 261 81 254 L82 246 M67 260 Q72 265 80 261" />
+      <path className="anatomy-plane" d="M68 266 C63 280 68 296 73 313 L75 323 C72 297 78 283 68 266Z" />
+      <path d="M82 267 Q85 278 81 291 L79 320 M73 327 Q77 330 83 328 M76 332 L70 344 M81 334 L78 345 M74 348 L73 352" />
+    </>
+  )
+}
+function Posterior() {
+  return (
+    <>
+      {/* Trapezius, scapulae and posterior deltoid */}
+      <path className="anatomy-plane" d="M82 46 C82 60 67 63 59 65 Q73 67 80 82 L89 109 L89 61Z" />
+      <path className="anatomy-plane" d="M57 67 Q43 68 41 84 L41 94 Q50 88 55 85 L64 69Z" />
+      <path className="anatomy-plane" d="M65 72 C71 72 78 79 79 86 Q79 99 74 110 Q63 103 57 90 Q58 78 65 72Z" />
+      <path d="M58 80 Q66 77 77 84 M58 86 Q66 87 76 94 M57 94 Q66 110 80 115" />
+      <path className="anatomy-light" d="M83 68 Q86 79 87 90 M47 79 Q51 72 56 72" />
+      {/* Triceps and extensor mass */}
+      <path className="anatomy-plane" d="M53 88 Q53 106 43 119 L38 125 L40 113 Q38 103 42 97Z" />
+      <path d="M49 97 Q45 105 45 112 M35 116 L33 126 Q31 133 37 135 L43 131" />
+      <path className="anatomy-plane" d="M29 136 Q35 141 39 136 Q35 154 24 172 Q29 154 29 136Z" />
+      <path d="M27 144 L20 175 M18 179 L25 181 M16 185 L13 199 M19 186 L17 195 M13 199 L11 210" />
+      {/* Lats, spine and pelvis */}
+      <path className="anatomy-plane" d="M57 99 Q70 116 82 118 C80 128 82 143 86 150 Q76 141 65 130Z" />
+      <path d="M85 105 C82 128 87 147 87 160 L81 151 M61 147 Q70 144 79 153 M59 156 Q73 153 82 163 L89 176" />
+      <path className="anatomy-plane" d="M58 165 Q76 153 88 178 L88 192 Q73 204 55 193 Q54 180 58 165Z" />
+      <path className="anatomy-light" d="M60 174 Q66 164 76 168" />
+      {/* Hamstrings, popliteal fossa, calves and Achilles */}
+      <path className="anatomy-plane" d="M57 198 Q61 221 69 245 C71 225 75 212 66 200Z" />
+      <path className="anatomy-plane" d="M70 201 Q81 203 87 197 C86 216 80 227 80 245 L74 236 Q78 214 70 201Z" />
+      <path d="M64 234 Q68 242 69 251 M85 236 L80 252 M67 256 Q74 254 82 256 M69 260 L74 263 L81 260" />
+      <path className="anatomy-plane" d="M68 263 Q61 276 69 296 Q74 291 74 276 Q73 266 68 263Z" />
+      <path className="anatomy-plane" d="M81 263 Q88 278 81 299 Q73 296 76 279 Q76 269 81 263Z" />
+      <path d="M71 298 Q75 302 76 322 M81 303 L79 324 M73 327 Q78 323 82 328 L83 338 M70 340 Q78 336 82 343" />
+    </>
+  )
+}
+function Landmarks({front}) {
   return (
     <g className="body-landmarks">
-      {!front && <path d="M90 62 Q88 94 90 121 T90 153 M90 181 L90 196" />}
-      {[false, true].map((mirror) => (
-        <g key={String(mirror)} transform={mirror ? 'translate(180 0) scale(-1 1)' : undefined}>
-          <path d={shoulder} />
-          <path d={arms} />
-          <path d={legs} />
-          <path d="M75 327 Q76 332 74 334 M55 101 Q51 110 49 116" />
+      {front ? <path d="M81 46 Q90 54 99 46 M88 67 Q90 70 92 67 M90 73 L90 103 M90 113 L90 136 M89 140 Q90 142 91 140" /> :
+        <path d="M81 44 Q90 40 99 44 M90 51 C92 92 88 127 90 161 M90 176 L90 197" />}
+      {[false,true].map(mirror=>(
+        <g key={String(mirror)} transform={mirror?'translate(180 0) scale(-1 1)':undefined}>
+          {front?<Anterior/>:<Posterior/>}
         </g>
       ))}
     </g>
   )
+}
+function SideLandmarks(){
+  return <g className="body-landmarks">
+    <path d="M86 26 Q92 22 91 30 L87 35 M80 49 L87 47 M96 40 L84 65 M100 47 Q101 61 108 70" />
+    <path className="anatomy-plane" d="M83 63 Q64 77 63 101 Q71 108 80 104 L79 80 L88 69Z" />
+    <path d="M64 109 Q72 112 78 116 M66 118 L76 124 M68 128 L75 135 M68 148 Q71 149 73 151" />
+    <path className="anatomy-plane" d="M107 77 Q118 88 113 113 L107 133 Q102 138 98 138Z" />
+    <path d="M112 128 Q109 142 100 148 M109 153 Q97 146 92 150" />
+    <path className="anatomy-plane" d="M91 160 Q110 148 119 173 L117 190 Q109 198 100 195 Q103 179 87 173Z" />
+    <path className="anatomy-plane" d="M78 188 Q85 176 96 190 C104 208 87 231 82 240 Q82 220 78 188Z" />
+    <path className="anatomy-plane" d="M101 200 Q109 201 115 195 C112 219 105 235 100 247 Q96 227 101 200Z" />
+    <path d="M69 202 L79 237 M78 242 Q87 245 81 259 M98 242 L102 252 L97 261 M80 265 Q86 270 90 282 L90 319" />
+    <path className="anatomy-plane" d="M101 264 Q110 279 101 298 L99 316 Q98 302 93 294 Q92 276 101 264Z" />
+    <path d="M86 328 Q90 322 95 326 L95 331 M84 334 L72 344 M98 337 Q102 341 101 347" />
+    <path className="anatomy-plane" d="M92 71 Q105 70 103 89 L96 103 Q92 91 82 91 Q82 75 92 71Z" />
+    <path className="anatomy-plane" d="M82 96 Q93 97 94 113 Q94 126 87 131 L82 126Z" />
+    <path d="M98 103 L94 130 Q87 137 81 131 M87 103 Q90 113 86 122 M69 177 L77 179 M67 190 L65 206" />
+    <path className="anatomy-plane" d="M82 135 Q86 139 93 135 Q90 148 77 170 Q80 151 82 135Z" />
+  </g>
 }
 function Figure({ view }) {
   const lateral = view === 'Left' || view === 'Right'
@@ -80,10 +144,7 @@ function Figure({ view }) {
     >
       <path d={sideOutline} />
       <path d="M92 69 C80 70 81 85 81 101 L80 132 Q75 144 72 160 L67 181 Q61 190 61 198 L62 211 Q64 215 66 211 L70 199 Q71 204 73 203 Q76 199 76 188 L78 181 C85 164 94 149 96 135 L105 88 C106 76 102 69 92 69Z" />
-      <g className="body-landmarks">
-        <path d="M86 26 Q92 22 91 30 L87 35 M80 49 L87 47 M81 94 Q89 99 99 93 M81 131 Q90 136 95 130 M69 177 L77 179" />
-        <path d="M91 169 Q103 168 103 180 M78 241 Q87 246 81 259 M99 254 Q94 279 91 289 M92 324 Q98 325 95 332" />
-      </g>
+      <SideLandmarks />
     </g>
   ) : (
     <>

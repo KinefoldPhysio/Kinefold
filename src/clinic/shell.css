@@ -43,3 +43,15 @@
  .pm-dock :is(a,button):active{transform:scale(.96)}
  .pm-notice{animation:reveal-section 185ms ease}
 }
+
+.more-page {max-width:680px;gap:24px}
+.more-section h2 {font-size:14px;font-weight:500;letter-spacing:0;color:var(--pm-dim);margin:0 0 5px}
+.more-section a {display:grid;align-items:center;grid-template-columns:24px 1fr auto;gap:12px;min-height:56px;color:var(--pm-ink);font-size:16px;font-weight:500}
+.more-section a+a {border-top:1px solid var(--pm-rule)}
+.more-section svg:first-child {color:var(--pm-brand)}
+.more-section svg:last-child {color:var(--pm-dim)}
+.more-section a:active {background:var(--pm-hover)}
+@media(max-width:760px){
+ .pm-body>main {min-height:calc(100dvh - 64px - env(safe-area-inset-top))}
+ .pm-body>main[data-tab-drag]{will-change:transform;user-select:none;-webkit-user-select:none}
+}

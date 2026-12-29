@@ -1,3 +1,4 @@
+import {activeSender} from './business-sender.js'
 import {runSubmission} from './receipts.js'
 import {sessionActive} from './readiness.js'
 import {z} from 'zod'
@@ -14,7 +15,7 @@ const hours=z.record(z.string().regex(/^[0-6]$/),z.tuple([clock,clock]).refine((
 // Match the exact database clock value. JSON Date round-trips lose microseconds.
 const revision=z.string().regex(/^\d{1,20}$/)
 const revisionSql='(extract(epoch from updated_at)*1000000)::bigint::text'
-const practice=z.strictObject({revision,name,address:z.string().trim().max(300),phone:z.string().trim().max(50),faq:z.string().trim().max(1200),partnership:z.string().trim().max(1000),reminders:z.boolean(),reminder_hours:z.int().min(1).max(168),zone,hours})
+const practice=z.strictObject({revision,name,whatsapp_sender:z.string().regex(/^\+[1-9]\d{6,14}$/).optional(),address:z.string().trim().max(300),phone:z.string().trim().max(50),faq:z.string().trim().max(1200),partnership:z.string().trim().max(1000),reminders:z.boolean(),reminder_hours:z.int().min(1).max(168),zone,hours})
 const role=z.enum(['admin','secretary','senior','junior'])
 const invite=z.strictObject({email:z.email().max(254).toLowerCase(),job:z.enum([...role.options,'independent']),name,terms:z.enum(['fixed','percentage']).nullable().default(null),rate:z.int().min(0).max(100000000).nullable().default(null)}).refine(x=>x.job==='independent'?x.terms&&x.rate!=null&&(x.terms==='fixed'||x.rate<=10000):x.terms===null&&x.rate===null)
 const memberSchema=z.strictObject({revision,name,job:role,suspended:z.boolean(),prescribe:z.boolean(),color:z.string().regex(/^#[a-fA-F0-9]{6}$/),availability:hours.nullable()})
@@ -67,7 +68,7 @@ export function routes(app,database) {
 export async function practiceDetails(db){
  return db.need(`select id,name,zone,hours,address,phone,faq,reminders,reminder_hours,updated_at,founder,pm.partnership() as partnership,${revisionSql} as revision from practices where id=pm.org()`)
 }
-export function identityRoutes(app,database,route){
+export function identityRoutes(app,database,route,transport=null){
  app.get('/api/access',async({actor},res)=>{
    const base=await database.worker(async db=>{
      const member=await db.first('select * from members where id=$1',[actor.id])
@@ -115,9 +116,11 @@ export function identityRoutes(app,database,route){
    },actor.id)
    res.sendStatus(204)
  })
- route('put','/practice','admin',async({db,body})=>{
+ route('put','/practice','admin',async({db,body,me})=>{
    const p=practice.parse(body)
-   await changed(db,`update practices set name=$1,address=$2,phone=$3,zone=$4,hours=$5,reminders=$6,reminder_hours=$7,faq=$8,partnership=$9 where id=pm.org() and ${revisionSql}=$10 returning id`,[p.name,p.address,p.phone,p.zone,json(p.hours),p.reminders,p.reminder_hours,p.faq,p.partnership,p.revision])
+   if(p.whatsapp_sender&&!activeSender(transport,me.org_id,p.whatsapp_sender))
+     throw new HttpError(400,'Choose an approved WhatsApp number for this clinic.')
+   await changed(db,`update practices set name=$1,address=$2,phone=$3,zone=$4,hours=$5,reminders=$6,reminder_hours=$7,faq=$8,partnership=$9,whatsapp_sender=coalesce($11,whatsapp_sender) where id=pm.org() and ${revisionSql}=$10 returning id`,[p.name,p.address,p.phone,p.zone,json(p.hours),p.reminders,p.reminder_hours,p.faq,p.partnership,p.revision,p.whatsapp_sender??null])
    await db.query("insert into activity(org_id,actor,entity,action) values(pm.org(),pm.actor(),'practice','UPDATE')")
    return practiceDetails(db)
  })

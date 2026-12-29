@@ -3,13 +3,7 @@ import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { Brand, Avatar } from '../components/UI'
 import { roleNames } from '../lib/roles'
 
-// These groups arrange the same permission-filtered links as Search and More.
-/** @type {Array<[string,string[]]>} */
-const sections = [
-  ['Workspace', ['day', 'calendar', 'patients', 'visits', 'messages']],
-  ['Practice', ['payments', 'reports', 'inventory', 'expenses']],
-  ['Manage', ['assessments', 'team', 'settings']],
-]
+import {menuSections} from './navigation'
 
 export default function Rail({ links, renderLink, member, compact, collapse, active }) {
   const box = useRef(null)
@@ -53,7 +47,7 @@ export default function Rail({ links, renderLink, member, compact, collapse, act
       </div>
       <nav aria-label="Main menu" ref={box}>
         <span ref={glider} className="rail-selection" aria-hidden="true" />
-        {sections.map(([label, paths]) => {
+        {menuSections.map(([label, paths]) => {
           const entries = paths.map((path) => links.find((l) => l[0] === path)).filter(Boolean)
           return (
             entries.length > 0 && (

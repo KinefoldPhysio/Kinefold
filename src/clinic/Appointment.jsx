@@ -1,6 +1,6 @@
 import SlideGroup from '../components/SelectionMotion'
-import {useState} from 'react'
-import {CalendarDays,ChevronDown,CalendarClock,ArrowUpRight,Phone} from 'lucide-react'
+import {useLayoutEffect,useRef,useState} from 'react'
+import {CalendarDays,ChevronDown,ChevronLeft,ChevronRight,CalendarClock,ArrowUpRight,Phone} from 'lucide-react'
 import {recordLink} from '../lib/visits'
 import {formatDate,dateKey} from '../lib/dates'
 import {clinicianList,canRead} from '../lib/roles'
@@ -24,12 +24,40 @@ export function Available({form,except,pick}){
  if(except)params.set('except',except)
  const valid=day&&practitioner&&duration>=5&&duration<=480&&day>=dateKey(now,practice.zone)
  const state=useResource(valid?'/slots?'+params:null,revision)
- const [all,expand]=useState(false)
- return valid?<div className="slot-options">
- <Result state={state} label="Checking availability">{slots=>slots.length?<><small>Available starts, {practice.zone}</small>
- <SlideGroup className="actions" value={form.time} variant="ring">{slots.slice(0,all?slots.length:5).map(t=><button type="button" key={t.time} aria-pressed={t.time===form.time} onClick={()=>pick(t.time)}>{ampm(t.time)}</button>)}
- {slots.length>5&&<button type="button" onClick={()=>expand(!all)}>{all?'Fewer times':'More times'}</button>}</SlideGroup></>:<small>No remaining openings on this day. Try another date.</small>}</Result>
- </div>:null
+ const slots=state.value||[]
+ const strip=useRef(null)
+ const [edges,mark]=useState({start:true,end:true})
+ useLayoutEffect(()=>{
+   const el=strip.current
+   if(!el)return
+   const selected=el.querySelector('[aria-pressed=true]')
+   el.scrollLeft=selected?selected.offsetLeft-(el.clientWidth-selected.clientWidth)/2:0
+   function measure(){
+     mark({start:el.scrollLeft<=1,end:el.scrollWidth-el.clientWidth-el.scrollLeft<=1})
+   }
+   measure()
+   const observer=new ResizeObserver(measure)
+   observer.observe(el)
+   el.addEventListener('scroll',measure,{passive:true})
+   return ()=>{observer.disconnect();el.removeEventListener('scroll',measure)}
+ },[state.value])
+ function scroll(direction){
+   const el=strip.current
+   el.scrollBy({left:direction*el.clientWidth*.86,behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})
+ }
+ return <div className="slot-options" aria-busy={state.loading}>
+ <small>Available starts, {practice.zone}</small>
+ {slots.length?<div className="slot-controls">
+ <button type="button" aria-label="Earlier times" disabled={edges.start} onClick={()=>scroll(-1)}><ChevronLeft size={16}/></button>
+ <div className="slot-viewport" ref={strip}>
+ <SlideGroup className="slot-times" value={form.time} variant="ring">{slots.map(t=><button type="button" key={t.time} aria-pressed={t.time===form.time} onClick={()=>pick(t.time)}>{ampm(t.time)}</button>)}</SlideGroup>
+ </div>
+ <button type="button" aria-label="Later times" disabled={edges.end} onClick={()=>scroll(1)}><ChevronRight size={16}/></button>
+ </div>:<div className="slot-message" role="status">
+ {state.error?<><small>Times unavailable.</small><button type="button" onClick={state.retry}>Retry</button></>:
+ <small className={state.loading?'slot-check':''}>{!valid?'Choose a current or future date and valid duration.':state.loading?'Checking times…':'No remaining openings on this day. Try another date.'}</small>}
+ </div>}
+ </div>
 }
 function ScheduleForm({item,close,onDone,rooms,people}){
  const ctx=usePractice()
@@ -50,10 +78,8 @@ function ScheduleForm({item,close,onDone,rooms,people}){
  const who=providers.filter(t=>!patient||[patient.practitioner,patient.cover].includes(t.id))
  function update(fields){mark(true);set(v=>({...v,...fields}))}
  const field=(key,num=false)=>({value:form[key],onChange:e=>update({[key]:num&&e.target.value!==''?Number(e.target.value):e.target.value})})
- function cancel(){
-   if(act.busy||dirty&&!confirm('Discard the appointment changes?'))return
-   clear();close()
- }
+ function canDismiss(){return !act.busy&&(!dirty||confirm('Discard the appointment changes?'))}
+ function cancel(){clear();close()}
  async function save(e){
    e.preventDefault()
    if(!blocked&&!patient)return act.setError('Select a patient from the search results.')
@@ -62,7 +88,7 @@ function ScheduleForm({item,close,onDone,rooms,people}){
    const result=await act.run(()=>act.save('/appointments'+(editing?'/'+item.id:''),{method:editing?'PATCH':'POST',body:editing?{...rest,version:item.version}:{...rest,patient_id,...(repeat?{repeat:count,interval}:{})}}),editing?'Appointment updated':blocked?'Time blocked':repeat?'Appointments scheduled':'Appointment scheduled')
    if(result){clear();onDone(editing?result:result[0])}
  }
- return <Dialog title={editing?blocked?'Change blocked time':'Change appointment':'New appointment'} onClose={cancel} className="booking" focusField={false}>
+ return <Dialog title={editing?blocked?'Change blocked time':'Change appointment':'New appointment'} onClose={cancel} canDismiss={canDismiss} mobilePage className="booking booking-form" focusField={false}>
  <form className="stack" onSubmit={save}>
  {!editing&&<Choice label="Booking type" items={[['patient','Patient visit'],['block','Block time']]} value={blocked?'block':'patient'} onChange={key=>update({patient_id:null,status:key==='block'?'blocked':'pending',service:key==='block'?'Unavailable':'Physiotherapy'})}/>}
  {!blocked&&<PatientPicker locked={editing} people={people.filter(p=>p.id===form.patient_id||!p.archived)} value={form.patient_id} onChange={p=>update({patient_id:p?.id||null,...(p&&rights.desk&&![p.practitioner,p.cover].includes(form.practitioner)?{practitioner:p.practitioner}:{})})}/>}
@@ -80,12 +106,13 @@ function ScheduleForm({item,close,onDone,rooms,people}){
  <Available form={form} except={item.id} pick={time=>update({time})}/>
  {!editing&&<div><label className="tick"><input type="checkbox" checked={repeat} onChange={e=>{recurring(e.target.checked);update({repeat:4})}}/>Repeat weekly</label>
  {repeat&&<div className="paired"><Field label="Every"><Select value={String(form.interval)} onChange={e=>update({interval:Number(e.target.value)})}>{[1,2,3,4].map(v=><option key={v} value={String(v)}>{v===1?'Week':v+' weeks'}</option>)}</Select></Field><Field label="Total visits"><input required type="number" min="2" max="52" {...field('repeat',true)}/></Field></div>}</div>}
- <Submit action={act} secondary={<button type="button" className="button secondary" onClick={cancel}>Cancel</button>}>{editing?'Save changes':blocked?'Block time':repeat?'Schedule series':'Schedule visit'}</Submit>
+ <Submit action={act} secondary={<button type="button" className="button secondary" onClick={()=>{if(canDismiss())cancel()}}>Cancel</button>}>{editing?'Save changes':blocked?'Block time':repeat?'Schedule series':'Schedule visit'}</Submit>
  </form></Dialog>
 }
 export function ClinicalPreview({person,item}){
  const ctx=usePractice()
  const state=useResource('/appointments/'+item.id+'/prepare',ctx.revision)
+ if(!state.value&&!state.error)return <span className="visually-hidden" role="status">Checking the last visit</span>
  return <Result state={state} label="Checking the last visit">{data=><ClinicalBackground person={person} data={data}/>}</Result>
 }
 function ClinicalBackground({person:contact,data}){
@@ -122,7 +149,7 @@ function Preview({item,people,rooms,edit,close,done}){
    const result=await act.run(()=>act.save('/appointments/'+item.id,{method:'PATCH',body:{version:item.version,status,future}}),'Calendar updated')
    if(result)done(result)
  }
- return <Dialog title={person?.name||item.service} subtitle={details} className="booking" onClose={close} focusField={false}>
+ return <Dialog title={person?.name||item.service} subtitle={details} mobilePage className="booking" onClose={close} focusField={false}>
  <div className="stack">
  <div className="booking-when"><CalendarDays size={20}/><div className="row-detail"><strong>{formatDate(day,{weekday:'long',month:'short'})}</strong><small>{ampm(time)} – {ampm(timeOf(item.ends_at,practice.zone))}, {duration} min</small></div><Status status={item.status}/></div>
  {person&&<div className="actions">{person.phone&&<a className="button secondary" href={'tel:'+person.phone.replace(/[^+\d]/g,'')}><Phone size={16}/>{person.phone}</a>}<a className="button secondary" href={'#/patients/'+person.id}>Open patient<ArrowUpRight size={16}/></a><a className="button secondary" href={'#/messages/'+person.id}>Messages</a></div>}

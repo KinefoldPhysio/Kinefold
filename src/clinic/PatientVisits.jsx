@@ -1,3 +1,4 @@
+import {useChartEntrance} from './useChartEntrance'
 import SlidingPanel from '../components/SlidingPanel'
 import {useState,Suspense,lazy} from 'react'
 import {Activity,ChevronDown,FilePenLine} from 'lucide-react'
@@ -15,15 +16,19 @@ const Compare=lazy(()=>import('../components/Recovery').then(m=>({default:m.Reco
 
 function PainTrend({scored}){
  if(scored.length<2)return null
+ return <PainChart scored={scored}/>
+}
+function PainChart({scored}){
+ const chart=useChartEntrance()
  const recent=scored.slice(-18)
  const x=i=>24+i*362/(recent.length-1)
  const y=v=>112-9.6*v
- return <figure className="pain-trend">
+ return <figure ref={chart} className="pain-trend">
  <figcaption>Recorded pain, {recent.length} visits</figcaption>
  <svg viewBox="0 0 410 133" role="img" aria-label={'Pain scores out of ten, in visit order. '+recent.map(v=>v.pain_score).join(', ')}>
  {[0,5,10].map(v=><g key={v}><line x1="24" y1={y(v)} x2="395" y2={y(v)} stroke="var(--pm-rule)"/><text x="1" y={y(v)+4} fill="var(--pm-dim)" fontSize="11">{v}</text></g>)}
- <polyline fill="none" stroke="var(--pm-brand)" strokeWidth="2" strokeLinejoin="round" points={recent.map((v,i)=>x(i)+','+y(v.pain_score)).join(' ')}/>
- {recent.map((v,i)=><circle key={v.id} cx={x(i)} cy={y(v.pain_score)} r="4" fill="var(--pm-paper)" stroke="var(--pm-brand)" strokeWidth="2"><title>{dayLabel(v.session_date)+', '+v.pain_score+'/10'}</title></circle>)}
+ <polyline pathLength="1" fill="none" stroke="var(--pm-brand)" strokeWidth="2" strokeLinejoin="round" points={recent.map((v,i)=>x(i)+','+y(v.pain_score)).join(' ')}/>
+ {recent.map((v,i)=><circle key={v.id} style={{animationDelay:(70+i*300/(recent.length-1))+'ms'}} cx={x(i)} cy={y(v.pain_score)} r="4" fill="var(--pm-paper)" stroke="var(--pm-brand)" strokeWidth="2"><title>{dayLabel(v.session_date)+', '+v.pain_score+'/10'}</title></circle>)}
  </svg>
  <div><small>{dayLabel(recent[0].session_date)}</small><small>{dayLabel(recent.at(-1).session_date)}</small></div>
  </figure>

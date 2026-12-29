@@ -9,7 +9,7 @@ import {shiftMonth} from '../lib/operations'
 import {usd} from '../lib/revenue'
 import {methodLabels} from '../lib/visits'
 import {options} from './options'
-import {useAction,usePractice,useResource} from './context'
+import {useAction,usePractice,usePeriodResource} from './context'
 import {Result,Row,Submit,Warning} from './Common'
 import './operations.css'
 
@@ -24,10 +24,12 @@ export default function Rent({link:a,close}){
  const [method,setMethod]=useState('transfer')
  const [date,setDate]=useState(today)
  const path='/agreements/'+a.id
- const state=useResource(path+'/rent?month='+month,revision)
+ const state=usePeriodResource(path+'/rent','month='+month,revision)
+ const shown=state.previous?state.path.split('month=')[1]:month
  const action=useAction()
  async function submit(e,amount){
   e.preventDefault()
+  if(state.previous)return
   if(!confirm('Share this rent payment with '+a.clinic+' for confirmation?'))return
   await action.run(()=>api(path+'/rent',{method:'POST',body:{amount_cents:amount,month,paid_on:date,method}}),'Sent for rent confirmation')
  }
@@ -42,14 +44,15 @@ export default function Rent({link:a,close}){
  }
  return <Dialog title={payer?a.clinic:a.name} subtitle={percentage?a.rate/100+'% of dated collections':usd(a.rate)+' per month'} onClose={close} focusField={false}>
  <Result state={state} label="Reviewing rent">{({quote,history})=>{
- const submitted=history.find(h=>h.month===month&&['pending','confirmed'].includes(h.state))
+ const submitted=history.find(h=>h.month===shown&&['pending','confirmed'].includes(h.state))
  return <div className="stack rent">
  {payer?<section className="stack">
  <div className="op-month">
  <IconButton label="Previous rental month" onClick={()=>choose(shiftMonth(month,-1))} disabled={month<=start.slice(0,7)+'-01'}><ChevronLeft size={18}/></IconButton>
- <span>{monthName(month)}</span>
+ <span>{monthName(shown)}</span>
  <IconButton label="Next rental month" onClick={()=>choose(shiftMonth(month,1))} disabled={month>=current}><ChevronRight size={18}/></IconButton>
  </div>
+ <div inert={state.previous} aria-busy={state.previous}>
  {submitted?<p className="hint">{labels[submitted.state]}, {usd(submitted.amount_cents)}</p>:!quote?<p className="hint">No rent amount for this month.</p>:<form className="stack" onSubmit={e=>submit(e,quote)}>
  <div><h2>Record rent, {usd(quote)}</h2>
  <p className="hint">{percentage?'Based on your dated collections in this month since the agreement began. Check that all receipts are in before submitting.':'Fixed monthly amount. Check the first month with your host.'}</p></div>
@@ -59,6 +62,7 @@ export default function Rent({link:a,close}){
  <p className="hint">Record a payment you already made. Your host receives the rent, month, date and method. {percentage&&'The host can estimate your collections from the percentage. '}No money is transferred here.</p>
  <Submit action={action}>Submit payment <ArrowRight size={16}/></Submit>
  </form>}
+ </div>
  </section>:<p className="hint">Confirm only payments received. Confirmation records rental income here and a rent expense in the practitioner’s practice.</p>}
  <section className="rows"><h3>Payment history</h3>
  {!history.length&&<p>No rent recorded yet.</p>}

@@ -9,6 +9,7 @@ test('therapist assigns, shares, checks progress, revokes and reuses a handout',
  const errs=[]
  const providerRequests=[]
  page.on('request',r=>{ if(!r.url().startsWith('http://127.0.0.1:4191/')) providerRequests.push(r.url()) })
+ await page.route('**/api/exercise-thumbnails/*',route=>route.fulfill({path:'public/apple-touch-icon.png',contentType:'image/png'}))
  const source=videoFor('tuck')
  const expectedUrl=watchLink(source.id)
  const checkLink=async(container)=>{
@@ -28,8 +29,8 @@ test('therapist assigns, shares, checks progress, revokes and reuses a handout',
  const dlg=page.getByRole('dialog')
  await dlg.getByRole('searchbox').fill('chin tuck')
  await dlg.getByRole('button',{name:'Chin tuck',exact:true}).click()
- await expect(dlg.locator('.youtube-preview iframe')).toHaveCount(1)
- await expect(dlg.locator('.youtube-preview iframe')).toHaveAttribute('src',new RegExp('youtube-nocookie\\.com/embed/'+source.id))
+ await expect(dlg.locator('iframe')).toHaveCount(0)
+ await expect(dlg.locator('.youtube-preview img')).toHaveAttribute('src','/api/exercise-thumbnails/'+source.id)
  await checkLink(dlg)
  await snapshot(page,info,'library')
  await dlg.getByRole('button',{name:'Use this exercise'}).click()
@@ -193,6 +194,7 @@ test('browse demos without a chart, compare against publisher links and return t
     await expect(dlg.getByRole('button',{name:'Use this exercise'})).toHaveCount(0)
     if(demo.note)await expect(dlg.locator('.video-note')).toContainText(demo.note)
     else await expect(dlg.locator('.video-note')).toHaveCount(0)
+    await expect(dlg.locator('.youtube-caption')).toBeVisible()
     if(entry.id==='trap'){
       const audit=await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']).analyze()
       expect(audit.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([])

@@ -10,7 +10,7 @@ const demos=new Map(library.map(m=>[m.id,m]))
 export function ExerciseSteps({item}){
  const demo=demos.get(item.reference)
  return <div className="exercise-steps">
- {demo&&<MovementDemo movement={demo} showCue={false}/>}
+ {demo&&!item.video&&<MovementDemo movement={demo} showCue={false}/>}
  <p>{item.cue}</p>
  <ExerciseVideo reference={item.reference} video={item.video}/>
  </div>

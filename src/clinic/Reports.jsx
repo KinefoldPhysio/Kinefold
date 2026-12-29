@@ -7,7 +7,7 @@ import {movePeriod} from '../lib/schedule'
 import {reportCsv,reportDates,dateRange,reportTitles} from '../lib/reporting'
 import {printPaper} from '../platform/print'
 import {native,shareTextFile} from '../platform/runtime'
-import {usePractice,useAction,useResource,go} from './context'
+import {usePractice,useAction,usePeriodResource,go} from './context'
 import {Choice,PageTitle,Result,Warning} from './Common'
 import {ActivityReport,ClinicalReport,FinanceReport} from './ReportSections'
 import './reports.css'
@@ -87,8 +87,7 @@ export default function Reports(){
  const section=sections.find(([k])=>k===route.split('/')[1])?.[0]||'activity'
  const filters={period,...(period==='custom'?custom:{anchor}),...(practitioner?{practitioner}:{})}
  const range=reportDates(filters,today)
- const path=range.error?null:'/reports?'+new URLSearchParams(filters)
- const data=useResource(path,revision)
+ const data=usePeriodResource('/reports',range.error?null:new URLSearchParams(filters),revision)
  const shiftAmount=amount=>movePeriod(range.start,period,amount)
  const updatePeriod=value=>{
   if(value===period)return
@@ -98,7 +97,7 @@ export default function Reports(){
  }
  const label=range.error?'Choose dates':period==='month'?formatDate(range.start,{day:undefined,year:'numeric'}):dateRange(range)
  return <div className={'stack pm-reports'+(expanded?' rep-expanded':'')}>
- <PageTitle actions={<><button className="button secondary report-filter-toggle" aria-expanded={expanded} onClick={()=>toggle(!expanded)}><SlidersHorizontal size={16}/>{expanded?'Done':'Filters'}</button><button onClick={()=>open(true)} className="button secondary" disabled={!data.value||!!data.error||!!range.error}><Download size={16}/>Export</button></>}>Reports</PageTitle>
+ <PageTitle actions={<><button className="button secondary report-filter-toggle" aria-expanded={expanded} onClick={()=>toggle(!expanded)}><SlidersHorizontal size={16}/>{expanded?'Done':'Filters'}</button><button onClick={()=>open(true)} className="button secondary" disabled={data.loading||!data.value||!!data.error||!!range.error}><Download size={16}/>Export</button></>}>Reports</PageTitle>
  <div className="report-controls">
  {sections.length>1&&<Choice label="Report type" items={sections} value={section} onChange={s=>go('/reports/'+s)}/>}
  {rights.desk&&<div className="rep-select">
@@ -118,7 +117,7 @@ export default function Reports(){
  <IconButton label="Next period" disabled={range.error||range.end>=today} onClick={()=>move(shiftAmount(1))}><ArrowRight size={17}/></IconButton>
  </div>}
  </div>
- {range.error?<Warning error={range.error}/>:<Result label="Preparing report" state={data}>{report=><ReportPanel
- key={path+'/'+section} report={report} section={section} practitioner={practitioner} change={change} exporting={exporting} close={()=>open(false)}/>}</Result>}
+ {range.error?<Warning error={range.error}/>:<Result label="Preparing report" state={data}>{report=><div className="stack rep-results" aria-busy={data.previous} inert={data.previous}>
+ <ReportPanel report={report} section={section} practitioner={report.practitioner} change={change} exporting={exporting&&!data.previous} close={()=>open(false)}/></div>}</Result>}
  </div>
 }

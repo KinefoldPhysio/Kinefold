@@ -74,3 +74,10 @@
 .rent-row+.rent-row{border-top:1px solid var(--pm-rule)}
 .rent-row .actions{padding:0 0 12px}
  .rent .text-link.op-negative{background:none;padding:0;color:var(--pm-danger);min-height:42px;justify-self:start}
+
+.expense-period {min-width:0}
+@media screen and (prefers-reduced-motion:no-preference) {
+ .op-meter>span {transition:width 370ms ease;transform-origin:left;animation:spending-in 370ms ease-out backwards}
+ .op-cost-summary strong {animation:pm-fade 220ms ease}
+}
+@keyframes spending-in {from{transform:scaleX(0)}}

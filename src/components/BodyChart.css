@@ -3,13 +3,17 @@
 :root {
   --map-ink: #97532d;
   --map-edge: #70828a;
-  --map-detail: #a4b3b9;
+  --map-detail: #93a6af;
+  --map-plane: #dfe7eb;
+  --map-light: #fff;
   --map-body: #f0f3f5;
 }
 :root[data-theme='dark'] {
   --map-ink: #feb688;
   --map-edge: #bdccd3;
-  --map-detail: #82959e;
+  --map-detail: #85959e;
+  --map-plane: #42535e;
+  --map-light: #82959e;
   --map-body: #35444e;
 }
 .pm-frame :is(.map-review, .map-drawing) .body-figure {
@@ -23,8 +27,11 @@
   fill: none;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 1;
+  stroke-width: .82;
+  pointer-events: none;
 }
+.body-landmarks .anatomy-plane { fill:var(--map-plane);stroke-width:.72 }
+.body-landmarks .anatomy-light { stroke:var(--map-light);stroke-width:2 }
 .pm-frame .body-side {
   font-size: 12px;
   fill: var(--pm-dim);
@@ -90,7 +97,7 @@
 }
 .pm-frame .marking-stage .body-target {
   display: block;
-  width: min(100%, 192px);
+  width: min(100%, 214px);
   margin: auto;
   padding: 0;
   background: none;

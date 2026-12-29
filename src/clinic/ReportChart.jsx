@@ -1,3 +1,4 @@
+import {useChartEntrance} from './useChartEntrance'
 import {useState} from 'react'
 import {ChevronRight,ChevronLeft} from 'lucide-react'
 import {IconButton} from '../components/UI'
@@ -13,8 +14,12 @@ const series={
 }
 const tick=(p,unit)=>formatDate(p.start,unit==='month'?{month:'short',day:undefined}:{month:'short'})
 export default function ReportChart({section,report}){
+ const chart=useChartEntrance()
  const {points,unit}=seriesFor(report.daily)
- const [position,set]=useState(null)
+ const range=report.start+'/'+report.end+'/'+(report.practitioner||'')
+ const [cursor,point]=useState(null)
+ const position=cursor?.range===range?cursor.index:null
+ const set=index=>point({range,index})
  const recent=points.findLastIndex(p=>section==='finance'?p.receipts||p.expenses||p.rental:section==='activity'?p.visits:p.documented||p.missing||p.incomplete)
  const selected=Math.min(position??Math.max(0,recent),points.length-1)
  const finance=section==='finance'
@@ -33,7 +38,7 @@ export default function ReportChart({section,report}){
   const keys={ArrowRight:1,ArrowUp:1,ArrowDown:-1,ArrowLeft:-1,Home:-points.length,End:points.length}
   if(Object.hasOwn(keys,e.key)){e.preventDefault();change(keys[e.key])}
  }
- return <figure className="trend" aria-label={name+' by '+unit}>
+ return <figure ref={chart} className="trend" aria-label={name+' by '+unit}>
  <figcaption className="report-heading">
  <h2>{name} by {unit}</h2>
  <span className="trend-index">{hasValues?'Peak '+format(peak):'No recorded activity'}</span>
@@ -41,7 +46,7 @@ export default function ReportChart({section,report}){
  <div className="trend-keys chart-legend">{keys.map(([name,k])=><span key={k}><i/>{name}</span>)}</div>
  <div className="trend-grid" role="slider" aria-label={'Review '+name.toLowerCase()} aria-valuemin={1} aria-valuemax={points.length}
  aria-valuenow={selected+1} aria-valuetext={description(chosen)} tabIndex={0} onKeyDown={onKey}>
- {points.map((p,index)=><div aria-hidden="true" key={p.start} className={'trend-column'+(selected===index?' chosen':'')}
+ {points.map((p,index)=><div aria-hidden="true" key={index} style={{'--step':Math.min(10,index)}} className={'trend-column'+(selected===index?' chosen':'')}
  onMouseEnter={()=>set(index)} onClick={()=>set(index)}>
  {keys.map(([,k])=><span key={k} style={{height:p[k]/peak*100+'%'}}/>)}
  </div>)}
@@ -51,7 +56,7 @@ export default function ReportChart({section,report}){
  {points.length>1&&<IconButton label="Earlier point" onClick={()=>change(-1)} disabled={!selected}><ChevronLeft size={16}/></IconButton>}
  <div>
  <strong>{dateRange(chosen)}</strong>
- <div className="trend-keys">{keys.map(([text,k])=><span key={k}><i/>{text} <b>{format(chosen[k])}</b></span>)}</div>
+ <div className="trend-keys">{keys.map(([text,k])=><span key={k}><i/>{text} <b className="rep-figure" key={format(chosen[k])}>{format(chosen[k])}</b></span>)}</div>
  </div>
  {points.length>1&&<IconButton label="Later point" onClick={()=>change(1)} disabled={selected===points.length-1}><ChevronRight size={16}/></IconButton>}
  </div>

@@ -1,3 +1,5 @@
+import {senderSettings} from './business-sender.js'
+import {exerciseThumbnails} from './exercise-thumbnails.js'
 import {reportRoutes} from './reports.js'
 import {rentRoutes} from './rent.js'
 import {operationRoutes} from './operations.js'
@@ -21,7 +23,7 @@ import { HttpError } from './errors.js'
 import {identityRoutes,routes,scope} from './identity.js'
 import {clinicalInput} from './clinical-assistant.js'
 
-export function createApp({database=undefined,verify=undefined,ready=undefined,supabaseUrl=undefined,publicRoutes=undefined,google=undefined,transport=undefined,source=undefined,clinicalAssistant=undefined,origin='http://localhost:5173',publicApiUrl='http://localhost:3001',distPath=undefined,trustProxy=/** @type {number|boolean} */(false),limit=300,debug=false}={}) {
+export function createApp({database=undefined,verify=undefined,ready=undefined,supabaseUrl=undefined,publicRoutes=undefined,thumbnailRequest=undefined,google=undefined,transport=undefined,source=undefined,clinicalAssistant=undefined,origin='http://localhost:5173',publicApiUrl='http://localhost:3001',distPath=undefined,trustProxy=/** @type {number|boolean} */(false),limit=300,debug=false}={}) {
   const app = express()
 
   app.disable('x-powered-by')
@@ -73,6 +75,7 @@ export function createApp({database=undefined,verify=undefined,ready=undefined,s
       res.json({status:'ready'})
     }catch{res.status(503).json({status:'unavailable'})}
   })
+  exerciseThumbnails(app,thumbnailRequest)
   publicRoutes?.(app)
   patientRoutes(app,database)
   whatsappRoutes(app,database,transport)
@@ -85,7 +88,7 @@ export function createApp({database=undefined,verify=undefined,ready=undefined,s
     next()
   })
   const route=routes(app,database)
-  identityRoutes(app,database,route)
+  identityRoutes(app,database,route,transport)
   recordRoutes(route)
   bookingRoutes(route)
   visitRoutes(route)
@@ -95,9 +98,9 @@ export function createApp({database=undefined,verify=undefined,ready=undefined,s
   reportRoutes(route)
   exerciseRoutes(route,origin)
   conversationRoutes(route,transport)
-  route('get','/integrations','admin',({me})=>({
+  route('get','/integrations','admin',async({me,db})=>({
     clinicalAssistant:{enabled:false,reason:'provider-policy'},
-    whatsapp:{connected:!!transport?.channels?.get(me.org_id),automated:!!transport?.channels?.get(me.org_id)?.template},
+    whatsapp:await senderSettings(db,transport,me.org_id),
   }))
   googleRoutes(app,route,database,google,publicApiUrl)
   formRoutes(route,source)

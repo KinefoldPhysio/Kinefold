@@ -9,18 +9,31 @@
   aspect-ratio:16/9;
   overflow:hidden;
   border-radius:10px;
-  background:#111;
+  background:linear-gradient(135deg,#172220,#202d30);
+  grid-column:1/-1;
+  display:grid;
+  place-items:center;
+  isolation:isolate;
 }
-.youtube-preview iframe {position:absolute;inset:0;width:100%;height:100%;border:0}
+.youtube-preview img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
+.youtube-play {display:grid;place-items:center;color:#fff;background:#c92024;border-radius:12px;width:58px;height:40px;box-shadow:0 2px 10px #0002}
+.youtube-caption {position:absolute;top:calc(50% + 28px);color:white;font-size:14px}
+@media (prefers-reduced-motion:no-preference){
+  .youtube-play {transition:transform 180ms ease}
+  .movement-video a:is(:hover,:focus-visible) .youtube-play {transform:scale(1.06)}
+  .youtube-preview img {animation:thumbnail-in 210ms ease-out}
+}
+@keyframes thumbnail-in {from{opacity:0}}
 .library-preview .movement-video {
   margin-top: 12px;
   padding-inline: 2px;
 }
 .movement-video a,
 .exercise-steps .movement-video a {
-  display: flex;
+  display: grid;
+  grid-template-columns:minmax(0,1fr) auto;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: 5px 0;
   width: 100%;
   min-height: 48px;
@@ -34,7 +47,7 @@
 .movement-video a svg {
   flex-shrink: 0;
 }
-.movement-video a svg:last-child {
+.movement-video a > svg:last-child {
   margin-inline-start: auto;
   color: var(--pm-dim, #53676d);
 }

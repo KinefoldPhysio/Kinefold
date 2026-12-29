@@ -179,14 +179,23 @@ function PracticeForm({practice,dirty,mark,stale}){
  const [zone,setZone]=useState(practice.zone)
  const {refresh,revision}=usePractice()
  const integrations=useResource('/integrations',revision)
+ const [sender,selectSender]=useState('')
+ const channel=integrations.value?.whatsapp
+ const approved=channel?.options||[]
+ const selection=sender||channel?.number||''
+ const current=approved.find(option=>option.number===selection)
+ const senderStatus=!selection&&!channel?.connected?'Select a business number to activate messaging.':
+   (current?.automated??channel?.automated)?'Scheduled reminders and automatic replies are available.':
+    'Automatic replies are available. Scheduled reminders need an approved template.'
  async function save(e){
   e.preventDefault()
   if(stale)return
   const f=new FormData(e.currentTarget)
-  const body={revision:practice.revision,...Object.fromEntries(f),zone,hours,reminder_hours:Number(f.get('reminder_hours')),reminders:f.has('reminders')}
+  const body={revision:practice.revision,...Object.fromEntries(f),...(sender?{whatsapp_sender:sender}:{}),zone,hours,reminder_hours:Number(f.get('reminder_hours')),reminders:f.has('reminders')}
   if(await action.run(()=>updateAdminRecord('/practice',body,refresh),'Settings saved')){mark(false)}
  }
  function reset(){
+  selectSender('')
   setZone(practice.zone)
   setHours(practice.hours||defaultHours)
   mark(false);action.setError('')
@@ -211,14 +220,31 @@ function PracticeForm({practice,dirty,mark,stale}){
  <h2>Appointment messages</h2>
  <p className="hint">Patients must agree to messages before the clinic contacts them.</p>
  <div className="integration-status" aria-live="polite">
- {integrations.loading&&!integrations.value?<p>Checking connections…</p>:integrations.error?<p>Connection status could not be checked. Message delivery remains governed by server configuration.</p>:integrations.value&&<>
-  <p><strong>WhatsApp</strong> {integrations.value.whatsapp.automated?'is connected with an approved reminder template.':integrations.value.whatsapp.connected?'is connected. Automated reminders need an approved template.':'is not connected for this clinic.'}</p>
-  <p><strong>Clinical assistant</strong> is off. Gemini API terms exclude clinical practice. Patient details are not sent to Gemini.</p>
+ {integrations.error?<Warning error="Could not check WhatsApp." retry={integrations.retry}/>:channel&&<>
+  {approved.length>1||(approved.length===1&&!channel.number)?
+    <Field label="WhatsApp Business number" hint="Only numbers approved for this clinic are listed. Changing numbers requires a new message from the patient before staff can reply.">
+      <Select value={selection} onChange={e=>{selectSender(e.target.value);mark(true)}}>
+       {!channel.number&&<option value="" disabled>Choose a number</option>}
+       {approved.map(option=><option key={option.number} value={option.number}>{option.number}</option>)}
+      </Select>
+    </Field>:
+    <p><strong>WhatsApp Business</strong> {channel.number|| (channel.connected?'Configured':'Not connected')}</p>}
+  {approved.length||channel.connected?
+   <p>{senderStatus}</p>:
+   <p>Ask your service administrator to connect an approved Twilio sender. The public clinic phone is separate.</p>}
+  <details className="sender-help"><summary>What does WhatsApp handle?<ChevronDown size={16}/></summary>
+   <p>The assistant can share hours, directions, FAQs and upcoming visits. It can confirm a visit or offer new times. Staff approve cancellations and rescheduling in Messages.</p>
+   <p>Patients can reply HUMAN for staff or STOP to opt out. Staff replies pause automation for that patient.</p>
+  </details>
  </>}
  </div>
  <label className="tick"><input type="checkbox" name="reminders" defaultChecked={practice.reminders}/>Request confirmations for opted-in patients</label>
  <Field label="Hours before the appointment"><input type="number" name="reminder_hours" min="1" max="168" required defaultValue={practice.reminder_hours}/></Field>
  </section>
+ {integrations.value?.clinicalAssistant&&<section className="sheet stack">
+  <h2>Clinical assistant</h2>
+  <p className="hint">{integrations.value.clinicalAssistant.enabled?'Configured for this service.':'Off. Patient details are not sent to Gemini.'}</p>
+ </section>}
  <div className={dirty?'settings-save changed':'settings-save'}>
  {stale?<div className="settings-conflict">
  <span role="alert">Clinic settings changed while you were editing. Your draft is still here.</span>

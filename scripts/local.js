@@ -22,7 +22,7 @@ const source=!device&&existsSync('private/reviewed-template.json')?{
   available:()=>true,load:()=>JSON.parse(readFileSync('private/reviewed-template.json','utf8'))
 }:null
 const google=testing?(await import('../tests/clinic/google-fake.js')).fakeGoogle(origin+'/api/calendar/callback').client:null
-const app=createApp({source,database,google,...localAuth(database),origin,publicApiUrl:origin,debug:true,limit:testing?10000:400,distPath})
+const app=createApp({source,database,google,thumbnailRequest:testing?async()=>new Response(null,{status:503}):undefined,...localAuth(database),origin,publicApiUrl:origin,debug:true,limit:testing?10000:400,distPath})
 const server=app.listen(port,'127.0.0.1')
 await once(server,'listening')
 console.log('Local Kinefold, synthetic data only, '+origin)

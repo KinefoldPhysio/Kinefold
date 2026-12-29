@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <title>Kinefold</title>
+  <defs>
+    <path id="fold" d="M1 10Q1 2 9 2H28Q35 2 35 10V27L57 5Q60 2 65 2H96C99 2 100 5 97 8L78 27Q70 35 62 39L26 58C21 61 20 66 24 70L41 87Q39 98 33 98H9Q1 98 1 90Z"/>
+    <path id="return" d="M58 48 97 90C100 94 98 98 93 98H62Q58 98 55 95L34 70Q30 65 36 61Z"/>
+    <clipPath id="upper"><use href="#fold"/></clipPath>
+    <clipPath id="lower"><use href="#return"/></clipPath>
+  </defs>
+  <use href="#fold" fill="#0c695e"/>
+  <use href="#return" fill="#2ba98e"/>
+  <g fill="none" stroke-width="39" stroke-linecap="round">
+    <path class="flow" clip-path="url(#upper)" d="M19 135 V65 Q19 50 33 41 L123 -18" stroke="#3ec6a3" pathLength="100"/>
+    <path class="flow tail" clip-path="url(#lower)" d="M19 25 L108 124" stroke="#0c695e" pathLength="100"/>
+  </g>
+  <style>
+    .flow {opacity:0}
+    @media (prefers-reduced-motion:no-preference) {
+      .flow {stroke-dasharray:26 120;animation:travel 1.75s cubic-bezier(.42,0,.35,1) infinite}
+      .tail {animation-delay:.42s}
+    }
+    @keyframes travel {
+      0% {stroke-dashoffset:30;opacity:0}
+      23% {opacity:.85}
+      60% {opacity:.7}
+      82%,100% {stroke-dashoffset:-105;opacity:0}
+    }
+  </style>
+</svg>

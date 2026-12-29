@@ -5,128 +5,22 @@
   gap: 16px;
   padding: calc(18px + env(safe-area-inset-top)) 20px calc(30px + env(safe-area-inset-bottom));
 }
+.boot-wait, .load-status {
+  display: grid;
+  place-items: center;
+  width: 100%;
+}
 .boot-wait {
   min-height: 100dvh;
-  display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: 20px;
-  background: var(--page, #f7f9fa);
+  background: var(--page, #fff);
 }
-.boot-lockup,.load-lockup {
-  display:grid;
-  justify-items:center;
-  gap:12px;
-  color:var(--ink,#182e31);
-}
-.boot-name {
-  font-size:20px;
-  line-height:1.2;
-  font-weight:600;
-  letter-spacing:-.035em;
-}
-.brand-loader {
-  display:block;
-  position:relative;
-  width:52px;
-  height:3px;
-  overflow:hidden;
-  border-radius:4px;
-  background:color-mix(in srgb,var(--ink,#182e31) 12%,transparent);
-}
-.brand-loader i {
-  position:absolute;
-  inset:0 auto 0 0;
-  width:40%;
-  border-radius:inherit;
-  background:var(--accent,#176957);
-}
-.load-status {
-  display: grid;
-  align-content:center;
-  justify-items:center;
-  gap:12px;
-  justify-content: center;
-  min-height: clamp(148px, 25dvh, 240px);
-  width: 100%;
-  color: var(--muted,#55636d);
-  font-size: 14px;
-  font-weight: 500;
-}
-.load-status.compact {
-  min-height: 112px;
-  grid-template-columns:auto auto;
-  justify-content:center;
-  gap:10px;
-}
-.load-status.compact .load-lockup img {width:22px;height:22px}
-.load-status.compact .brand-loader {width:28px;height:2px}
-.load-status.compact .load-lockup {gap:6px}
-.load-label {line-height:1.4}
-.load-lockup img {display:block}
-.boot-lockup .brand-loader {width:64px;height:3px}
-:root[data-theme='dark'] .brand-loader {background:rgb(255 255 255 / 14%)}
-.boot-lockup img,.load-lockup img {object-fit:contain}
-.boot-lockup img {width:56px;height:56px}
-.load-lockup img {width:40px;height:40px}
-@media (prefers-reduced-motion:no-preference) {
-  .brand-loader i {animation:brand-progress 1.25s cubic-bezier(.45,0,.55,1) infinite alternate}
-  .boot-lockup,.load-lockup,.load-label {animation:load-show 180ms ease-out both}
-}
-@keyframes brand-progress {
-  from {transform:translateX(-105%)}
-  to {transform:translateX(250%)}
-}
-.loading-value {
-  color: #64716a;
-  font-weight: 400;
-}
-.refresh-indicator {
-  position: fixed;
-  z-index: 30;
-  top: calc(env(safe-area-inset-top, 0px) + 10px);
-  left: 50%;
-  translate: -50% 0;
-  pointer-events: none;
-  padding: 7px;
-  display: flex;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow: 0 2px 12px rgb(16 38 42 / 12%);
-}
-.refresh-indicator::before {
-  content: '';
-}
-.load-ring,
-.refresh-indicator::before {
-  width: 18px;
-  height: 18px;
-  box-sizing: border-box;
-  border-radius: 50%;
-  border: 2px solid #dfe6e9;
-  border-top-color: currentColor;
-  border-right-color: currentColor;
-  color: #176957;
-}
-:root[data-theme='dark'] .boot-wait img {
-  filter: brightness(1.85);
-}
+.load-status { min-height: clamp(148px, 25dvh, 240px) }
+.load-status.compact { min-height: 112px }
+.loading-value { color: #64716a; font-weight: 400 }
+:root[data-theme='dark'] :is(.boot-wait, .load-status) img { filter: brightness(1.6) }
 @media (prefers-reduced-motion: no-preference) {
-  .load-ring,
-  .refresh-indicator::before {
-    animation: load-turn 800ms linear infinite;
-  }
-  .refresh-indicator {
-    animation: load-show 140ms ease 450ms backwards;
-  }
+  /* A fast response should never flash a loading mark. */
+  .load-status img { animation: k-show 160ms ease 340ms backwards }
+  .boot-wait img { animation: k-show 200ms ease 100ms backwards }
 }
-@keyframes load-show {
-  from {
-    opacity: 0;
-  }
-}
-@keyframes load-turn {
-  to {
-    transform: rotate(1turn);
-  }
-}
+@keyframes k-show { from { opacity: 0 } }

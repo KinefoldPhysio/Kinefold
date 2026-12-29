@@ -1,3 +1,4 @@
+import {activeSender,senders} from './business-sender.js'
 import twilio from 'twilio'
 import {urlencoded} from 'express'
 import {z} from 'zod'
@@ -6,7 +7,8 @@ import {inbound,thread} from './conversations.js'
 import {reminderText,stamp} from './conversation-language.js'
 const number=/^\+[1-9]\d{6,14}$/
 const sid=/^SM[0-9a-f]{32}$/i
-const channel=z.strictObject({number:z.string().regex(number),template:z.string().regex(/^HX[0-9a-f]{32}$/i).optional()})
+const sender=z.strictObject({number:z.string().regex(number),template:z.string().regex(/^HX[0-9a-f]{32}$/i).optional()})
+const channel=sender.extend({additional:z.array(sender).max(20).optional()})
 const callback='/api/whatsapp/status/'
 const incoming='/api/whatsapp/incoming'
 
@@ -18,8 +20,14 @@ export function whatsappConfig(env,publicUrl,factory=twilio){
    if(!/^AC[0-9a-f]{32}$/i.test(account)||!token||!publicUrl.startsWith('https://'))throw Error()
    const rows=z.record(z.uuid(),channel).parse(JSON.parse(env.TWILIO_CHANNELS))
    const channels=new Map(Object.entries(rows))
-   const byNumber=new Map([...channels].map(([org,c])=>[c.number,org]))
-   if(!byNumber.size||byNumber.size!==channels.size)throw Error()
+   const byNumber=new Map()
+   for(const [org,c] of channels){
+     for(const option of [c,...(c.additional||[])]){
+       if(byNumber.has(option.number))throw Error()
+       byNumber.set(option.number,org)
+     }
+   }
+   if(!byNumber.size)throw Error()
    const api=factory(account,token,{autoRetry:false,timeout:12000,logLevel:'error'})
    return {
     account,channels,byNumber,
@@ -28,7 +36,8 @@ export function whatsappConfig(env,publicUrl,factory=twilio){
      try{return twilio.validateRequest(token,req.get('x-twilio-signature'),publicUrl+req.originalUrl,req.body)}catch{return false}
     },
     deliver(job){
-      const c=channels.get(job.org_id)
+      const c=activeSender({channels},job.org_id,job.business_number)
+      if(!c||c.number!==job.business_number)throw Error('Sender unavailable')
       const data=job.topic==='reminder'?{contentSid:c.template,contentVariables:JSON.stringify({1:stamp(job.starts_at,job.zone)})}:{body:job.body}
       return api.messages.create({from:'whatsapp:'+c.number,to:'whatsapp:'+job.recipient,
        ...data,statusCallback:publicUrl+callback+job.id})
@@ -53,7 +62,7 @@ export function whatsappRoutes(app,database,transport){
    const org=transport.byNumber.get(phone(b.To)),from=phone(b.From)
    if(!org||!from||typeof b.Body!=='string'||b.Body.length>4096)throw new HttpError(400,'Unsupported envelope.')
    const text=b.Body.trim()
-   await inbound(database,{org,phone:from,sid:b.MessageSid,text,stop:b.OptOutType==='STOP'})
+   await inbound(database,{org,phone:from,sid:b.MessageSid,text,stop:b.OptOutType==='STOP',sender:phone(b.To),transport})
    res.type('text/xml').send('<Response/>')
  })
  app.post(callback+':id',...validate,async(req,res)=>{
@@ -62,8 +71,8 @@ export function whatsappRoutes(app,database,transport){
    const state=new Map([['sent','sent'],['read','read'],['delivered','delivered'],['undelivered','failed'],['failed','failed']]).get(b.MessageStatus)
    if(!org||!z.uuid().safeParse(req.params.id).success)return res.sendStatus(400)
    if(state)await database.worker(async db=>{
-     const item=await db.first("select id,state,provider_id from messages where org_id=$1 and id=$2 and direction='out' for update",[org,req.params.id])
-     if(!item||(item.provider_id&&item.provider_id!==b.MessageSid))return
+     const item=await db.first("select id,state,provider_id,business_number from messages where org_id=$1 and id=$2 and direction='out' for update",[org,req.params.id])
+     if(!item||item.business_number!==phone(b.From)||(item.provider_id&&item.provider_id!==b.MessageSid))return
      if(!allowedTransition(item.state,state))return
      await db.query('update messages set state=$2,provider_id=$3 where id=$1',[item.id,state,b.MessageSid])
    })
@@ -79,9 +88,13 @@ const contactRules="p.contact_allowed and not p.archived and pm.message_number(p
 
 export async function queueReminders(database,transport){
  if(!transport)return 0
- const enabled=[...transport.channels].filter(([,c])=>c.template).map(([id])=>id)
- if(!enabled.length)return 0
+ const possible=[...transport.channels.keys()].filter(org=>senders(transport,org).some(c=>c.template))
+ if(!possible.length)return 0
  return database.worker(async db=>{
+ const clinics=await db.rows('select id,whatsapp_sender from practices where id=any($1::uuid[]) and reminders',[possible])
+ const configured=new Map(clinics.map(c=>[c.id,activeSender(transport,c.id,c.whatsapp_sender)]))
+ const enabled=clinics.filter(c=>configured.get(c.id)?.template).map(c=>c.id)
+ if(!enabled.length)return 0
  const due=await db.rows("select a.id,a.org_id,a.patient_id,a.starts_at,a.version,c.zone from appointments a join practices c on c.id=a.org_id join patients p on p.id=a.patient_id join members m on m.id=a.practitioner left join conversations t on t.patient_id=a.patient_id "+
  "where c.id=any($1::uuid[]) and c.reminders and a.status in ('pending','confirmed') and a.starts_at>now()+interval '15 minutes' and a.starts_at<=now()+interval '7 days' and a.starts_at<=now()+c.reminder_hours*interval '1 hour' "+
  "and not m.suspended and m.job<>'secretary' and m.id in(p.practitioner,p.cover) and not coalesce(t.takeover,false) and "+contactRules+
@@ -93,7 +106,7 @@ export async function queueReminders(database,transport){
    if(chat.takeover)continue
    const body=reminderText(stamp(a.starts_at,a.zone))
    const claim='reminder:'+a.id+':'+Math.floor(Date.parse(a.starts_at)/1000)
-   const row=await db.first("insert into messages(org_id,patient_id,direction,topic,body,state,appointment_id,expected_version,dedupe) values($1,$2,'out','reminder',$3,'queued',$4,$5,$6) on conflict(dedupe) do nothing returning id",[a.org_id,a.patient_id,body,a.id,a.version,claim])
+   const row=await db.first("insert into messages(org_id,patient_id,direction,topic,body,state,appointment_id,expected_version,dedupe,business_number) values($1,$2,'out','reminder',$3,'queued',$4,$5,$6,$7) on conflict(dedupe) do nothing returning id",[a.org_id,a.patient_id,body,a.id,a.version,claim,configured.get(a.org_id).number])
    if(row)created++
  }
  return created
@@ -104,12 +117,12 @@ async function claim(database,transport){
  return database.worker(async db=>{
    const msg=await db.first("select * from messages where state='queued' order by created_at,id limit 1 for update skip locked")
    if(!msg)return null
-   const c=transport.channels.get(msg.org_id)
-   const contact=await db.first("select pm.message_number(p.phone) as recipient,t.takeover,t.last_inbound>now()-interval '24 hours' as recent,pr.reminders,pr.zone,pr.reminder_hours from patients p join practices pr on pr.id=p.org_id join conversations t on t.patient_id=p.id where p.org_id=$1 and p.id=$2 and "+contactRules,[msg.org_id,msg.patient_id])
+   const contact=await db.first("select pm.message_number(p.phone) as recipient,t.takeover,pr.whatsapp_sender,t.last_sender,t.last_inbound>now()-interval '24 hours' as recent,pr.reminders,pr.zone,pr.reminder_hours from patients p join practices pr on pr.id=p.org_id join conversations t on t.patient_id=p.id where p.org_id=$1 and p.id=$2 and "+contactRules,[msg.org_id,msg.patient_id])
    const a=msg.appointment_id&&await db.first("select a.*,m.suspended,exists(select from change_requests r where r.appointment_id=a.id and r.state='pending') as pending from appointments a join members m on m.id=a.practitioner where a.id=$1 and a.org_id=$2 and a.patient_id=$3 and a.version=$4",[msg.appointment_id,msg.org_id,msg.patient_id,msg.expected_version])
    const actor=msg.actor&&await db.first("select m.id from members m join patients p on p.org_id=m.org_id where m.id=$1 and p.id=$2 and not m.suspended and (m.job in ('admin','secretary') or m.id in(p.practitioner,p.cover))",[msg.actor,msg.patient_id])
+   const c=activeSender(transport,msg.org_id,contact?.whatsapp_sender)
    const reminder=msg.topic==='reminder'
-   const stopped=!c||!contact||(msg.actor&&!actor)||(msg.appointment_id&&!a)||(contact.takeover&&!['handoff','custom'].includes(msg.topic))||
+   const stopped=!c||!contact||msg.business_number!==c.number||(!reminder&&contact.last_sender!==c.number)||(msg.actor&&!actor)||(msg.appointment_id&&!a)||(contact.takeover&&!['handoff','custom'].includes(msg.topic))||
      (reminder?(!c.template||!contact.reminders||a?.pending||a?.suspended||!['pending','confirmed'].includes(a?.status)||Date.parse(a.starts_at)<=Date.now()||Date.parse(a.starts_at)>Date.now()+contact.reminder_hours*3600000):!contact.recent)
    if(stopped){
      await db.query("update messages set state='suppressed' where id=$1",[msg.id])
@@ -139,7 +152,7 @@ export async function sendQueue(database,transport,limit=25){
    await database.worker(async db=>{
     await db.query("update messages set provider_id=$2,state=$3 where id=$1 and state='sending'",[job.id,key,state])
     if(['reminder','decision'].includes(job.topic)&&state==='sent')
-      await db.query('update conversations set last_reminder=$1,last_version=$2 where patient_id=$3 and exists(select 1 from patients where id=$3 and contact_allowed and not archived)',[job.appointment_id,job.expected_version,job.patient_id])
+      await db.query('update conversations set last_reminder=$1,last_version=$2,last_inbound=case when last_sender=$4 then last_inbound else null end,last_sender=$4 where patient_id=$3 and exists(select 1 from patients where id=$3 and contact_allowed and not archived)',[job.appointment_id,job.expected_version,job.patient_id,job.business_number])
    })
  }
 }

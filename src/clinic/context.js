@@ -3,22 +3,37 @@ import {api} from '../lib/api'
 export const Practice=createContext(null)
 export const usePractice=()=>useContext(Practice)
 export function go(path){location.hash=path}
-export function useResource(path,version=0){
- /** @typedef {{path?:string, version?:number, nonce?:number, value?:Awaited<ReturnType<typeof api>>, error?:string}} Resource */
+// Keep only the last successful period in this mounted workspace. Callers
+// must keep its dates visible and block actions until the new response arrives.
+// Patient, conversation and access lookups never use this path.
+export function usePeriodResource(endpoint,query,version){
+ return useResource(query?endpoint+'?'+query:null,version,endpoint)
+}
+export function useResource(path,version=0,periodScope='',prepared=null){
+ const parent=usePractice()
+ const landing=prepared??parent?.landing
+ /** @typedef {{ticket?:symbol,periodScope?:string,path?:string, version?:number, nonce?:number, value?:Awaited<ReturnType<typeof api>>, error?:string}} Resource */
  const [state,set]=useState(/** @type {Resource} */ ({}))
  const [nonce,retry]=useState(0)
- const pending=state.path!==path||state.version!==version||state.nonce!==nonce
+ const ticket=landing?.id
+ const seed=landing?.revision===version&&state.ticket!==ticket?landing?.results.get(path):null
+ const pending=!seed&&(state.periodScope!==periodScope||state.path!==path||state.version!==version||state.nonce!==nonce)
+ // Adopt the page's request exactly once, before the screen is painted.
+ // Returning to the initial period later must fetch a fresh value.
+ if(seed)set({ticket,periodScope,path,version,nonce,...seed})
  useEffect(()=>{
-   if(!path)return
+   if(!path||!pending)return
    let active=true
    const controller=new AbortController()
-   api(path,{signal:controller.signal}).then(value=>{if(active)set({path,version,nonce,value})},err=>{
-     if(active)set(s=>({path,version,nonce,value:s.path===path&&![401,403,404,423,428].includes(err.status)?s.value:null,error:err.message}))
+   api(path,{signal:controller.signal}).then(value=>{if(active)set({ticket,periodScope,path,version,nonce,value})},err=>{
+     if(active)set(s=>({ticket,periodScope,path,version,nonce,value:s.periodScope===periodScope&&s.path===path&&![401,403,404,423,428].includes(err.status)?s.value:null,error:err.message}))
    })
    return ()=>{active=false;controller.abort()}
- },[path,version,nonce])
- const current=state.path===path?state:{}
- return {...current,loading:!!path&&pending,retry:useCallback(()=>retry(n=>n+1),[])}
+ },[path,version,nonce,periodScope,ticket,pending])
+ const same=state.periodScope===periodScope&&state.path===path
+ const previous=!!(path&&periodScope&&state.periodScope===periodScope&&!same&&pending&&state.value&&!state.error)
+ const current=seed||(same||previous?state:{})
+ return {...current,previous,loading:!!path&&pending,retry:useCallback(()=>retry(n=>n+1),[])}
 }
 export function useAction(){
  const [busy,setBusy]=useState(false)

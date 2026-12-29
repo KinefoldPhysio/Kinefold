@@ -79,7 +79,7 @@ function Agenda({data,records}){
 
  </>}}</SlidingPanel>
  </div>
- {active&&<section className="sheet rows"><h2>Google Calendar</h2>
+ {active&&(google.value||google.error)&&<section className="sheet rows"><h2>Google Calendar</h2>
  <Result state={google} label="Checking connected calendars">{g=><>
  {g.failed.length>0&&<p>Some calendars could not be loaded. Review Google access in Settings.</p>}
  {!g.events.length&&!g.failed.length&&<p>No additional Google events.</p>}

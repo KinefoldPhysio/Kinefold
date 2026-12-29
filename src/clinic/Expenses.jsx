@@ -3,7 +3,7 @@ import {useState} from 'react'
 import {CalendarClock,ArrowRight,ChevronLeft,ChevronRight,Plus,Repeat2,ReceiptText,Pencil} from 'lucide-react'
 import {Dialog,Field,Empty,IconButton} from '../components/UI'
 import Select from '../components/Select'
-import {useAction,usePractice,useResource,go} from './context'
+import {useAction,usePractice,usePeriodResource,go} from './context'
 import {PageTitle,Choice,Result,Submit,Warning,Row} from './Common'
 import {bind,dollars,costValue} from '../lib/cost-fields'
 import {options} from './options'
@@ -117,7 +117,7 @@ function Due({rule,today,close,paid}){
  <button type="button" className="text-link op-negative" disabled={action.busy} onClick={()=>update('stop')}>Stop recurring expense</button>
  </form></Dialog>
 }
-function Costs({ledger:{expenses,budget,schedule},month,move,today}){
+function Costs({ledger:{expenses,budget,schedule},month,move,today,updating}){
  const {route}=usePractice()
  const [,mode,rid]=route.split('/')
  const [editor,open]=useState(null)
@@ -143,6 +143,7 @@ function Costs({ledger:{expenses,budget,schedule},month,move,today}){
  <IconButton label="Next month" onClick={()=>move(shiftMonth(month,1))}><ChevronRight size={18}/></IconButton>
  </div>}
  </div>
+ <div className="expense-period" aria-busy={updating} inert={updating}>
  <SlidingPanel  contentClass="stack" value={recurring?'due':'paid'} order={['paid','due']} select={value=>go('/expenses'+(value==='due'?'/due':''))}>{current=>{
  const recurring=current==='due'
  return <>
@@ -151,7 +152,7 @@ function Costs({ledger:{expenses,budget,schedule},month,move,today}){
  {schedule.length?schedule.map(r=><Row key={r.id} icon={r.next_due<=today?CalendarClock:Repeat2} title={r.title} sub={[cadences[r.cadence],r.vendor,'Due '+dayLabel(r.next_due)].filter(Boolean).join(', ')} onClick={()=>open({rule:r})}><span className={r.next_due<=today?'op-alert':''}>{usd(r.amount_cents)}</span></Row>):<Empty icon={Repeat2} title="No recurring expenses">Add a recurring expense for rent, utilities or subscriptions. You can confirm the actual cost each time.</Empty>}
  </section>:<>
  <div className="sheet op-cost-summary">
- <span><small>Paid in {monthTitle(month)}</small><strong>{usd(paidExpenses.reduce(add,0))}</strong><small>{paidExpenses.length} recorded</small></span>
+ <span><small>Paid in {monthTitle(month)}</small><strong key={month}>{usd(paidExpenses.reduce(add,0))}</strong><small>{paidExpenses.length} recorded</small></span>
  <button onClick={()=>open('budget')} className="op-plan">
  <small>Marketing {budget?'budget':''}<Pencil size={13}/></small>
  <strong>{usd(spent)}{budget&&<span> / {usd(budget.amount_cents)}</span>}</strong>
@@ -169,6 +170,7 @@ function Costs({ledger:{expenses,budget,schedule},month,move,today}){
  </>}
 
  </>}}</SlidingPanel>
+ </div>
  {editor==='budget'?<Budget budget={budget} month={month} spent={spent} close={close}/>:selected||editor?.rule?<Due rule={selected||editor.rule} today={today} close={close} paid={paid}/>:editor?<ExpenseEditor record={editor.expense} today={today} paid={paid} close={close}/>:rid&&<Warning error="This reminder is no longer active."/>}
  </div>
 }
@@ -177,6 +179,7 @@ export default function Expenses(){
  const today=dateKey(now,practice.zone)
  const initial=route.split('/')[1]==='month'?route.split('/')[2]:''
  const [month,move]=useState(/^\d{4}-(0[1-9]|1[0-2])-01$/.test(initial)?initial:today.slice(0,7)+'-01')
- const state=useResource('/costs?month='+month,revision)
- return <Result state={state} label="Checking expenses">{ledger=><Costs ledger={ledger} month={month} move={move} today={today}/>}</Result>
+ const state=usePeriodResource('/costs','month='+month,revision)
+ const shown=state.previous?state.path.split('month=')[1]:month
+ return <Result state={state} label="Checking expenses">{ledger=><Costs ledger={ledger} month={shown} move={move} today={today} updating={state.previous}/>}</Result>
 }

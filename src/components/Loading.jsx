@@ -3,11 +3,7 @@ import './Loading.css'
 export function BootScreen() {
   return (
     <div role="status" aria-label="Opening Kinefold" className="boot-wait">
-      <div className="boot-lockup">
-        <img src="/app-icon.svg" alt="" width="56" height="56" />
-        <span className="boot-name">Kinefold</span>
-        <span className="brand-loader" aria-hidden="true"><i /></span>
-      </div>
+      <img src="/kinefold-flow.svg" alt="" width="52" height="52" />
     </div>
   )
 }
@@ -27,11 +23,7 @@ export default function Loading({ compact = false, label = 'Loading' }) {
       role="status"
       aria-label={label}
     >
-      <span className="load-lockup" aria-hidden="true">
-        <img src="/app-icon.svg" alt="" width="40" height="40" />
-        <span className="brand-loader"><i /></span>
-      </span>
-      <span className="load-label">{label}</span>
+      <img src="/kinefold-flow.svg" width={compact ? 24 : 34} height={compact ? 24 : 34} alt="" />
     </div>
   )
 }
@@ -49,5 +41,5 @@ export function PageLoading({ route }) {
 }
 
 export function RefreshIndicator({ label = 'Refreshing records' }) {
-  return <span role="status" className="refresh-indicator" aria-label={label} />
+  return <span role="status" className="visually-hidden" aria-label={label} />
 }

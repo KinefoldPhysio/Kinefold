@@ -1,5 +1,5 @@
 import { cloneElement, useId, useLayoutEffect, useRef } from 'react'
-import { FileText, X } from 'lucide-react'
+import { ChevronLeft, FileText, X } from 'lucide-react'
 import { initials } from '../lib/dates'
 
 export function Brand({staticMark=false}) {
@@ -60,27 +60,53 @@ export function Dialog({
   className = '',
   focusField = true,
   onBack = onClose,
+  mobilePage = false,
+  canDismiss = null,
 }) {
+  const leaving = useRef(null)
   const ref = useRef(null)
   const titleId = useId()
+  function dismiss(action) {
+    if (leaving.current || (canDismiss && !canDismiss())) return
+    const panel = ref.current
+    if (!panel?.animate || !matchMedia('(max-width:760px) and (prefers-reduced-motion:no-preference)').matches) {
+      action()
+      return
+    }
+    const exit = panel.animate(
+      [{transform: getComputedStyle(panel).transform}, {transform: mobilePage ? 'translateX(100%)' : 'translateY(100%)'}],
+      {duration: mobilePage ? 235 : 195, easing:'cubic-bezier(.4,0,.8,.3)'}
+    )
+    leaving.current = exit
+    panel.setAttribute('data-leaving','')
+    exit.finished.then(() => {
+      if (leaving.current !== exit) return
+      leaving.current = null
+      panel.removeAttribute('data-leaving')
+      action()
+    }, () => {})
+  }
   useLayoutEffect(() => {
     const previous = document.activeElement
     const dialog = ref.current
     dialog.showModal()
     if (focusField) dialog.querySelector('input, [role="combobox"], textarea')?.focus()
     return () => {
+      leaving.current?.cancel()
+      leaving.current = null
       dialog.close()
-      if(previous instanceof HTMLElement)previous.focus()
+      if(previous instanceof HTMLElement)previous.focus({preventScroll:true})
     }
   }, [focusField])
   return (
     <dialog
       ref={ref}
+      data-mobile-page={mobilePage || undefined}
       className={`dialog ${wide ? 'dialog-wide' : ''} ${className}`}
       onCancel={(event) => {
         event.preventDefault()
         event.stopPropagation()
-        onBack()
+        dismiss(onBack)
       }}
       onClick={(event) => {
         if (event.target === event.currentTarget) {
@@ -91,7 +117,7 @@ export function Dialog({
             event.clientY < box.top ||
             event.clientY > box.bottom
           )
-            onClose()
+            dismiss(onClose)
         }
       }}
       aria-labelledby={titleId}
@@ -102,7 +128,8 @@ export function Dialog({
           <h2 id={titleId}>{title}</h2>
           {subtitle && <p>{subtitle}</p>}
         </div>
-        <IconButton label="Close" onClick={onClose}>
+        <IconButton label="Close" onClick={() => dismiss(onClose)}>
+          {mobilePage && <ChevronLeft className="mobile-back" size={23} />}
           <X size={20} />
         </IconButton>
       </div>
