@@ -112,7 +112,7 @@ export default function SettingsPage({
                   </Select>
                 </Field>
                 <div className="connection-status">
-                  <span className="status-dot" /> Connected · Read-only{' '}
+                  <span className="status-dot" /> Connected, Read-only{' '}
                   {savedAt && (
                     <small>
                       Refreshed{' '}

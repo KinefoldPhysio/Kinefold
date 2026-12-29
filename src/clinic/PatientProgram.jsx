@@ -70,7 +70,7 @@ function Page({token,close}){
  <LockKeyhole size={25}/><h1>Link unavailable</h1><p>Ask your practitioner for a new exercise link.</p></div>}
  {plan&&<>
  <div className="handout-top">
- <div><h1>Your exercises</h1><p>{formatDate(plan.today,{weekday:'long',month:'short'})} · Clinic time</p></div>
+ <div><h1>Your exercises</h1><p>{formatDate(plan.today,{weekday:'long',month:'short'})}, Clinic time</p></div>
  <div role="status" className="handout-count">{plan.done.length===total&&<Check size={19}/>} {plan.done.length} of {total} done</div>
  </div>
  <progress value={plan.done.length} max={total} aria-label="Exercises completed today"/>
@@ -85,7 +85,7 @@ export default function PatientProgram({grant='',close=null}){
     const original=document.title
     const swap=()=>change(location.hash.slice(1))
     window.addEventListener('hashchange',swap)
-    document.title='Home exercises · Kinefold'
+    document.title='Home exercises, Kinefold'
     return ()=>{window.removeEventListener('hashchange',swap);document.title=original}
  },[])
  return <Page key={grant||token} token={grant||token} close={close}/>

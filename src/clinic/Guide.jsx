@@ -21,7 +21,7 @@ export function GuideInvite(){
   <BookOpen size={20} strokeWidth={1.7}/>
   <div>
    <strong>{returning?current.title:'Welcome to Kinefold'}</strong>
-   <small>{returning?'Step '+(index+1)+' of '+steps.length+' · '+guide.title:guide.summary}</small>
+   <small>{returning?'Step '+(index+1)+' of '+steps.length+', '+guide.title:guide.summary}</small>
   </div>
   <button type="button" className="text-link guide-begin" onClick={returning?()=>start(index):show}>{returning?'Resume guide':'Quick guide'} <ArrowRight size={15}/></button>
   <button type="button" className="icon-button guide-dismiss" onClick={hide} aria-label="Skip guide" title="Skip guide"><X size={17}/></button>

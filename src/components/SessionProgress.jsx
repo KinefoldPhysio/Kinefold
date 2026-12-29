@@ -11,19 +11,19 @@ export function ProgressMetrics({ sessions }) {
         ['Sessions recorded', String(sessions.length), 'Visits in this patient record'],
         [
           'Last recorded pain',
-          p.latest ? `${p.latest.pain_score}/10` : '—',
+          p.latest ? `${p.latest.pain_score}/10` : 'Not recorded',
           p.latest ? formatDate(p.latest.session_date) : 'No pain score recorded',
         ],
         [
           'Change from first score',
-          p.change == null ? '—' : `${p.change > 0 ? '+' : ''}${p.change} pts`,
+          p.change == null ? 'Not recorded' : `${p.change > 0 ? '+' : ''}${p.change} pts`,
           p.change == null
             ? 'Needs two recorded scores'
             : `${p.baseline.pain_score}/10 → ${p.latest.pain_score}/10; lower is less reported pain`,
         ],
         [
           'Last visit',
-          p.lastVisit ? formatDate(p.lastVisit, { month: 'short', year: 'numeric' }) : '—',
+          p.lastVisit ? formatDate(p.lastVisit, { month: 'short', year: 'numeric' }) : 'Not recorded',
           'Based on saved session dates',
         ],
       ].map(([label, value, detail]) => (

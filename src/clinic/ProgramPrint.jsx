@@ -31,7 +31,7 @@ export default function ProgramPrint({program,day,close}){
  const action=useAction()
  return createPortal(<Dialog title="Print home exercises" onClose={close} className="program-print" focusField={false} wide>
   <section ref={paper} className="pm-paper">
-   <header><span className="paper-brand">Kinefold</span><h1>{practice.name}</h1><p>{dayLabel(day)}{practice.phone&&' · '+practice.phone}</p></header>
+   <header><span className="paper-brand">Kinefold</span><h1>{practice.name}</h1><p>{dayLabel(day)}{practice.phone&&', '+practice.phone}</p></header>
    <h2>Home exercises</h2>
    {program.instructions&&<p className="paper-lead">{program.instructions}</p>}
    {program.items.map((item,i)=><SheetItem key={i} item={item} number={i+1}/>)}

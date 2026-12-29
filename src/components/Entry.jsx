@@ -25,8 +25,6 @@ export function Welcome({ choose }) {
             <button
               type="button"
               key={role}
-              aria-label={name}
-              aria-describedby={role + '-hint'}
               onClick={() => choose(role)}
             >
               <span>

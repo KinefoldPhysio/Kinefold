@@ -19,7 +19,7 @@ const method=s=>methodLabels[s.method]||'Method unspecified'
 const listOf=s=>s.parts?.length?s.parts:collected(s)?[s]:[]
 const itemId=s=>s.id||s.appointment_id||s.visit_id
 function changesLabel(s){
- return dayLabel(s.service_date)+' · '+usd(s.amount_cents)+' · '+label(s)+(collected(s)?' · '+usd(collected(s))+' paid':'')
+ return dayLabel(s.service_date)+', '+usd(s.amount_cents)+', '+label(s)+(collected(s)?', '+usd(collected(s))+' paid':'')
 }
 function Revisions({charge}){
  const changes=useResource('/payments/'+charge.id+'/history')
@@ -33,14 +33,14 @@ function PrintReceipt({charge:s,patient,practitioner,paper}){
  const {practice}=usePractice()
  return <section ref={paper} className={native?"pm-paper receipt-print":"receipt-print"} hidden={native}>
  <span className="paper-brand">Kinefold</span><h1>{practice.name}</h1>
- <p>{[practice.address,practice.phone].filter(Boolean).join(' · ')}</p>
+ <p>{[practice.address,practice.phone].filter(Boolean).join(', ')}</p>
  <h2>Payment receipt</h2>
  <p>{patient.name}</p>
- <p>{s.service} · {dayLabel(s.service_date)} · {practitioner?.name}</p>
+ <p>{s.service}, {dayLabel(s.service_date)}, {practitioner?.name}</p>
  <p>Visit amount {usd(s.amount_cents)}</p>
  <table><thead><tr><th>Collected</th><th>Method</th><th>Amount (USD)</th></tr></thead>
  <tbody>{listOf(s).map((r,i)=><tr key={i}><td>{r.paid_at?dayLabel(r.paid_at):'Date unavailable'}</td><td>{method(r)}</td><td>{usd(r.amount_cents)}</td></tr>)}</tbody></table>
- <p>Received {usd(collected(s))} · Balance {usd(balanceDue(s))}</p>
+ <p>Received {usd(collected(s))}, Balance {usd(balanceDue(s))}</p>
  </section>
 }
 function Details({row:s,person,close,today}){
@@ -79,7 +79,7 @@ function Details({row:s,person,close,today}){
  <Field label="Payment method"><Select {...input('method')}>{Object.entries(methodLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</Select></Field>
  <Field label="Collection date"><input type="date" required max={today} {...input('paid_at')}/></Field>
  </div></div>
- return <Dialog title={person.name} subtitle={dayLabel(s.service_date)+' · '+s.service+(provider?' · '+provider.name:'')} className="payment-drawer" focusField={false} onClose={close}>
+ return <Dialog title={person.name} subtitle={dayLabel(s.service_date)+', '+s.service+(provider?', '+provider.name:'')} className="payment-drawer" focusField={false} onClose={close}>
  <div className="stack">
  {s.id&&<div className="charge-totals">
  <div><small>Visit amount</small><strong>{usd(s.amount_cents)}</strong></div>
@@ -88,7 +88,7 @@ function Details({row:s,person,close,today}){
  </div>}
  {s.id&&s.amount_cents>0&&s.payment_received==null&&<p className="hint">Payment status is unconfirmed. Check earlier records before collecting any money.</p>}
  {collected(s)>0&&<div>
- {listOf(s).map((r,i)=><div key={i} className="pm-row"><ReceiptText size={18}/><span className="row-detail"><strong>{usd(r.amount_cents)} · {method(r)}</strong><small>{r.paid_at?dayLabel(r.paid_at):'No collection date recorded'}</small></span>
+ {listOf(s).map((r,i)=><div key={i} className="pm-row"><ReceiptText size={18}/><span className="row-detail"><strong>{usd(r.amount_cents)}, {method(r)}</strong><small>{r.paid_at?dayLabel(r.paid_at):'No collection date recorded'}</small></span>
  {!!s.parts.length&&member.job!=='secretary'&&<button className="icon-button" aria-label={'Undo receipt '+(i+1)} onClick={()=>undo(i)} disabled={action.busy}><Undo2 size={17}/></button>}</div>)}
  {!!practice&&(native||typeof window.print==='function')&&<><button type="button" disabled={action.busy} className="back-action" onClick={()=>action.run(()=>printPaper(paper.current,'receipt'),null,false)}><Printer size={16}/>Print receipt</button>
  <PrintReceipt paper={paper} patient={person} practitioner={provider} charge={s}/></>}
@@ -129,8 +129,8 @@ function Register({patients,charges,unpriced,scope}){
  const pending=rows.filter(filters.pending)
  return <div className="stack register">
  {scope&&<a href={'#/patients/'+scope} className="back-action"><ArrowLeft size={16}/>{patient?.name||'Patient'}</a>}
- <PageTitle description={scope?'Payment history for this patient.':'Completed visits and appointments · USD'}>Payments</PageTitle>
- {dated&&<div className="entry-links"><span className="hint">{dayLabel(start)} – {dayLabel(end)}{actor?' · '+(byId.get(actor)?.name||'Selected clinician'):''}</span><a className="text-link" href="#/payments">Clear filters</a></div>}
+ <PageTitle description={scope?'Payment history for this patient.':'Completed visits and appointments, USD'}>Payments</PageTitle>
+ {dated&&<div className="entry-links"><span className="hint">{dayLabel(start)} – {dayLabel(end)}{actor?', '+(byId.get(actor)?.name||'Selected clinician'):''}</span><a className="text-link" href="#/payments">Clear filters</a></div>}
  <div className="register-tools">
  {!scope&&<input className="pm-search" placeholder="Search by name or phone" aria-label="Search payments" value={needle} onChange={e=>search(e.target.value)} type="search"/>}
  <Choice guideTarget label="Payment view" items={[['all','All'],['pending','Outstanding'+(pending.length?' '+pending.length:'')],['new','Unpriced'],['paid','Paid']]} value={tab} onChange={select}/>
@@ -141,7 +141,7 @@ function Register({patients,charges,unpriced,scope}){
 
  {!!visible.length&&<div className="register-row register-labels"><small>Patient and service</small><small>Service date</small><small>Status</small><small>Amount</small></div>}
  {visible.slice(0,max).map(s=><button type="button" className="register-row" key={itemId(s)} onClick={()=>open(s)}>
- <span className="row-detail"><strong>{byPatient.get(s.patient_id).name}</strong><small>{[s.service,byId.get(s.practitioner)?.name].filter(Boolean).join(' · ')}</small></span>
+ <span className="row-detail"><strong>{byPatient.get(s.patient_id).name}</strong><small>{[s.service,byId.get(s.practitioner)?.name].filter(Boolean).join(', ')}</small></span>
  <span>{dayLabel(s.service_date)}</span><span className="ledger-status">{label(s)}</span>
  <span className="register-amount">{amountText(s)}<ChevronDown size={15}/></span>
  </button>)}

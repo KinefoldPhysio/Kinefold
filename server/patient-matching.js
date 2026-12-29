@@ -81,7 +81,7 @@ export function matchAppointment(title, patients) {
         reason = 'One small spelling difference'
       } else if (firstTypo && lastTypo) {
         score = 0.88
-        reason = 'Small differences in both names — review identity'
+        reason = 'Small differences in both names, review identity'
       } else if (firstExact || lastExact) {
         score = 0.76
         reason = 'Only part of the name matches'

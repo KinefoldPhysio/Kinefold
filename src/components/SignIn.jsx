@@ -1,5 +1,5 @@
 import {lazy,useState} from 'react'
-import {ArrowRight,Eye,EyeOff} from 'lucide-react'
+import {ArrowRight,Eye} from 'lucide-react'
 import {usbReview} from '../platform/runtime'
 import {Field} from './UI'
 import {Welcome,EntryPage,PatientAccess} from './Entry'
@@ -22,7 +22,7 @@ const stages={
 function messageFor(error,mode){
  if(!navigator.onLine)return 'You’re offline. Reconnect and try again.'
  if(error.status===429)return 'Too many attempts. Please wait a moment and try again.'
- if(error.code==='weak_password')return 'Choose a longer, unique password that meets your clinic’s security requirements.'
+ if(error.code==='weak_password')return 'Choose a password with at least 6 characters.'
  if(mode==='login')return 'Check your email, password and internet connection.'
  if(mode==='register')return 'Unable to create this account. Check your email and password or sign in if already registered.'
  if(mode==='reset')return 'Unable to request a code. Try again shortly.'
@@ -100,12 +100,12 @@ export default function SignIn({expired}){
  return <EntryPage leave={()=>choose('')} busy={busy}>
  <form className="entry-form stack" key={mode} onSubmit={send}>
  <header><h1>{title}</h1><p>{subtitle}</p></header>
- {local&&<p className="sandbox-note">{usbReview?'USB preview · Use fictional details only. Keep the cable connected.':'Local practice · Use fictional details only'}</p>}
+ {local&&<p className="sandbox-note">{usbReview?'USB preview, Use fictional details only. Keep the cable connected.':'Local practice, Use fictional details only'}</p>}
  <Field label="Email address"><input required type="email" autoComplete="username" spellCheck="false" autoCapitalize="none" readOnly={code||mode==='replace'} value={email} onChange={e=>setEmail(e.target.value)}/></Field>
  {code&&<Field label="Email code"><input autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6,10}" maxLength={10} name="code" required/></Field>}
  {password&&<div className="password-field">
- <Field label={mode==='replace'?'New password':'Password'} hint={mode==='login'?null:'Use at least 12 characters.'}><input name="password" required type={visible?'text':'password'} minLength={mode==='login'?1:12} maxLength={256} autoComplete={mode==='login'?'current-password':'new-password'}/></Field>
- <button className="icon-button" type="button" aria-label={visible?'Hide password':'Show password'} onClick={()=>setVisible(v=>!v)}>{visible?<EyeOff size={18}/>:<Eye size={18}/>}</button>
+ <Field label={mode==='replace'?'New password':'Password'} hint={mode==='login'?null:'At least 6 characters.'}><input name="password" required type={visible?'text':'password'} minLength={mode==='login'?1:6} maxLength={256} autoComplete={mode==='login'?'current-password':'new-password'}/></Field>
+ <button className="icon-button" type="button" aria-label={visible?'Hide password':'Show password'} aria-pressed={visible} onClick={()=>setVisible(v=>!v)}><Eye size={18}/></button>
  </div>}
  {message&&<p className="inline-warning" role="alert">{message}</p>}
  {notice&&<p role="status">{notice}</p>}

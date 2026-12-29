@@ -1259,6 +1259,17 @@ create policy commit_record on pm.save_receipts for insert to pm_runtime with ch
 
 insert into pm.versions(name) values('015_receipts.sql');
 
+-- 016_readiness.sql
+-- Keep the application release marker readable by its restricted worker role.
+-- The table is private and contains migration names only, but RLS was enabled
+-- without a worker policy in the Supabase project, making startup see zero rows.
+alter table pm.versions enable row level security;
+grant select(name) on pm.versions to pm_worker;
+create policy migration_catalog_read on pm.versions
+  for select to pm_worker using (true);
+
+insert into pm.versions(name) values('016_readiness.sql');
+
 do $guard$
 begin
  if not pm.can_verify_sessions() then

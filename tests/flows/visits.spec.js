@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-import {start,nav,snapshot,createCaseload} from './common.js'
+import {start,nav,snapshot,createCaseload,call} from './common.js'
 async function markShape(page,tool,region){
  await page.getByRole('button',{name:tool,exact:true}).click()
  const drawing=page.getByRole('button',{name:'Place a body marker'})
@@ -42,9 +42,20 @@ test('missing appointment → clinical note, drawing, draft, versioned edits, Qu
  await page.getByLabel('Target',{exact:true}).fill('65')
  await page.getByLabel('Reported exercise adherence (%)').fill('65')
  await page.getByLabel('Functional milestone').fill('Reach')
+ const followUp=page.getByRole('button',{name:/Follow-up date/})
+ await followUp.click()
+ const picker=page.getByRole('dialog',{name:'Choose follow-up date'})
+ await picker.getByRole('button',{name:'Next month'}).click()
+ const dateButton=picker.locator('.kin-date-grid button:not(.outside-month):not(:disabled)').first()
+ const followUpDate=await dateButton.getAttribute('data-date')
+ await dateButton.click()
+ await expect(followUp).toContainText(String(Number(followUpDate.slice(-2))))
  await snapshot(page,info,'measurements')
  await page.getByRole('button',{name:'Save draft'}).click()
  await expect(page.getByRole('link',{name:'Continue note'})).toBeVisible()
+ const draftId=await page.evaluate(()=>location.hash.split('/').at(-1))
+ const saved=(await call(page,'records?view=visits')).sessions.find(item=>item.id===draftId)
+ expect(saved.follow_up).toBe(followUpDate)
  await nav(page,'day')
  await expect(page.getByText('Unfinished notes')).toBeVisible()
  await expect(page.getByText('Missing visit notes')).toHaveCount(0)

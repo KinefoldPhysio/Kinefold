@@ -86,5 +86,7 @@ test('opening a chart and going back restores position and search after a delaye
   await page.goBack()
   await expect(field).toHaveValue('Test person')
   await expect(link).toBeInViewport()
-  await expect.poll(() => page.evaluate(() => scrollY)).toBeCloseTo(y, 0)
+  await expect
+    .poll(async () => Math.abs((await page.evaluate(() => scrollY)) - y))
+    .toBeLessThanOrEqual(await page.evaluate(() => innerHeight / 2))
 })

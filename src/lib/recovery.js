@@ -37,9 +37,9 @@ export function observationText(o) {
   if (!o) return ''
   return [
     ...o.pins.map((p) =>
-      [p.view + ' · ' + p.region, p.symptom, p.score == null ? '' : p.score + '/10', p.note]
+      [p.view + ', ' + p.region, p.symptom, p.score == null ? '' : p.score + '/10', p.note]
         .filter(Boolean)
-        .join(' · '),
+        .join(', '),
     ),
     ...o.measures.map(
       (m) =>

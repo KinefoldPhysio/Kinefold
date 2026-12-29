@@ -7,8 +7,8 @@ import {categories} from '../lib/operations'
 import {usePractice} from './context'
 import ReportChart from './ReportChart'
 
-const count=n=>n==null?'—':n.toLocaleString('en-US')
-const display=(n,format)=>n==null?'—':format(n)
+const count=n=>n==null?'Not available':n.toLocaleString('en-US')
+const display=(n,format)=>n==null?'Not available':format(n)
 const openRange=(route,r)=>'#/'+route+'/'+r.start+'/'+r.end+(r.practitioner?'/'+r.practitioner:'')
 function Stats({rows}){
  return <dl className="rep-stats">{rows.map(([label,n,previous,format=count,sub])=><div key={label}>
@@ -80,8 +80,8 @@ export function ActivityReport({report:r,filter}){
  <section className="rep-aside">
  <h2>Attendance</h2>
  {line('Completed',percent(a.completion),a.done+(a.done===1?' visit':' visits'))}
- {line('Cancelled',percent(a.cancellations),a.cancelled+' · Prior '+percent(p.cancellations))}
- {line('No-show',percent(a.missed),a.noShow+' · Prior '+percent(p.missed))}
+ {line('Cancelled',percent(a.cancellations),a.cancelled+', Prior '+percent(p.cancellations))}
+ {line('No-show',percent(a.missed),a.noShow+', Prior '+percent(p.missed))}
  {line('Still open',a.open)}
  <Action href={'#/calendar/'+r.start}>Open calendar</Action>
  </section>
@@ -137,7 +137,7 @@ export function ClinicalReport({report:r,filter}){
  <section className="sheet report-block">
  <h2>Patients in your care</h2>
  <p className="hint">Limited to clinical records you can open.</p>
- {line('Visits per patient',count(c.frequency),c.sessions+' visits · '+c.patients+' patients')}
+ {line('Visits per patient',count(c.frequency),c.sessions+' visits, '+c.patients+' patients')}
  {line('Standalone notes',o?.standalone||0,c.standaloneDrafts+' additional drafts')}
  {line('Measurements recorded',o?.measures||0)}
  <Action href={openRange('visits/complete',r)}>Review visits</Action>
@@ -147,7 +147,7 @@ export function ClinicalReport({report:r,filter}){
  {o?.paired?<><div className="rep-pain">
  <strong>{o.initial} → {o.latest}</strong><span>Mean pain score / 10</span></div>
  <p className="hint">First and latest scores across {o.paired} {o.paired===1?'patient':'patients'} with readings on different days.</p>
- {line('Lower · Unchanged · Higher',[o.lower,o.paired-o.lower-o.higher,o.higher].join(' · '))}</>:<p className="hint">Pain comparisons need scores recorded on at least two dates for the same patient.</p>}
+ {line('Lower, Unchanged, Higher',[o.lower,o.paired-o.lower-o.higher,o.higher].join(', '))}</>:<p className="hint">Pain comparisons need scores recorded on at least two dates for the same patient.</p>}
  {line('Reported adherence',percent(o?.adherence),o?.reporting?o.reporting+' patients reporting':'No self-reported values')}
  <Action href="#/patients">Patient progress</Action>
  </section>

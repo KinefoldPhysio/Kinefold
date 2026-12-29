@@ -4,8 +4,8 @@ import {shiftMonth} from './operations.js'
 
 export const daysBetween=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/86400000)
 export const rate=(part,total)=>total>0?Math.round(part/total*1000)/10:null
-export const percent=n=>n==null?'—':n+'%'
-export const hours=m=>m==null?'—':+(m/60).toFixed(1)+' h'
+export const percent=n=>n==null?'Not available':n+'%'
+export const hours=m=>m==null?'Not available':+(m/60).toFixed(1)+' h'
 const min=(a,b)=>a<b?a:b
 export function reportDates({period,anchor=undefined,from=undefined,to=undefined},today){
  const end=anchor||today

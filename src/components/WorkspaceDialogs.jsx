@@ -441,12 +441,12 @@ export default function WorkspaceDialogs({
       <Dialog
         key="event"
         title={event.summary || 'Untitled appointment'}
-        subtitle={`${formatDate(eventDate(event, timeZone), { weekday: 'long' })} · ${eventTime(event, timeZone)}`}
+        subtitle={`${formatDate(eventDate(event, timeZone), { weekday: 'long' })}, ${eventTime(event, timeZone)}`}
         onClose={closeModal}
       >
         <div className="event-details">
           <span className="soft-badge">
-            <CalendarDays size={13} /> Google Calendar · Read-only
+            <CalendarDays size={13} /> Google Calendar, Read-only
           </span>
           {event.location && (
             <p>
@@ -475,7 +475,7 @@ export default function WorkspaceDialogs({
           )}
           {!person && link?.source !== 'blocked' && event.patientMatch?.candidates?.length > 0 && (
             <section className="patient-match-suggestions">
-              <h3>Possible patients — review</h3>
+              <h3>Possible patients, review</h3>
               <p>Name similarity does not confirm identity. Choose the correct patient.</p>
               {event.patientMatch.candidates.map((candidate) => (
                 <button

@@ -95,11 +95,15 @@ export function createApp({database=undefined,verify=undefined,ready=undefined,s
   reportRoutes(route)
   exerciseRoutes(route,origin)
   conversationRoutes(route,transport)
+  route('get','/integrations','admin',({me})=>({
+    clinicalAssistant:{enabled:false,reason:'provider-policy'},
+    whatsapp:{connected:!!transport?.channels?.get(me.org_id),automated:!!transport?.channels?.get(me.org_id)?.template},
+  }))
   googleRoutes(app,route,database,google,publicApiUrl)
   formRoutes(route,source)
   app.post('/api/clinical-assistant',rateLimit({windowMs:60000,limit:3,keyGenerator:req=>req.actor.id,message:{error:'Please wait a minute and try again.'}}),async(req,res)=>{
     await scope(database,req.actor.id,'clinical',async()=>{})
-    if(!clinicalAssistant) throw new HttpError(503,'Clinical AI is unavailable. You can still document the visit manually.')
+    if(!clinicalAssistant) throw new HttpError(503,'Clinical AI is disabled for this deployment. You can still document the visit manually.')
     res.json(await clinicalAssistant(clinicalInput.parse(req.body)))
   })
   app.use('/api', (_req, res) => res.status(404).json({ error: 'API endpoint not found.' }))

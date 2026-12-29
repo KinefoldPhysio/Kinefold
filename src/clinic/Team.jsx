@@ -12,6 +12,7 @@ import {PageTitle,Row,Submit,Warning,Result} from './Common'
 import {signOutDevice} from '../lib/supabase'
 import {usd} from '../lib/revenue'
 import {chooseTheme,useTheme} from '../platform/preferences'
+import DisclosurePanel from '../components/DisclosurePanel'
 const SecuritySettings=lazy(()=>import('../components/Authenticator').then(m=>({default:m.SecuritySettings})))
 const termsText=v=>v.terms==='percentage'?v.rate/100+'% of collections':usd(v.rate)+' per month'
 const toNumbers=hours=>Object.fromEntries(Object.entries(hours).map(([k,v])=>[Number(k),v]))
@@ -30,7 +31,7 @@ export function Invitations(){
  const act=useAction()
  const respond=(i,accept)=>act.run(()=>api('/invitations/'+i.id+'/respond',{method:'POST',body:{accept}}),accept?'Invitation accepted':'Invitation declined')
  return invitations.length?<div className="stack">{invitations.map(i=><div key={i.id} className="sheet stack"><h2>Join {i.clinic}</h2>
- <p>{roleNames[i.job]}{i.terms?' · '+termsText(i):''}</p>
+ <p>{roleNames[i.job]}{i.terms?', '+termsText(i):''}</p>
  {i.terms&&<p>Your patients and finances stay in your own practice. The host sees your agreement, shared resource reservations and submitted rent entries. {i.terms==='percentage'&&'Percentage rent lets them estimate your collections.'}</p>}
  <div className="actions"><button className="button primary" disabled={act.busy} onClick={()=>respond(i,true)}>Accept invitation</button><button className="button secondary" disabled={act.busy} onClick={()=>respond(i,false)}>Decline</button></div></div>)}<Warning error={act.error}/></div>:null
 }
@@ -79,7 +80,7 @@ function MemberDialog({person,close,reload}){
  }
  return <Dialog title={editing?'Edit team member':'Invite a colleague'} onClose={close}><form className="stack" onSubmit={submit}>
  <Field label="Full name"><input name="name" required defaultValue={person?.name} maxLength={90}/></Field>
- {!editing&&<Field label="Email address" hint="An invitation appears in their account for seven days. Send the sign-in address yourself."><input type="email" required name="email"/></Field>}
+ {!editing&&<Field label="Email address" hint="The invite lasts seven days. Share the Kinefold sign-in address with your colleague. They create their own password using this exact email, so you never handle their credentials."><input type="email" required name="email"/></Field>}
  <Field label="Role"><Select value={job} onChange={e=>setJob(e.target.value)}>{Object.entries(roleNames).filter(([k])=>!editing||k!=='independent').map(([k,v])=><option value={k} key={k}>{v}</option>)}</Select></Field>
  <p className="hint">{({admin:'Manages staff, templates, schedules and finances. Clinical access is limited to assigned patients.',secretary:'Registration, scheduling, payments and administrative messages. No clinical notes.',junior:'Documents assigned patients. Prescribing requires additional authorization.',senior:'Assesses assigned patients, documents visits and prescribes programs.',independent:'Keeps a private practice. Shares only agreed resources and rental arrangements.'})[job]}</p>
  {job==='independent'&&<><Field label="Space rental"><Select value={terms} onChange={e=>setTerms(e.target.value)}><option value="fixed">Fixed monthly</option><option value="percentage">Percentage of collections</option></Select></Field>
@@ -95,7 +96,7 @@ function MemberDialog({person,close,reload}){
  </form></Dialog>
 }
 export function Team(){
- const {team,member,practice,agreements,outgoing,rights,revision,route,guide}=usePractice()
+ const {team,member,practice,agreements,outgoing,rights,revision,route,guide,notify}=usePractice()
  const privatePractice=guide.scope==='independent'
  const current=agreements.find(a=>a.id===route.split('/')[1])
  const [modal,setModal]=useState(null)
@@ -105,15 +106,21 @@ export function Team(){
  function remove(path,question){
   if(confirm(question))act.run(()=>api(path,{method:'DELETE'}),'Updated')
  }
+ async function copyInvite(person){
+  const signIn=import.meta.env.VITE_APP_URL||location.origin
+  const text=`Kinefold clinic invitation\nSign in or create an account at ${signIn}\nUse this email address: ${person.email}\nThe invitation expires in seven days.`
+  try{await navigator.clipboard.writeText(text);notify('Invitation details copied')}
+  catch{notify('Copy the sign-in address and invited email manually')}
+ }
  return <div className="stack">
  <PageTitle description={practice.name} actions={rights.admin&&<button className="button primary" data-guide-anchor={privatePractice?undefined:true} onClick={()=>setModal({})}><Plus size={17}/>Invite member</button>}>Team</PageTitle>
  <Invitations/>
- <div className="sheet rows">{team.map(m=><Row key={m.id} title={m.name+(member.id===m.id?' (you)':'')} sub={roleNames[m.job]+(m.suspended?' · Suspended':'')} onClick={rights.admin&&m.id!==practice.founder&&m.id!==member.id?()=>setModal({person:m}):null} icon={UserRound}/>)}</div>
- {outgoing.length>0&&<section className="sheet rows"><h2>Waiting for acceptance</h2><p>Share this site’s address with your colleague. They must use the invited email.</p>{outgoing.map(i=><Row key={i.id} icon={Mail} title={i.name} sub={i.email+' · '+roleNames[i.job]}><button className="text-link" disabled={act.busy} onClick={()=>remove('/invitations/'+i.id,'Withdraw invitation?')}>Withdraw</button></Row>)}</section>}
+ <div className="sheet rows">{team.map(m=><Row key={m.id} title={m.name+(member.id===m.id?' (you)':'')} sub={roleNames[m.job]+(m.suspended?', Suspended':'')} onClick={rights.admin&&m.id!==practice.founder&&m.id!==member.id?()=>setModal({person:m}):null} icon={UserRound}/>)}</div>
+ {outgoing.length>0&&<section className="sheet rows"><h2>Waiting for acceptance</h2><p>Share the sign-in details with your colleague. They create their own password and must use the invited email.</p>{outgoing.map(i=><Row key={i.id} icon={Mail} title={i.name} sub={i.email+', '+roleNames[i.job]}><div className="actions"><button className="text-link" disabled={act.busy} onClick={()=>copyInvite(i)}>Copy invite</button><button className="text-link" disabled={act.busy} onClick={()=>remove('/invitations/'+i.id,'Withdraw invitation?')}>Withdraw</button></div></Row>)}</section>}
  {agreements.length>0&&<section className="sheet rows" data-guide-anchor={privatePractice||undefined} tabIndex={-1}><h2>Independent agreements</h2>{agreements.map(a=><Row key={a.id} title={a.practitioner===member.id?a.clinic:a.name} sub={termsText(a)} href={'#/team/'+a.id}><small>Rent</small></Row>)}</section>}
  <Warning error={act.error}/>
  {rights.admin&&<section className="sheet rows"><button className="expand-line" aria-expanded={logs} onClick={()=>showLogs(!logs)}>Recent activity <ChevronDown size={17}/></button>
- {logs&&<Result state={activity} label="Loading activity">{items=><>{items.length===0&&<p>Changes will appear here.</p>}{items.map((i,n)=><Row key={n} title={(team.find(m=>m.id===i.actor)?.name||'System')+' · '+i.action.toLowerCase()+' · '+i.entity.replaceAll('_',' ')} sub={new Date(i.happened_at).toLocaleString()}/>)}</>}</Result>}</section>}
+ <DisclosurePanel open={logs} className="team-activity-panel"><Result state={activity} label="Loading activity">{items=><>{items.length===0&&<p>Changes will appear here.</p>}{items.map((i,n)=><Row key={n} title={(team.find(m=>m.id===i.actor)?.name||'System')+', '+i.action.toLowerCase()+', '+i.entity.replaceAll('_',' ')} sub={new Date(i.happened_at).toLocaleString()}/>)}</>}</Result></DisclosurePanel></section>}
  {current&&<Rent link={current} close={()=>go('/team')}/>}
  {modal&&<MemberDialog {...modal} key={modal.person?.revision||'invite'} reload={person=>setModal({person})} close={()=>setModal(null)}/>}
  </div>
@@ -123,7 +130,7 @@ import Rooms from './Rooms'
 function SettingsIndex({rights}){
  const sections=[
   ['account','Account'],...(rights.clinical?[['connections','Calendars']]:[]),
-  ...(rights.admin?[['rooms','Rooms'],['practice','Clinic details'],['hours','Availability'],['reminders','Messages']]:[])
+  ...(rights.admin?[['rooms','Treatment rooms'],['practice','Clinic details'],['hours','Availability'],['reminders','Messages']]:[])
  ]
  function jump(key){
   const section=document.getElementById('settings-'+key)
@@ -161,7 +168,7 @@ export function Settings(){
  </section>
  {rights.clinical&&<GoogleSettings/>}
  {rights.admin&&<Rooms/>}
- {rights.admin?<PracticeForm key={current.revision} practice={current} dirty={dirty} mark={mark} stale={current.revision!==practice.revision}/>:<section className="sheet stack"><h2>{practice.name}</h2><p>{[practice.address,practice.phone,practice.zone].filter(Boolean).join(' · ')}</p></section>}
+ {rights.admin?<PracticeForm key={current.revision} practice={current} dirty={dirty} mark={mark} stale={current.revision!==practice.revision}/>:<section className="sheet stack"><h2>{practice.name}</h2><p>{[practice.address,practice.phone,practice.zone].filter(Boolean).join(', ')}</p></section>}
  </div></div>
  </div>
 }
@@ -170,7 +177,8 @@ function PracticeForm({practice,dirty,mark,stale}){
  const action=useAction()
  const [hours,setHours]=useState(practice.hours||defaultHours)
  const [zone,setZone]=useState(practice.zone)
- const {refresh}=usePractice()
+ const {refresh,revision}=usePractice()
+ const integrations=useResource('/integrations',revision)
  async function save(e){
   e.preventDefault()
   if(stale)return
@@ -201,7 +209,13 @@ function PracticeForm({practice,dirty,mark,stale}){
  </section>
  <section className="sheet stack" id="settings-reminders" tabIndex={-1}>
  <h2>Appointment messages</h2>
- <p className="hint">WhatsApp confirmations require a connected practice number and an approved reminder template. Patients must agree to messages first.</p>
+ <p className="hint">Patients must agree to messages before the clinic contacts them.</p>
+ <div className="integration-status" aria-live="polite">
+ {integrations.loading&&!integrations.value?<p>Checking connections…</p>:integrations.error?<p>Connection status could not be checked. Message delivery remains governed by server configuration.</p>:integrations.value&&<>
+  <p><strong>WhatsApp</strong> {integrations.value.whatsapp.automated?'is connected with an approved reminder template.':integrations.value.whatsapp.connected?'is connected. Automated reminders need an approved template.':'is not connected for this clinic.'}</p>
+  <p><strong>Clinical assistant</strong> is off. Gemini API terms exclude clinical practice. Patient details are not sent to Gemini.</p>
+ </>}
+ </div>
  <label className="tick"><input type="checkbox" name="reminders" defaultChecked={practice.reminders}/>Request confirmations for opted-in patients</label>
  <Field label="Hours before the appointment"><input type="number" name="reminder_hours" min="1" max="168" required defaultValue={practice.reminder_hours}/></Field>
  </section>

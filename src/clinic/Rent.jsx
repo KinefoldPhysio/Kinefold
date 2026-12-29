@@ -50,8 +50,8 @@ export default function Rent({link:a,close}){
  <span>{monthName(month)}</span>
  <IconButton label="Next rental month" onClick={()=>choose(shiftMonth(month,1))} disabled={month>=current}><ChevronRight size={18}/></IconButton>
  </div>
- {submitted?<p className="hint">{labels[submitted.state]} · {usd(submitted.amount_cents)}</p>:!quote?<p className="hint">No rent amount for this month.</p>:<form className="stack" onSubmit={e=>submit(e,quote)}>
- <div><h2>Record rent · {usd(quote)}</h2>
+ {submitted?<p className="hint">{labels[submitted.state]}, {usd(submitted.amount_cents)}</p>:!quote?<p className="hint">No rent amount for this month.</p>:<form className="stack" onSubmit={e=>submit(e,quote)}>
+ <div><h2>Record rent, {usd(quote)}</h2>
  <p className="hint">{percentage?'Based on your dated collections in this month since the agreement began. Check that all receipts are in before submitting.':'Fixed monthly amount. Check the first month with your host.'}</p></div>
  <div className="op-fields">
  <Field label="Paid on"><input type="date" min={month>start?month:start} max={today} required value={date} onChange={e=>setDate(e.target.value)}/></Field>
@@ -63,7 +63,7 @@ export default function Rent({link:a,close}){
  <section className="rows"><h3>Payment history</h3>
  {!history.length&&<p>No rent recorded yet.</p>}
  {history.map(h=><div className="rent-row" key={h.id}>
- <Row title={monthName(h.month)+' · '+usd(h.amount_cents)} sub={dayLabel(h.paid_on)+' · '+methodLabels[h.method]+' · '+labels[h.state]}/>
+ <Row title={monthName(h.month)+', '+usd(h.amount_cents)} sub={dayLabel(h.paid_on)+', '+methodLabels[h.method]+', '+labels[h.state]}/>
  {h.state==='pending'&&<div className="actions">{payer?<button className="button secondary" disabled={action.busy} onClick={()=>review(h,'withdrawn')}>Withdraw</button>:<>
  <button className="button primary" disabled={action.busy} onClick={()=>review(h,'confirmed')}><Check size={16}/>Confirm receipt</button>
  <button className="button secondary" disabled={action.busy} onClick={()=>review(h,'declined')}>Decline</button>

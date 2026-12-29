@@ -23,7 +23,7 @@ All requests use the actor's row-level policies. The clinical team summary is an
 
 ## Documentation and outcomes
 
-Completed appointments form the denominator. Linked notes have one of three states — complete, draft or missing. Standalone records are shown separately and never count against appointment coverage. The reporting and clinical views link into date-filtered work. Historical assignments may restrict which notes an individual can open.
+Completed appointments form the denominator. Linked notes can be complete, in draft or missing. Standalone records are shown separately and never count against appointment coverage. The reporting and clinical views link into date-filtered work. Historical assignments may restrict which notes an individual can open.
 
 Frequency divides authorized completed records by distinct patients seen in those records. The pain comparison averages each patient's first and latest observed values, including zero, for people with at least two different observation dates in the interval. Each contributes once. Adherence is the mean of patient-specific averages for recorded self-reports. Missing readings stay missing. The results do not establish causality, diagnosis or treatment effectiveness. My Day handles current follow-ups regardless of the selected historical period.
 

@@ -29,8 +29,10 @@
 .month-number,.grid-header button b{background:none;border-radius:50%;color:var(--pm-ink);font-size:14px;font-weight:540;align-self:center;display:grid;place-items:center;width:31px;height:31px;padding:0}
 .month-square.out-month{background:var(--pm-base)}
 .month-square.out-month .month-number{color:var(--pm-dim)}
-.current-day .month-number,.grid-header button.current-day b{background:var(--pm-brand);color:var(--pm-paper)}
-.month-event,.month-extra,.all-day-event{font-size:12px;line-height:1.3;border-radius:5px;text-align:left;padding:5px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--pm-ink);background:color-mix(in srgb,var(--tint,#6c878a) 12%,var(--pm-paper))}
+.current-day .month-number,.grid-header button.current-day b{background:var(--pm-brand);color:#fff}
+:root[data-theme='dark'] .calendar-page .current-day :is(.month-number,b){background:#176957;color:#fff}
+.calendar-dots i{background:var(--pm-brand)!important}
+.month-event,.month-extra,.all-day-event{font-size:12px;line-height:1.3;border:1px solid var(--pm-rule);border-radius:5px;text-align:left;padding:5px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--pm-ink);background:var(--pm-hover)}
 .month-event b{font-weight:550}
 .month-extra{color:var(--pm-dim);background:none}
 .calendar-dots{display:none}
@@ -54,18 +56,20 @@
 .grid-step button:hover,.over-slot{background:var(--pm-hover)}
 .grid-step button:focus-visible{z-index:1;outline-offset:-3px;background:var(--pm-hover)}
 .planner-event{scroll-margin-block:64px 92px}
+.calendar-period-enter{animation:calendar-period-in 230ms cubic-bezier(.2,.75,.24,1) both}
+@keyframes calendar-period-in{from{opacity:.75;translate:0 4px}to{opacity:1;translate:0 0}}
 .grid-header button:focus-visible,.planner-event:focus-visible{outline-offset:-3px}
 
 .over-slot::after{content:attr(data-time);position:absolute;inset:2px;display:grid;place-items:center;color:var(--pm-brand);border:1px dashed var(--pm-brand);border-radius:7px;font-size:13px}
 .now-rule{position:absolute;width:100%;height:1.5px;background:#d05953;z-index:3;pointer-events:none}
 .now-rule::before{position:absolute;left:-4px;top:-3px;border-radius:5px;background:inherit;width:8px;height:8px;content:''}
-.planner-event{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;padding:4px 8px;font-size:12px;line-height:1.32;overflow:hidden;border-radius:7px;color:var(--pm-ink);border:1px solid color-mix(in srgb,var(--tint) 23%,var(--pm-paper));border-left:3px solid var(--tint);background:color-mix(in srgb,var(--tint) 11%,var(--pm-paper))}
+.planner-event{position:absolute;z-index:1;display:flex;flex-direction:column;align-items:stretch;gap:3px;text-align:left;padding:4px 8px;font-size:12px;line-height:1.32;overflow:hidden;border-radius:7px;color:var(--pm-ink);border:1px solid var(--pm-rule);background:var(--pm-hover)}
 .planner-event strong{font-size:14px;font-weight:570}
 .planner-event>*{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex-shrink:0;pointer-events:none}
 .planner-event span{color:var(--pm-dim)}
 .planner-event.inactive{border-style:dashed;background:var(--pm-paper);text-decoration:line-through}
 .planner-event,.month-event{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:grab}
-.planner-event:hover,.month-event:hover{background:color-mix(in srgb,var(--tint) 17%,var(--pm-paper))}
+.planner-event:hover,.month-event:hover{background:color-mix(in srgb,var(--pm-brand) 10%,var(--pm-paper))}
 .planner-event.moving,.month-event.moving{pointer-events:none;opacity:.5;cursor:grabbing;touch-action:none}
 @media(max-width:760px){
  .calendar-page{gap:12px}
@@ -77,7 +81,7 @@
  .month-table{--cell-height:63px}
  .month-square{padding:3px 0;gap:4px}
  .month-square .month-number{width:100%;height:100%;border-radius:8px;position:absolute;inset:0;display:flex;align-items:start;justify-content:center;padding-top:10px;z-index:1}
- .current-day .month-number{background:var(--pm-hover);color:var(--pm-brand)}
+ .current-day .month-number{background:var(--pm-brand);color:#fff}
  .calendar-dots{display:flex;justify-content:center;gap:3px;pointer-events:none;position:relative;top:37px;z-index:2}
  .calendar-dots i{width:5px;height:5px;border-radius:5px}
  .month-event,.month-extra{display:none}
@@ -91,8 +95,9 @@
 }
 @media(prefers-reduced-motion:no-preference){
  .planner-event,.planner-people button,.grid-step button{transition:background-color .15s,opacity .15s}
- .calendar-paper,.calendar-options,.task-group>div{animation:pm-fade 180ms ease-out}
+ .calendar-options{animation:pm-fade 180ms ease-out}
 }
+@media(prefers-reduced-motion:reduce){.calendar-period-enter{animation:none}}
 
 @media(max-width:760px){
  .calendar-page .calendar-bar{display:grid;grid-template-columns:minmax(0,1fr) auto}

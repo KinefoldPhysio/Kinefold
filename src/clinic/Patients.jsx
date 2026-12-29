@@ -17,6 +17,7 @@ import {PatientIntakeForm,IntakeProfile} from '../components/PatientIntake'
 import {useAction,useGuard,useResource,usePractice,go} from './context'
 import {PageTitle,Choice,Result,Submit,Warning} from './Common'
 import Loading from '../components/Loading'
+import PhoneField from '../components/PhoneField'
 import './patients.css'
 
 const clinicalFields=[
@@ -63,13 +64,13 @@ function Editor({patient,data}){
  const demographics=<div className="pm-grid">
   <Field label="Full name *"><input autoComplete="off" required maxLength={160} {...input('name')}/></Field>
   <Field label="Age"><input type="number" min={0} max={130} step={1} {...input('age')}/></Field>
-  <Field label="Phone number"><input type="tel" maxLength={50} autoComplete="off" {...input('phone')}/></Field>
+  <Field label="Phone number" hint="Choose a country code. The saved number uses international format."><PhoneField maxLength={24} autoComplete="tel" {...input('phone')}/></Field>
   {medical&&<Field label="Referred by"><input maxLength={300} {...input('referred_by')}/></Field>}
   {((!patient&&rights.desk)||rights.admin)&&<Field label="Physiotherapist"><Select required value={form.practitioner} onChange={e=>assignment('practitioner',e.target.value)}><option value="">Select therapist</option>{staff.filter(m=>m.id!==form.cover).map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</Select></Field>}
   {rights.admin&&staff.length>1&&<Field label="Additional clinician" hint="Optional. Grants this clinician access to the chart."><Select value={form.cover||''} onChange={e=>assignment('cover',e.target.value)}><option value="">None</option>{staff.filter(m=>m.id!==form.practitioner).map(m=><option key={m.id} value={m.id}>{m.name}</option>)}</Select></Field>}
   <label className="tick"><input type="checkbox" checked={form.contact_allowed} onChange={e=>update('contact_allowed',e.target.checked)}/>Patient agreed to appointment messages</label>
   {patient&&!medical&&canRead(form,ctx)&&<p>Save the new assignment first. Reopen the record to view or edit clinical information.</p>}
- {duplicates.length>0&&<aside className="duplicate-note"><strong>Check for a duplicate</strong>{duplicates.slice(0,4).map(p=><a key={p.id} href={'#'+recordPath(p)}>{p.name} · {p.phone||'No phone'}{p.archived?' · Archived':''}</a>)}</aside>}
+ {duplicates.length>0&&<aside className="duplicate-note"><strong>Check for a duplicate</strong>{duplicates.slice(0,4).map(p=><a key={p.id} href={'#'+recordPath(p)}>{p.name}, {p.phone||'No phone'}{p.archived?', Archived':''}</a>)}</aside>}
  </div>
  const sessions=data.sessions.filter(s=>s.patient_id===form.id)
  return <PatientEditor title={patient?'Edit patient':'New patient'} subtitle={medical?'Record the essentials first. Add findings as you assess the patient.':'Registration and contact details only.'} onClose={back}>
@@ -101,7 +102,7 @@ function Directory({data}){
  <div className="directory-head"><span>Patient</span><span>Phone</span><span>Practitioner</span>{rights.clinical&&<span>Last visit</span>}</div>
  {rows.slice(0,limit).map(({person:p,lastVisit},i)=><a href={'#'+recordPath(p)} className="person" key={p.id}>
  <div><Avatar name={p.name} index={i}/><div className="row-detail"><strong>{p.name}</strong><small>{p.condition||p.phone||'No phone recorded'}</small></div></div>
- <span>{p.phone||'—'}</span><span>{team.find(m=>m.id===p.practitioner)?.name||'Inactive'}</span>
+ <span>{p.phone||'No phone'}</span><span>{team.find(m=>m.id===p.practitioner)?.name||'Inactive'}</span>
  {rights.clinical&&<span>{!canRead(p,{rights,member})?'Registration':lastVisit?formatDate(lastVisit,{month:'short',year:'numeric'}):'No visits'}</span>}
  </a>)}
  {rows.length>limit&&<button className="button secondary" onClick={()=>search({...searchState,limit:limit+60})}>Show more patients</button>}
@@ -129,7 +130,7 @@ function BalanceLabel({balance,unpriced=0}){
    unconfirmed>0&&usd(unconfirmed)+' to confirm',
    unpriced>0&&unpriced+(unpriced===1?' unpriced visit':' unpriced visits')
  ].filter(Boolean)
- return <span><strong>{lines[0]}</strong>{lines.length>1&&<small>{lines.slice(1).join(' · ')}</small>}</span>
+ return <span><strong>{lines[0]}</strong>{lines.length>1&&<small>{lines.slice(1).join(', ')}</small>}</span>
 }
 function Upcoming({booking,zone}){
  const {now}=usePractice()
@@ -137,8 +138,8 @@ function Upcoming({booking,zone}){
  const when=formatDate(date,{month:'short',weekday:'short',year:date.slice(0,4)===dateKey(now,zone).slice(0,4)?undefined:'numeric'})
  return <a className="profile-next" href={'#/calendar/'+date+'/'+booking.id}>
   <CalendarDays size={20}/>
-  <span><small>Next appointment · {statusLabels[booking.status]}</small>
-   <strong>{when} · {ampm(timeOf(booking.starts_at,zone))}</strong>
+  <span><small>Next appointment, {statusLabels[booking.status]}</small>
+   <strong>{when}, {ampm(timeOf(booking.starts_at,zone))}</strong>
   </span>
   <ChevronRight size={18}/>
  </a>
@@ -182,7 +183,7 @@ function Profile({p,data}){
  </div>
  <div className="pm-title profile-header">
   <div className="patient-title"><Avatar name={p.name} large/><div><h1>{p.name}</h1>
-   <p>{[p.archived?'Archived':'',p.age!=null?p.age+' years':'',team.find(m=>m.id===p.practitioner)?.name].filter(Boolean).join(' · ')}</p>
+   <p>{[p.archived?'Archived':'',p.age!=null?p.age+' years':'',team.find(m=>m.id===p.practitioner)?.name].filter(Boolean).join(', ')}</p>
   </div></div>
   {!p.archived&&(clinical||rights.desk)&&<div className="actions">
    {clinical&&<a className="button primary" href={'#'+newVisit(p.id)}><Plus size={16}/>Record visit</a>}
@@ -190,7 +191,7 @@ function Profile({p,data}){
   </div>}
  </div>
  <div className="profile-intro">
-  {clinical&&(p.condition||p.pain_management)&&<div className="chief">{p.condition&&<strong>{p.condition}</strong>} {p.pain_management&&<p>Pain management plan · {p.pain_management}</p>}</div>}
+  {clinical&&(p.condition||p.pain_management)&&<div className="chief">{p.condition&&<strong>{p.condition}</strong>} {p.pain_management&&<p>Pain management plan, {p.pain_management}</p>}</div>}
   <nav className="profile-contact" aria-label="Contact and payments">
    {p.phone&&<a href={'tel:'+p.phone.replace(/[^+\d]/g,'')}><Phone size={16}/>Call</a>}
    <a href={'#/messages/'+p.id}><MessageCircle size={16}/>Messages</a>
@@ -204,7 +205,7 @@ function Profile({p,data}){
    {data.upcoming&&<Upcoming booking={data.upcoming} zone={ctx.practice.zone}/>}
    {(balance.pendingTotal>0||!!paymentState.value?.unpriced.length)&&<details className="patient-balance">
     <summary><Wallet size={18}/><BalanceLabel balance={balance} unpriced={paymentState.value?.unpriced.length}/><ChevronDown size={17}/></summary>
-    {balance.pending.map(s=><a key={s.id} className="pm-row" href={'#/payments/patient/'+p.id}>{formatDate(s.service_date||s.session_date)} · {usd(balanceDue(s))} · {paymentLabel(s)}</a>)}
+    {balance.pending.map(s=><a key={s.id} className="pm-row" href={'#/payments/patient/'+p.id}>{formatDate(s.service_date||s.session_date)}, {usd(balanceDue(s))}, {paymentLabel(s)}</a>)}
     {!!paymentState.value?.unpriced.length&&<a className="back-action" href={'#/payments/patient/'+p.id}>Review unpriced visits <ChevronRight size={16}/></a>}
    </details>}
   </div>}

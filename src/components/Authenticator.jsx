@@ -123,7 +123,7 @@ export function SecuritySettings({notify}){
  {!data?<p className="hint" role="status">Checking your devices…</p>:data.error?
  <p role="alert">Couldn’t check verification. <button type="button" className="text-link" onClick={reload}>Retry</button></p>
  :data.totp.length?<>{data.totp.map((f,i)=><div className="security-detail" key={f.id}>
- <span>{f.friendly_name||'Authenticator '+(i+1)} · Enabled</span>
+ <span>{f.friendly_name||'Authenticator '+(i+1)}, Enabled</span>
  <button type="button" className="text-link" disabled={busy} onClick={()=>{choose(f);warn('')}}>Remove</button></div>)}</>
  :<div className="security-detail"><p className="hint">Require an authenticator code at sign-in.</p><button className="button secondary" type="button" disabled={busy} onClick={begin}>Set up</button></div>}
  {error&&<p className="inline-warning" role="alert">{error}</p>}

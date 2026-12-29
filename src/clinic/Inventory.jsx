@@ -15,7 +15,7 @@ import './operations.css'
 const pack=n=>n.quantity.toLocaleString('en-US')+' '+n.unit
 /** @type {import('react').InputHTMLAttributes<HTMLInputElement>} */
 const whole={type:'number',step:1,inputMode:'numeric',min:0,max:stockLimit,required:true}
-const tags=s=>[s.location,s.lot].filter(Boolean).join(' · ')
+const tags=s=>[s.location,s.lot].filter(Boolean).join(', ')
 const optionalCost=v=>costValue(v.amount,true)?{amount_cents:costValue(v.amount),method:v.method}:null
 const initDetails=s=>({name:s.name,location:s.location,supplier:s.supplier,lot:s.lot,reorder_at:s.reorder_at,expires_on:s.expires_on||null,service_due:s.service_due||null})
 function ItemFields({item:s=null,today,close}){
@@ -82,7 +82,7 @@ function Journal({item:s}){
  const state=useResource('/stock/'+s.id+'/moves',revision)
  return <Result label="Checking stock history" state={state}>{moves=><div className="rows">
  {moves.map(m=>{
-  const detail=[dayLabel(m.recorded_on),team.find(x=>x.id===m.actor)?.name,m.notes,m.next_service?'Next service '+dayLabel(m.next_service):'',m.amount_cents?(m.voided?'Voided · ':'')+usd(m.amount_cents):''].filter(Boolean).join(' · ')
+  const detail=[dayLabel(m.recorded_on),team.find(x=>x.id===m.actor)?.name,m.notes,m.next_service?'Next service '+dayLabel(m.next_service):'',m.amount_cents?(m.voided?'Voided, ':'')+usd(m.amount_cents):''].filter(Boolean).join(', ')
   return <Row key={m.id} title={reasons[m.action]} sub={detail}><span>{m.previous+' → '+m.quantity}</span></Row>
  })}
  </div>}</Result>
@@ -99,7 +99,7 @@ function Detail({item,today,close}){
   if(!s.archived&&!confirm('Archive this item and keep its movement history?'))return
   if(await action.run(()=>action.save('/stock/'+s.id,{method:'PATCH',body:{...initDetails(s),archived:!s.archived,version:s.version}}),s.archived?'Item restored':'Item archived'))close()
  }
- return <Dialog key={mode} title={title||s.name} subtitle={title?s.name+' · '+pack(s):tags(s)} onClose={close} onBack={mode==='item'?close:()=>show('item')} focusField={false}>
+ return <Dialog key={mode} title={title||s.name} subtitle={title?s.name+', '+pack(s):tags(s)} onClose={close} onBack={mode==='item'?close:()=>show('item')} focusField={false}>
  {mode!=='item'&&<button className="text-link op-back" onClick={()=>show('item')}><ChevronLeft size={16}/>Back to item</button>}
  {mode==='item'?<div className="stack">
  {s.version!==item.version&&<Warning error="Stock changed while you were reviewing it. Close and reopen this item before editing."/>}
@@ -108,8 +108,8 @@ function Detail({item,today,close}){
  <span><small>Alert at</small><strong>{s.reorder_at}</strong></span>
  {(service||expiry)&&<span><small>{service?'Service due':'Expiry'}</small><strong>{service||expiry}</strong></span>}
  </div>
- {state.attention&&<p className="op-alert">{state.alerts.join(' · ')}</p>}
- {s.supplier&&<p className="hint">Supplier · {s.supplier}</p>}
+ {state.attention&&<p className="op-alert">{state.alerts.join(', ')}</p>}
+ {s.supplier&&<p className="hint">Supplier, {s.supplier}</p>}
  {!s.archived&&<div className="actions">
  {s.kind==='supply'&&s.quantity>0&&state.expiry!=='Expired'&&<button className="button primary" onClick={()=>show('used')}><ArrowUpRight size={16}/>Use stock</button>}
  {s.kind==='equipment'&&s.quantity>0&&<button className="button primary" onClick={()=>show('maintenance')}><Wrench size={16}/>Service</button>}
@@ -143,7 +143,7 @@ function StockList({rows,today}){
  <PageTitle description="Supplies, equipment and servicing" actions={<a href="#/inventory/new" className="button primary"><Plus size={16}/>Add item</a>}>Inventory</PageTitle>
  <div className="op-toolbar">
  <input className="pm-search" type="search" value={query} onChange={e=>search(e.target.value)} aria-label="Search inventory" placeholder="Item, supplier, lot or location"/>
- <Choice label="Show inventory" items={[['current','All'],['alerts',count?'Alerts · '+count:'Alerts'],['supply','Supplies'],['equipment','Equipment'],['archived','Archived']]} value={mode} onChange={filter}/>
+ <Choice label="Show inventory" items={[['current','All'],['alerts',count?'Alerts, '+count:'Alerts'],['supply','Supplies'],['equipment','Equipment'],['archived','Archived']]} value={mode} onChange={filter}/>
  </div>
  <SlidingPanel className="sheet rows op-list" value={mode} order={['current','alerts','supply','equipment','archived']} select={filter}>{current=>{
  const mode=current,list=itemsFor(mode)
@@ -153,10 +153,10 @@ function StockList({rows,today}){
  {list.map(s=>{
   const status=stockStatus(s,today)
   return <a className="op-line" href={'#/inventory/'+s.id} key={s.id}>
-  <span className="row-detail"><strong>{s.name}</strong><small>{[s.kind==='equipment'?'Equipment':'Supply',s.lot,s.supplier].filter(Boolean).join(' · ')}</small></span>
+  <span className="row-detail"><strong>{s.name}</strong><small>{[s.kind==='equipment'?'Equipment':'Supply',s.lot,s.supplier].filter(Boolean).join(', ')}</small></span>
   <span className="row-detail op-count"><strong>{pack(s)}</strong>{status.reorder&&<small className="op-alert">{s.quantity?'Low stock':'Out of stock'}</small>}</span>
-  <span className={'op-date'+(!s.expires_on&&!s.service_due?' op-blank':'')+(status.expiry||status.service?' op-alert':'')}>{s.expires_on?(status.expiry||'Expires')+' · '+dayLabel(s.expires_on):s.service_due?(status.service||'Service')+' · '+dayLabel(s.service_due):'—'}</span>
-  <span className={s.location?'op-location':'op-location op-blank'}>{s.location||'—'}</span><ChevronRight size={16}/>
+  <span className={'op-date'+(!s.expires_on&&!s.service_due?' op-blank':'')+(status.expiry||status.service?' op-alert':'')}>{s.expires_on?(status.expiry||'Expires')+', '+dayLabel(s.expires_on):s.service_due?(status.service||'Service')+', '+dayLabel(s.service_due):'No date'}</span>
+  <span className={s.location?'op-location':'op-location op-blank'}>{s.location||'No location'}</span><ChevronRight size={16}/>
   </a>
  })}</>:<Empty title={!rows.length?'Start with your first item':mode==='alerts'&&!query?'Stock is up to date':'No matching items'} icon={PackageOpen}>{!rows.length?'Set a low-stock level or service date to see reminders on My Day.':mode==='alerts'&&!query?'You’ll see low stock, expiry and servicing reminders here.':'Change the search or filter.'}</Empty>}
 

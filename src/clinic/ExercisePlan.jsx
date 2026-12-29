@@ -32,7 +32,7 @@ export default function ExercisePlan({program,done=[],change=null,busy=false}){
    {opened===i&&<div className="expanded-movement">
     <ExerciseSteps item={item}/>
     {change&&<button type="button" disabled={busy} aria-pressed={checked} className="exercise-done" onClick={()=>change(i,!checked)}>
-    {checked?<Check size={19}/>:<Circle size={19}/>}{checked?'Done today · Undo':'Mark as done today'}
+    {checked?<Check size={19}/>:<Circle size={19}/>}{checked?'Done today, Undo':'Mark as done today'}
     </button>}
     {change&&i+1<program.items.length&&<button type="button" className="exercise-next" onClick={e=>{
       const next=e.currentTarget.closest('li').nextElementSibling?.querySelector('button')

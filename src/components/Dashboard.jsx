@@ -45,7 +45,7 @@ export default function Dashboard({ sessions, patients, today, viewSession, load
     },
     {
       label: 'Average session amount',
-      value: summary.average == null ? '—' : usd(summary.average),
+      value: summary.average == null ? ', ' : usd(summary.average),
       detail: 'Across sessions with an amount',
       icon: <ChartColumn size={18} />,
     },

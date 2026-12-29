@@ -1,4 +1,8 @@
 @media (prefers-reduced-motion: no-preference) {
+  .app-shell :is(button[aria-expanded],summary) > svg:last-child {
+    transition:transform 240ms cubic-bezier(.2,.75,.24,1);
+    transform-origin:center;
+  }
   .app-shell .main-column {
     overflow-x: clip;
   }

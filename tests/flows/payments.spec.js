@@ -36,7 +36,7 @@ test('payments from front desk to note, balance reminder and receipt',async({pag
  await dlg.getByRole('button',{name:'Record payment'}).click()
  await expect(dlg).toHaveCount(0)
  await page.getByRole('button',{name:/Chris Park.*Received/}).click()
- await expect(dlg).toContainText('$47.50 · Card')
+ await expect(dlg).toContainText('$47.50, Card')
  await snapshot(page,info,'payment-review')
  if(browserName==='chromium'&&info.project.name==='desktop'){
   await page.emulateMedia({media:'print'})

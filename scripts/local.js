@@ -25,7 +25,7 @@ const google=testing?(await import('../tests/clinic/google-fake.js')).fakeGoogle
 const app=createApp({source,database,google,...localAuth(database),origin,publicApiUrl:origin,debug:true,limit:testing?10000:400,distPath})
 const server=app.listen(port,'127.0.0.1')
 await once(server,'listening')
-console.log('Local Kinefold • Synthetic data only • '+origin)
+console.log('Local Kinefold, synthetic data only, '+origin)
 let closing=false
 async function shutdown(){
  if(closing)return

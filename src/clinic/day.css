@@ -19,6 +19,8 @@
 .muted-entry .visit-line{background:var(--pm-rule)}
 .muted-entry .row-detail{color:var(--pm-dim)}
 .timeline-next .visit-clock strong,.timeline-next .row-detail strong{color:var(--pm-brand);font-weight:640}
+.timeline-next{background:color-mix(in srgb,var(--pm-brand) 4%,var(--pm-paper))}
+.next-visit-label{color:var(--pm-brand)!important;font-weight:570}
 .event-arrow{color:var(--pm-dim)}
 .day-links,.day-tasks{padding-block:22px 6px}
 .day-links h2,.day-tasks h2{margin-bottom:8px}
@@ -27,6 +29,9 @@
 .work-toggle svg{color:var(--pm-dim)}
 .work-toggle span{font-size:14px;font-weight:600}
 .work-toggle[aria-expanded=true] svg:last-child{transform:rotate(90deg)}
+.disclosure-panel[data-open=true] .task-group-body{padding-bottom:6px}
+.day-schedule .visit-line{background:var(--pm-rule)}
+.timeline-next .visit-line{background:var(--pm-brand)}
 .task-group .timeline-item{padding:12px 0;gap:10px}
 .task-group .appt-status{display:none}
 .task-group .timeline-item .row-detail small{font-size:12px}

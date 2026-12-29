@@ -14,7 +14,7 @@ import './google.css'
 
 const post=(path,body={})=>api('/google/'+path,{method:'POST',body})
 const del=path=>api('/google/'+path,{method:'DELETE'})
-const time=(x,zone)=>formatDate(dateKey(x,zone),{month:'short',year:'numeric'})+' · '+ampm(timeOf(x,zone))
+const time=(x,zone)=>formatDate(dateKey(x,zone),{month:'short',year:'numeric'})+', '+ampm(timeOf(x,zone))
 function SyncReview({item,close}){
  const {practice,revision}=usePractice()
  const path='sync/'+item.id
@@ -57,7 +57,7 @@ export function GoogleSettings(){
  {route==='settings/google-connected'&&accounts.length>0&&<p role="status">Calendar connected. Choose which calendars to display.</p>}
  {route==='settings/google-failed'&&<Warning error="Google did not grant the requested access. Choose an account and allow the requested permissions."/>}
  {accounts.map(a=><div key={a.id} className="connected-google">
- <h3>{a.principal}</h3><small>{a.allow_write?'Read and sync selected visits':'Read only'} · Visible only to you</small>
+ <h3>{a.principal}</h3><small>{a.allow_write?'Read and sync selected visits':'Read only'}, Visible only to you</small>
  {calendars.filter(c=>c.account_id===a.id).map(c=><label key={c.id} className="tick"><input type="checkbox" checked={c.visible} disabled={act.busy} onChange={()=>act.run(()=>api('/google/calendars/'+c.id,{method:'PUT',body:{visible:!c.visible}}))}/><span className="row-detail">{c.name}<small>{c.writable?'Can sync':'Read only'}</small></span></label>)}
  <div className="actions"><button className="button secondary" disabled={act.busy} onClick={()=>act.run(()=>post('accounts/'+a.id+'/refresh'),'Calendar list refreshed')}><RefreshCw size={15}/>Refresh list</button>
  <button className="button secondary danger" onClick={()=>disconnect(a)} disabled={act.busy}>Disconnect</button></div>
@@ -82,12 +82,12 @@ export function SyncAppointment({appointment}){
  const choices=google.value?.calendars.filter(c=>c.writable)||[]
  if(!person||!canRead(person,{member,rights})||appointment.practitioner!==member.id||(!item&&(!choices.length||['cancelled','no_show'].includes(appointment.status))))return null
  return <details className="change-status" open={item?.status==='review'||undefined}>
- <summary>Google Calendar {item?'· '+({review:'Review needed',retry:'Retry scheduled',synced:'Synced',queued:'Pending'})[item.status]:''}<ChevronDown size={16}/></summary>
+ <summary>Google Calendar {item?', '+({review:'Review needed',retry:'Retry scheduled',synced:'Synced',queued:'Pending'})[item.status]:''}<ChevronDown size={16}/></summary>
  <div className="stack">
  {item?<><p className="hint">{item.issue||'Changes to the appointment time will sync in both directions.'}</p>
  <div className="actions"><button className="button secondary" onClick={()=>show(true)}>Review link</button><button disabled={act.busy} className="button secondary" onClick={()=>act.run(()=>post('sync/'+item.id),'Sync checked')}><RefreshCw size={14}/>Sync now</button></div>
  {review&&<SyncReview item={item} close={()=>show(false)}/>}</>:<>
- <Field label="Sync to calendar"><Select value={id} onChange={e=>set(e.target.value)}><option value="">Select calendar</option>{choices.map(c=><option key={c.id} value={c.id}>{c.name+' · '+google.value.accounts.find(a=>a.id===c.account_id)?.principal}</option>)}</Select></Field>
+ <Field label="Sync to calendar"><Select value={id} onChange={e=>set(e.target.value)}><option value="">Select calendar</option>{choices.map(c=><option key={c.id} value={c.id}>{c.name+', '+google.value.accounts.find(a=>a.id===c.account_id)?.principal}</option>)}</Select></Field>
  <p className="hint">Adds a private “Appointment” event with only the time. Moving it updates both calendars. Cancelling here removes the Google event created here.</p>
  <button className="button secondary" disabled={!id||act.busy} onClick={()=>act.run(()=>post('sync',{appointment:appointment.id,calendar:id}),'Sync requested')}>Start two-way sync</button>
  </>}
@@ -130,13 +130,13 @@ export function GoogleEvent({item,close}){
  async function save(action,chosen=person){
   if(await act.run(()=>post('event',{...body,action,expected:item.title,etag:preview.etag,patient_id:chosen}),action==='link'?'Link updated':'Appointment added'))close()
  }
- return <Dialog title={item.title} subtitle={item.provider+' · Google Calendar'} onClose={close} focusField={false}>
+ return <Dialog title={item.title} subtitle={item.provider+', Google Calendar'} onClose={close} focusField={false}>
  <div className="stack">
  <p>{item.allDay?formatDate(item.start):time(item.start,practice.zone)+' – '+ampm(timeOf(item.end,practice.zone))}</p>
  {item.link&&<a href={item.link} className="compact-link" target="_blank" rel="noopener noreferrer">Open in Google Calendar <ArrowUpRight size={16}/></a>}
  {item.source==='automatic'&&<p className="hint">Matched by name. Confirm the patient’s identity before using this link.</p>}
- {!working&&selected&&<a className="button secondary" href={'#/patients/'+selected.id}>Open {selected.name} · {selected.phone||'No phone'}</a>}
- {working?<>{preview.candidates.length>0&&!selected&&<div><h3>Review possible matches</h3>{preview.candidates.map(c=><button className="pm-row" key={c.patient_id} onClick={()=>change(c.patient_id)}><span className="row-detail"><strong>{c.name} · {patients.find(p=>p.id===c.patient_id)?.phone||'No phone'}</strong><small>{c.reason}</small></span></button>)}</div>}
+ {!working&&selected&&<a className="button secondary" href={'#/patients/'+selected.id}>Open {selected.name}, {selected.phone||'No phone'}</a>}
+ {working?<>{preview.candidates.length>0&&!selected&&<div><h3>Review possible matches</h3>{preview.candidates.map(c=><button className="pm-row" key={c.patient_id} onClick={()=>change(c.patient_id)}><span className="row-detail"><strong>{c.name}, {patients.find(p=>p.id===c.patient_id)?.phone||'No phone'}</strong><small>{c.reason}</small></span></button>)}</div>}
  <PatientPicker people={patients} value={person} onChange={p=>{change(p?.id||null);approve(false)}} required={false}/>
  <div className="actions"><button className="button secondary" disabled={!selected||act.busy} onClick={()=>save('link')}>Save link</button><button className="button secondary" disabled={act.busy} onClick={()=>save('link',null)}>Keep unlinked</button></div>
  {selected&&!item.allDay&&<><p className="hint">Adding this visit to the clinic makes the patient and appointment time visible to reception. The Google title stays private.</p>

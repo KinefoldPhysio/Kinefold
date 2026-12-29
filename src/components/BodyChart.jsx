@@ -440,7 +440,7 @@ export default function BodyChart({ onExercise, pins, onChange }) {
                   type="button"
                   key={i}
                   aria-pressed={selected === i}
-                  title={[p.view, p.region || 'Add a region'].join(' · ')}
+                  title={[p.view, p.region || 'Add a region'].join(', ')}
                   onClick={() => choose(i)}
                   aria-label={'Select marker ' + (i + 1) + ' ' + p.region}
                 >
@@ -453,7 +453,7 @@ export default function BodyChart({ onExercise, pins, onChange }) {
             <>
               <div className="region-entry">
                 <label>
-                  Region · {selected + 1}
+                  Region, {selected + 1}
                   <input
                     maxLength={80}
                     placeholder="e.g. Left knee"
@@ -478,7 +478,7 @@ export default function BodyChart({ onExercise, pins, onChange }) {
               {browsing&&selection&&<Browser selection={selection} close={()=>browse(false)} chooseEntry={onExercise&&((entry)=>{if(onExercise(entry))browse(false)})}/>}
               {active.atlas && (
                 <small className="map-source">
-                  Saved projection · Check the region and side.
+                  Saved projection, Check the region and side.
                 </small>
               )}
               <div className="map-finding-type">

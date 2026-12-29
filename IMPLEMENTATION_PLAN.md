@@ -196,3 +196,11 @@ Retire the 3D viewer from the product. Preserve laterality, the exact 2D positio
 
 ### Release gate and diagram update
 Use the 2D projection for existing anatomical annotations and new marks. Keep the reference mesh outside public assets. Require new staging Auth, restricted PostgreSQL and successful readiness before promotion. Validate signed mobile apps independently.
+
+### Final polish and release checks, 29 December 2026
+
+- Kept the existing React, Capacitor, Express and Supabase design. The Kinefold visual identity remains white with Outfit and green accents.
+- Completed the final responsive pass for phone fields, follow-up date entry, calendar readability, exercise preview, page disclosures, loading and returning to the patient directory.
+- Corrected the expense reducer and clinician visit projection for follow-up dates.
+- Verification: 90 unit and service tests passed, lint and typecheck passed, npm audit reported zero vulnerabilities, the local persistence check passed, and the final targeted browser run passed 18 of 18 on desktop Chromium, mobile Chromium and iPhone-sized WebKit.
+- External release gates remain. Configure production secrets and public origin, verify Supabase Auth and mail, obtain actual clinic and clinician review, and test signed Android and iOS builds on physical devices. Provider delivery and Google OAuth production approval require external credentials and approval.

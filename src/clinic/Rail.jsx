@@ -71,10 +71,10 @@ export default function Rail({ links, renderLink, member, compact, collapse, act
         className="pm-account"
         href="#/settings"
         title={member.name}
-        aria-label={'Account · ' + member.name}
       >
         <Avatar name={member.name} />
         <span>
+          <span className="visually-hidden">Account settings for </span>
           {member.name}
           <small>{roleNames[member.job]}</small>
         </span>

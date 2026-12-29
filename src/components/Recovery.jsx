@@ -53,7 +53,7 @@ export function ObservationEditor({ onExercise, draft, update, sessions }) {
           <ChevronDown size={16} />
         </summary>
         <BodyChart onExercise={onExercise} pins={o.pins} onChange={(pins) => change({ pins })} />
-        {!!previous?.observations?.pins?.length&&<details className="previous-marks"><summary>Previous markings · {dayLabel(previous.session_date)}<ChevronDown size={16}/></summary><MapReview pins={previous.observations.pins}/><p>{observationText(previous.observations)}</p></details>}
+        {!!previous?.observations?.pins?.length&&<details className="previous-marks"><summary>Previous markings, {dayLabel(previous.session_date)}<ChevronDown size={16}/></summary><MapReview pins={previous.observations.pins}/><p>{observationText(previous.observations)}</p></details>}
       </details>
       <details>
         <summary data-visit-tool="measures">
@@ -188,11 +188,11 @@ export function RecoveryComparison({ a, b }) {
                 <tr key={r.label + r.unit}>
                   <th scope="row">
                     {r.label} <small>{r.unit}</small>
-                    {r.goal != null && <small> · Target {r.goal}</small>}
+                    {r.goal != null && <small>Target {r.goal}</small>}
                   </th>
-                  <td>{first ?? '—'}</td>
-                  <td>{last ?? '—'}</td>
-                  <td>{delta == null ? '—' : (delta > 0 ? '+' : '') + delta}</td>
+                  <td>{first ?? ', '}</td>
+                  <td>{last ?? ', '}</td>
+                  <td>{delta == null ? ', ' : (delta > 0 ? '+' : '') + delta}</td>
                 </tr>
               )
             })}
@@ -211,9 +211,9 @@ export function RecoveryComparison({ a, b }) {
                   <MapReview pins={o.pins} />
                   {o.pins.map((p, index) => (
                     <p key={index}>
-                      {index + 1}. {p.region} · {p.view} · {p.symptom}
+                      {index + 1}. {p.region}, {p.view}, {p.symptom}
                       {p.score == null ? '' : ' ' + p.score + '/10'}
-                      {p.note && ' · ' + p.note}
+                      {p.note && ', ' + p.note}
                     </p>
                   ))}
                 </>

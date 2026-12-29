@@ -63,7 +63,7 @@ function Launcher({links,close,search}){
  const results=useResource(search&&q.trim()?'/records?view=search':null,ctx.revision)
  const patients=results.value?.patients||[]
  const term=q.trim().toLowerCase()
- const matches=[...links.filter(([,label])=>label.toLowerCase().includes(term)),...(term&&search?patients.filter(patientMatcher(q)).slice(0,8).map(p=>['patients/'+p.id,p.name+' · '+(p.phone||'No phone')+(p.archived?' · Archived':''),Users]):[])]
+ const matches=[...links.filter(([,label])=>label.toLowerCase().includes(term)),...(term&&search?patients.filter(patientMatcher(q)).slice(0,8).map(p=>['patients/'+p.id,p.name+', '+(p.phone||'No phone')+(p.archived?', Archived':''),Users]):[])]
  return <Dialog title={search?'Find anything':'More'} onClose={close} focusField={search}>
  {search&&<input className="pm-search" aria-label="Search workspace" value={q} onChange={e=>setQ(e.target.value)} placeholder="Patient, phone or page" onKeyDown={e=>{if(e.key==='Enter'&&matches.length===1){go('/'+matches[0][0]);close()}}}/>}
  <div className="launcher">{results.loading&&<Loading compact label="Searching patients"/>}<Warning error={results.error} retry={results.retry}/>{!results.loading&&!results.error&&matches.length===0&&<p>No matches. Try a shorter search.</p>}{matches.map(([key,label,Icon])=><a href={'#/'+key} key={key} onClick={close}><Icon size={18}/>{label}</a>)}</div>
@@ -137,7 +137,7 @@ function Office({value,context,notice,dismiss,refreshing}){
    window.addEventListener('keydown',shortcut)
    return ()=>{window.removeEventListener('hashchange',change);window.removeEventListener('keydown',shortcut)}
  },[route,mayLeave,dismiss])
- useEffect(()=>{document.title=title+' · Kinefold'},[title])
+ useEffect(()=>{document.title=title+', Kinefold'},[title])
  /** @param {ReturnType<typeof pages>[number]} link */
  const nav=([path,label,Icon,Component])=>{
  const prepare=()=>{if('prepare' in Component&&typeof Component.prepare==='function')Component.prepare()}
@@ -151,7 +151,7 @@ function Office({value,context,notice,dismiss,refreshing}){
  <a href="#/day" className="clinic-name"><img src="/app-icon.svg" width="27" height="27" alt="Kinefold"/><span>{practice.name}</span></a>
  <button title="Search workspace" aria-keyshortcuts="Control+K Meta+K" className="pm-find" onClick={()=>open('search')}><Search size={17}/><span>Search</span><kbd>{shortcutKey}</kbd><span className="visually-hidden"> workspace</span></button>
  <GuideButton/>
- <a href="#/settings" aria-label={'Account settings · '+initials(member.name)} className="pm-face" ><Avatar name={member.name}/></a>
+ <a href="#/settings" aria-label={'Account settings, '+initials(member.name)} className="pm-face" ><Avatar name={member.name}/></a>
  </header>
  {guide.running&&<GuideStep main={main}/>}
  {(refreshing||switching)&&<RefreshIndicator label={switching?'Opening page':'Refreshing records'}/>}

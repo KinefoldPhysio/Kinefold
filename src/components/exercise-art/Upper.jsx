@@ -207,7 +207,7 @@ export function Torso({ id, t }) {
           })}
           {dot([150, 181], 16, navy)}
           <text x="150" y="225" textAnchor="middle" fill={navy} fontSize="14">
-            Face down · lift off the surface
+            Face down, lift off the surface
           </text>
         </>
       )}
@@ -268,7 +268,7 @@ export function Rotation({ id, t }) {
       )}
       {dot(hand, 11, skin)}
       <text x="150" y="218" textAnchor="middle" fontSize="14" fill={navy}>
-        Top view · elbow beside your ribs
+        Top view, elbow beside your ribs
       </text>
     </>
   )

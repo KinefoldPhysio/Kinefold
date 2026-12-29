@@ -13,7 +13,7 @@ export const clinicalFields = [
   ['Response', 'progress'],
   ['Next steps', 'plan'],
 ]
-export const exercisePrefix = 'Home exercise • '
+export const exercisePrefix = 'Home exercise: '
 export function exercises(plan) {
   return (plan || '')
     .split(/\r?\n/)
@@ -24,7 +24,7 @@ export function exercises(plan) {
 export function exerciseLine({ name, amount, frequency, resistance = '', cue }) {
   const parts = [name, amount, frequency, resistance, cue].map((p) => p.trim().replace(/\s+/g, ' '))
   if (!parts[0] || !parts[1] || !parts[2]) return ''
-  return exercisePrefix + parts.filter(Boolean).join(' · ')
+  return exercisePrefix + parts.filter(Boolean).join(', ')
 }
 export function previousVisit(sessions, draft) {
   if (!draft.patient_id || !draft.session_date) return null
@@ -108,7 +108,7 @@ export function paymentLines(records) {
     ['Total recorded', usd(totals.received + totals.pendingTotal)],
     ['Received', usd(totals.received)],
     ['Awaiting confirmation', usd(totals.pendingTotal)],
-    ...priced.map((s) => [dayLabel(s.session_date), usd(s.amount_cents) + ' · ' + paymentLabel(s)]),
+    ...priced.map((s) => [dayLabel(s.session_date), usd(s.amount_cents) + ', ' + paymentLabel(s)]),
   ]
 }
 export function progressLines(patient, records) {
@@ -124,7 +124,7 @@ export function progressLines(patient, records) {
           [
             'Pain scores',
             [first, ...(first === latest ? [] : [latest])]
-              .map((s) => dayLabel(s.session_date) + ' · ' + s.pain_score + '/10')
+              .map((s) => dayLabel(s.session_date) + ', ' + s.pain_score + '/10')
               .join(' → '),
           ],
         ]
@@ -152,7 +152,7 @@ export function reorderLines(items) {
       i.location,
     ]
       .filter(Boolean)
-      .join(' · '),
+      .join(', '),
   ])
 }
 
@@ -182,7 +182,7 @@ export function chartLabels(patients) {
               'File ' + p.id.slice(-6),
             ]
               .filter(Boolean)
-              .join(' · ')
+              .join(', ')
           : p.name
       return [p.id, label]
     }),

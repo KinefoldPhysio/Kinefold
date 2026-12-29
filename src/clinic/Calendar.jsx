@@ -94,8 +94,8 @@ function Month({days,events,day,today,open,select,handlers}){
    const list=events.filter(a=>a.day===d)
    return <div className={'month-square'+(d.slice(0,7)!==day.slice(0,7)?' out-month':'')+(d===today?' current-day':'')} key={d} data-drop-day={d}>
    <button className="month-number" type="button" onClick={()=>select(d)} aria-label={formatDate(d)+', '+list.length+' entries'}>{Number(d.slice(-2))}</button>
-   <div className="calendar-dots">{list.slice(0,4).map(a=><i key={a.id} style={{background:a.color}}/>)}</div>
-   {list.slice(0,3).map(a=><button type="button" key={a.id} className="month-event" style={{'--tint':a.color}} {...handlers(a,open)}><b>{a.allDay?'':a.time}</b> {a.name}</button>)}
+   <div className="calendar-dots">{list.slice(0,4).map(a=><i key={a.id}/>)}</div>
+   {list.slice(0,3).map(a=><button type="button" key={a.id} className="month-event" {...handlers(a,open)}><b>{a.allDay?'':a.time}</b> {a.name}</button>)}
    {list.length>3&&<button type="button" className="month-extra" onClick={()=>select(d)}>+{list.length-3} more</button>}
    </div>
  })}
@@ -155,15 +155,15 @@ function TimeGrid({day:chosen,days,events,today,open,select,handlers,zone,hours,
    })}
    {lanes.map(a=>{
       const h=(a.to-a.from)/15*unit
-      const label=[a.name,a.time,a.service,a.provider,statusLabels[a.status]].filter(Boolean).join(' · ')
+      const label=[a.name,a.time,a.service,a.provider,statusLabels[a.status]].filter(Boolean).join(', ')
       const eventStyle={top:(a.from-from)/15*unit+1,height:Math.max(24,h-3),left:'calc('+100*a.lane/a.columns+'% + 3px)',width:'calc('+100/a.columns+'% - 6px)','--tint':a.color}
       return <button type="button" key={a.id} className={'planner-event'+(inactive(a)?' inactive':'')+(a.remote?' remote-event':'')} style={eventStyle} title={label} {...handlers(a,open)}>
        <strong>{a.name}</strong>
        {h<42&&<span className="visually-hidden">{a.time}</span>}
-       {h>=42&&<span>{a.time}{!multi&&a.service?' · '+a.service:''}</span>}
-       {h>=65&&<span>{a.provider||a.service}{!multi&&statusLabels[a.status]?' · '+statusLabels[a.status]:''}</span>}
+       {h>=42&&<span>{a.time}{!multi&&a.service?', '+a.service:''}</span>}
+       {h>=65&&<span>{a.provider||a.service}{!multi&&statusLabels[a.status]?', '+statusLabels[a.status]:''}</span>}
        {h>=86&&multi&&statusLabels[a.status]&&<span>{statusLabels[a.status]}</span>}
-       <span className="visually-hidden">{[day,(multi||h<42)&&a.service,h<65&&a.provider,h<(multi?86:65)&&statusLabels[a.status]].filter(Boolean).join(' · ')}</span>
+       <span className="visually-hidden">{[day,(multi||h<42)&&a.service,h<65&&a.provider,h<(multi?86:65)&&statusLabels[a.status]].filter(Boolean).join(', ')}</span>
       </button>
    })}
    {day===today&&now>=from&&now<to&&<div className="now-rule" aria-hidden style={{top:(now-from)/15*unit}}/>}
@@ -210,16 +210,16 @@ function Planner({data,people,day,change,view,setView,days,today,hidden,hide,can
  {filters&&<div className="calendar-options sheet"><label className="tick"><input type="checkbox" checked={cancelled} onChange={e=>show(e.target.checked)}/>Show cancelled and missed visits</label>
  <small>Times are in {practice.zone}. Drag a visit to change its time, or open it and select Reschedule.</small>
  <CalendarSelector range={range} refresh={remote.retry}/>
- {data.occupied.length>0&&<details><summary>Other room bookings</summary>{data.occupied.map((a,i)=><p key={i}>{data.rooms.find(r=>r.id===a.room_id)?.name} · {formatDate(dateKey(a.starts_at,practice.zone),{month:'short'})}, {timeOf(a.starts_at,practice.zone)} – {timeOf(a.ends_at,practice.zone)}</p>)}</details>}
+ {data.occupied.length>0&&<details><summary>Other room bookings</summary>{data.occupied.map((a,i)=><p key={i}>{data.rooms.find(r=>r.id===a.room_id)?.name}, {formatDate(dateKey(a.starts_at,practice.zone),{month:'short'})}, {timeOf(a.starts_at,practice.zone)} – {timeOf(a.ends_at,practice.zone)}</p>)}</details>}
  </div>}
  <Warning error={remote.error||(remote.value?.failed?.length?'Some Google calendars are unavailable. Check the account in Settings.':'')} retry={remote.retry}/>
  {remote.loading&&!remote.value&&<small role="status">Checking connected calendars…</small>}
- <div className="calendar-paper">{view==='month'?<Month {...controls}/>:<TimeGrid {...controls}/>}</div>
+ <div key={view+":"+days[0]} className="calendar-paper calendar-period-enter">{view==='month'?<Month {...controls}/>:<TimeGrid {...controls}/>}</div>
  {dialog?.remote&&<GoogleEvent item={dialog} close={()=>open(null)}/>}
  {dialog&&!dialog.remote&&<Appointment item={dialog} rooms={data.rooms} close={()=>open(null)} onSave={item=>{const date=dateKey(item.starts_at,practice.zone);if(!days.includes(date))change(date)}}/>}
  {move&&<Dialog title="Move appointment?" onClose={()=>setMove(null)} focusField={false}>
  <div className="stack"><p><strong>{move.item.name}</strong></p>
- <div className="booking-when"><Clock3 size={20}/>{formatDate(move.day,{weekday:'short',month:'short'})} · {ampm(move.time)} · {move.item.duration} min</div>
+ <div className="booking-when"><Clock3 size={20}/>{formatDate(move.day,{weekday:'short',month:'short'})}, {ampm(move.time)}, {move.item.duration} min</div>
  <Warning error={act.error}/><div className="form-end"><button className="button secondary" onClick={()=>setMove(null)}>Cancel</button><button className="button primary" disabled={act.busy} onClick={relocate}>Move appointment</button></div></div></Dialog>}
  </>
 }

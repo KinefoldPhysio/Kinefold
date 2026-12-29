@@ -1,0 +1,6 @@
+.PhoneInput{display:grid;grid-template-columns:minmax(128px,38%) minmax(0,1fr);gap:8px;align-items:center;width:100%}
+.PhoneInputCountry{min-width:0}
+.PhoneInputInput{width:100%;min-width:0;min-height:44px;padding:9px 11px;border:1px solid var(--pm-rule,#d8e0e2);border-radius:9px;background:var(--pm-paper,#fff);color:var(--pm-ink,#182e31);font:inherit}
+.PhoneInputInput:focus-visible{outline:3px solid var(--pm-brand,#176957);outline-offset:2px}
+.PhoneInput .select-trigger{min-height:44px;max-width:100%;font-size:14px;padding-inline:9px}
+@media(max-width:420px){.PhoneInput{grid-template-columns:minmax(112px,40%) minmax(0,1fr);gap:6px}.PhoneInputInput{padding-inline:8px}}

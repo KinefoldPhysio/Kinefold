@@ -295,7 +295,7 @@ export function IntakeSettings({ onDirty,template,afterPublish }) {
       <button type="button" className="button primary" disabled={busy||!name.trim()||!tabs.some(t=>t.questions.some(q=>!q.disabled))} onClick={publish}>Publish to clinic</button>
       </div></div>
       <div className="actions revision-info">
-      <span>{published?'Published revision '+published:'Unpublished'}{published&&published!==revision?' · Changes in draft':''}</span>
+      <span>{published?'Published revision '+published:'Unpublished'}{published&&published!==revision?', Changes in draft':''}</span>
       <label className="tick"><input type="checkbox" disabled={busy||template.preferred} checked={preferred||template.preferred} onChange={e=>setPreferred(e.target.checked)}/>Default for new patients</label>
       </div>
       {busy &&
@@ -593,7 +593,7 @@ export function IntakeSettings({ onDirty,template,afterPublish }) {
           <section className="intake-import-preview" aria-label="Import preview">
             <h4>{previewSource === 'ai' ? 'Review generated tabs' : 'Import preview'}</h4>
             <p>
-              {preview.length} tabs · {preview.reduce((n, tab) => n + tab.questions.length, 0)}{' '}
+              {preview.length} tabs, {preview.reduce((n, tab) => n + tab.questions.length, 0)}{' '}
               questions
             </p>
             <ul>
@@ -601,7 +601,7 @@ export function IntakeSettings({ onDirty,template,afterPublish }) {
                 <li key={tab.id}>
                   <details>
                     <summary>
-                      {tab.title} · {tab.questions.length} questions
+                      {tab.title}, {tab.questions.length} questions
                       <ChevronDown className="disclosure-chevron" size={16} aria-hidden="true" />
                     </summary>
                     <ul>
@@ -920,7 +920,7 @@ function IntakeSummary({ draft, update }) {
   const intake = draft.intake
   const lines = [['Diagnosis',draft.condition],['Symptoms',draft.symptoms],['Goal',draft.goals],
     ...intake.tabs.flatMap(t=>t.questions.filter(q=>[false,true,0].includes(intake.answers[q.id])||intake.answers[q.id]).map(q=>[q.label,answerText(intake.answers[q.id])]))]
-    .filter(([,v])=>v&&String(v).trim()!=='-').map(([k,v])=>k+' — '+String(v).replace(/\s+/g,' ').trim()).filter(v=>v.length<=160).slice(0,3)
+    .filter(([,v])=>v&&String(v).trim()!=='-').map(([k,v])=>k+', '+String(v).replace(/\s+/g,' ').trim()).filter(v=>v.length<=160).slice(0,3)
   const text=lines.join('\n')
   return <section className="intake-summary-editor">
     <Field label="Summary for patient profile">

@@ -59,7 +59,7 @@ export async function recordView({db,rights,query}){
     from visits where status='complete' group by patient_id) v on v.patient_id=p.id`:'')+
    (balances?` left join (select patient_id,sum(amount_cents-coalesce(collected_cents,0)) as pending_cents
     from charges where payment_received is not true and amount_cents>0 group by patient_id) b on b.patient_id=p.id`:'')+order)
- const sessions=view==='visits'?await db.rows(`select id,patient_id,practitioner,status,session_date,pain_score from visits
+ const sessions=view==='visits'?await db.rows(`select id,patient_id,practitioner,status,session_date,pain_score,follow_up from visits
  order by session_date desc,created_at desc,id desc`):[]
  return {patients,sessions}
 }

@@ -56,3 +56,6 @@
 .settings-conflict span{flex:1 1 290px}
 .settings-conflict .button{min-width:145px}
 
+.integration-status{display:grid;gap:6px;border-top:1px solid var(--pm-rule);border-bottom:1px solid var(--pm-rule);padding:12px 0}
+.integration-status p{margin:0;color:var(--pm-dim);font-size:14px;line-height:1.5}
+.integration-status strong{color:var(--pm-ink);font-weight:560}

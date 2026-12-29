@@ -3,7 +3,7 @@
  --pm-radius:14px;--pm-space:clamp(16px,2.1vw,28px);--pm-shadow:0 10px 30px rgb(16 42 50/.09);
 }
 :root[data-theme='dark']{
- --pm-base:#14181b;--pm-paper:#202529;--pm-ink:#f2f4f5;--pm-dim:#bdc7cd;--pm-rule:#394247;--pm-brand:#89dfca;--pm-hover:#2d353b;--pm-danger:#ffabb1;
+ --pm-base:#090b0a;--pm-paper:#171a18;--pm-ink:#f4f7f5;--pm-dim:#b8c1bb;--pm-rule:#333936;--pm-brand:#83d7b9;--pm-hover:#242925;--pm-danger:#ffabb1;
 }
 body{background:var(--pm-base);color:var(--pm-ink)}
 :where(a,button,input,select,textarea):focus-visible{outline:3px solid var(--pm-brand);outline-offset:3px}

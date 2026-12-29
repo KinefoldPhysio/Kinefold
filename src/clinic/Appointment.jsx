@@ -26,7 +26,7 @@ export function Available({form,except,pick}){
  const state=useResource(valid?'/slots?'+params:null,revision)
  const [all,expand]=useState(false)
  return valid?<div className="slot-options">
- <Result state={state} label="Checking availability">{slots=>slots.length?<><small>Available starts · {practice.zone}</small>
+ <Result state={state} label="Checking availability">{slots=>slots.length?<><small>Available starts, {practice.zone}</small>
  <SlideGroup className="actions" value={form.time} variant="ring">{slots.slice(0,all?slots.length:5).map(t=><button type="button" key={t.time} aria-pressed={t.time===form.time} onClick={()=>pick(t.time)}>{ampm(t.time)}</button>)}
  {slots.length>5&&<button type="button" onClick={()=>expand(!all)}>{all?'Fewer times':'More times'}</button>}</SlideGroup></>:<small>No remaining openings on this day. Try another date.</small>}</Result>
  </div>:null
@@ -74,7 +74,7 @@ function ScheduleForm({item,close,onDone,rooms,people}){
  <Field label="Start time"><input type="time" required {...field('time')}/></Field>
  <Field label="Minutes"><input type="number" required inputMode="numeric" min={5} max={480} {...field('duration',true)}/></Field>
  </div>
- {rooms.length>0&&<Field label="Room"><Select value={form.room_id||''} onChange={e=>update({room_id:e.target.value||null})}><option value="">No room</option>{rooms.map(r=><option key={r.id} value={r.id}>{r.name+(r.external?' · '+r.host:'')}</option>)}</Select></Field>}
+ {rooms.length>0&&<Field label="Room"><Select value={form.room_id||''} onChange={e=>update({room_id:e.target.value||null})}><option value="">No room</option>{rooms.map(r=><option key={r.id} value={r.id}>{r.name+(r.external?', '+r.host:'')}</option>)}</Select></Field>}
  {!blocked&&<Field label="Status"><Select {...field('status')}>{Object.entries(statusLabels).filter(([k])=>k!=='blocked'&&(editing||!['cancelled','no_show'].includes(k))).map(([k,v])=><option key={k} value={k}>{v}</option>)}</Select></Field>}
  </div>
  <Available form={form} except={item.id} pick={time=>update({time})}/>
@@ -94,7 +94,7 @@ function ClinicalBackground({person:contact,data}){
  const {previous,pending}=data
  const lines=[['Assessment',previous?.assessment||person.assessment||person.symptoms],['Treatment',previous?.treatment],['Response',previous?.progress],['Next session',previous?.plan||person.goals]].filter(([,s])=>s)
  return <section className="preparation">
- <div className="actions"><h3>{previous?'Previous visit · '+formatDate(previous.session_date,{month:'short'}):'Clinical background'}</h3>{previous?.pain_score!=null&&<small>Pain {previous.pain_score}/10</small>}</div>
+ <div className="actions"><h3>{previous?'Previous visit, '+formatDate(previous.session_date,{month:'short'}):'Clinical background'}</h3>{previous?.pain_score!=null&&<small>Pain {previous.pain_score}/10</small>}</div>
  {person.condition&&<strong>{person.condition}</strong>}
  <dl>{lines.map(([label,text])=><div key={label}><dt>{label}</dt><dd>{text}</dd></div>)}</dl>
  {!previous&&!person.condition&&!lines.length&&<small>No previous findings recorded.</small>}
@@ -110,7 +110,7 @@ function Preview({item,people,rooms,edit,close,done}){
  const clinician=team.find(m=>m.id===item.practitioner)
  const room=rooms.find(r=>r.id===item.room_id)
  const {day,time,duration}=calendarTime(item,practice.zone)
- const details=[item.service,clinician?.name,room?.name].filter(Boolean).join(' · ')
+ const details=[item.service,clinician?.name,room?.name].filter(Boolean).join(', ')
  const canEdit=!inactive(item)
  const clinical=person&&canRead(person,ctx)
  const state=useResource(clinical?'/appointments/'+item.id+'/prepare':null,ctx.revision)
@@ -124,7 +124,7 @@ function Preview({item,people,rooms,edit,close,done}){
  }
  return <Dialog title={person?.name||item.service} subtitle={details} className="booking" onClose={close} focusField={false}>
  <div className="stack">
- <div className="booking-when"><CalendarDays size={20}/><div className="row-detail"><strong>{formatDate(day,{weekday:'long',month:'short'})}</strong><small>{ampm(time)} – {ampm(timeOf(item.ends_at,practice.zone))} · {duration} min</small></div><Status status={item.status}/></div>
+ <div className="booking-when"><CalendarDays size={20}/><div className="row-detail"><strong>{formatDate(day,{weekday:'long',month:'short'})}</strong><small>{ampm(time)} – {ampm(timeOf(item.ends_at,practice.zone))}, {duration} min</small></div><Status status={item.status}/></div>
  {person&&<div className="actions">{person.phone&&<a className="button secondary" href={'tel:'+person.phone.replace(/[^+\d]/g,'')}><Phone size={16}/>{person.phone}</a>}<a className="button secondary" href={'#/patients/'+person.id}>Open patient<ArrowUpRight size={16}/></a><a className="button secondary" href={'#/messages/'+person.id}>Messages</a></div>}
  {clinical&&<Result state={state} label="Checking the last visit">{data=>changed?<Warning error="The appointment has changed. Reopen it to see current details."/>:<ClinicalBackground person={person} data={data}/>}</Result>}
  {document&&state.value&&!changed&&<a href={'#'+recordLink(visit,item)} className="button primary">{visit?.status==='complete'?'View visit note':visit?'Continue note':item.status==='completed'?'Complete missing note':'Start visit'}</a>}

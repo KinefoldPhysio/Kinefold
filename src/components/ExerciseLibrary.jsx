@@ -13,9 +13,9 @@ import {
 import { Dialog } from './UI'
 import Select from './Select'
 import { library, lookupExercises, regions, focusGroups } from '../lib/movements'
-import MovementDemo from './MovementDemo'
 import ExerciseVideo from './ExerciseVideo'
 import { videoFor } from '../lib/library-videos'
+import DisclosurePanel from './DisclosurePanel'
 
 const sections = regions.map((region) => ({
   region,
@@ -211,9 +211,9 @@ export function Browser({ chooseEntry = null, close, selection = null }) {
                               <ChevronDown size={17} />
                             </button>
                           )}
-                          <div id={'focus-' + index} className="exercise-options" hidden={!open}>
-                            {open && entries.map(renderEntry)}
-                          </div>
+                          <DisclosurePanel id={'focus-' + index} open={open} className="exercise-options">
+                            {entries.map(renderEntry)}
+                          </DisclosurePanel>
                         </div>
                       )
                     })}
@@ -235,15 +235,21 @@ export function Browser({ chooseEntry = null, close, selection = null }) {
       {item && (
         <>
           <div className="library-preview" key={item.name}>
-            <button className="demo-toggle" ref={back} type="button" onClick={() => show(null)}>
+            <button
+              className="demo-toggle"
+              ref={back}
+              type="button"
+              style={{ color: 'var(--pm-ink)', backgroundColor: 'var(--pm-paper)' }}
+              onClick={() => show(null)}
+            >
               <ArrowLeft size={16} />
               Back to results
             </button>
             <small>
-              {item.area} · {item.focus}
+              {item.area}, {item.focus}
             </small>
             <h3>{item.name}</h3>
-            <MovementDemo movement={item} />
+            <p className="library-cue">{item.cue}</p>
             <ExerciseVideo reference={item.id} video={videoFor(item.id)?.id} />
             {chooseEntry && <p>Review the demo before including it in a patient’s plan.</p>}
           </div>

@@ -13,6 +13,7 @@ import {PageTitle,Warning} from './Common'
 import ExercisePlan from './ExercisePlan'
 import ProgramEditor from './ProgramEditor'
 import PaymentFields from './PaymentFields'
+import DatePicker from '../components/DatePicker'
 import './visits.css'
 
 function QuickFill({draft,previous,patient,apply,close}){
@@ -30,7 +31,7 @@ function Context({patient,previous}){
  const answers=patient.intake?.tabs?.map(t=>[t.title,t.questions.filter(q=>patient.intake.answers[q.id]!=null&&patient.intake.answers[q.id]!=='')]).filter(([,q])=>q.length)
  return <aside className="sheet context-panel stack" aria-label="Visit history">
  {previous&&<details className="previous-care" open={window.matchMedia('(min-width:1121px)').matches}>
- <summary>Last visit · {dayLabel(previous.session_date)}{previous.pain_score!=null?' · Pain '+previous.pain_score+'/10':''}<ChevronDown size={16}/></summary>
+ <summary>Last visit, {dayLabel(previous.session_date)}{previous.pain_score!=null?', Pain '+previous.pain_score+'/10':''}<ChevronDown size={16}/></summary>
  <dl className="record-fields">
  {[['Response',previous.progress],['Assessment',previous.assessment],['Treatment',previous.treatment],['Notes',previous.notes]].map(([label,v])=>v&&<div key={label}><dt>{label}</dt><dd>{v}</dd></div>)}
  </dl>
@@ -100,7 +101,7 @@ export default function VisitEditor({patient,record,appointment,sessions}){
  }
  return <div className="stack visit-entry">
  <a className="back-action" href={'#'+back}><ArrowLeft size={17}/>{record?'Visit details':'Patient record'}</a>
- <PageTitle description={[patient.name,patient.condition].filter(Boolean).join(' · ')} actions={canCopy&&<button className="button secondary" type="button" onClick={()=>open(true)}><ClipboardCopy size={17}/>Quick Fill</button>}>{record?(record.status==='draft'?'Continue note':'Edit visit'):'Record visit'}</PageTitle>
+ <PageTitle description={[patient.name,patient.condition].filter(Boolean).join(', ')} actions={canCopy&&<button className="button secondary" type="button" onClick={()=>open(true)}><ClipboardCopy size={17}/>Quick Fill</button>}>{record?(record.status==='draft'?'Continue note':'Edit visit'):'Record visit'}</PageTitle>
  {previous?.plan&&<div className="reminder"><strong>Next session reminder</strong><p>{previous.plan}</p></div>}
  <div className="visit-spread">
  <Context patient={patient} previous={previous}/>
@@ -130,7 +131,7 @@ export default function VisitEditor({patient,record,appointment,sessions}){
  <section className="sheet stack">
  <h2>Next steps</h2>
  {input('plan',3)}
- <Field label="Follow-up date" hint="If there’s no next appointment, this date will flag the patient in My Day."><input type="date" min={form.session_date} {...field('follow_up')}/></Field>
+ <Field label="Follow-up date" hint="If there is no next appointment, this date flags the patient in My Day."><DatePicker min={form.session_date} {...field('follow_up')}/></Field>
  </section>
  {member.job!=='junior'&&<section className="sheet stack"><h2>Payment</h2>
  {billed?<p className="hint">Payment already recorded. <a className="text-link" href={'#/payments/patient/'+patient.id}>Review in Payments</a></p>:

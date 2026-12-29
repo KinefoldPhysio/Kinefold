@@ -128,6 +128,6 @@ export function lookupExercises(query = '', area = '') {
   )
 }
 export function movementFor(line) {
-  const title = line.split(' · ')[0]
+  const title = line.split(/ \u00b7 |, /)[0]
   return movements.find((m) => m.name === title)
 }

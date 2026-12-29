@@ -467,6 +467,7 @@
   letter-spacing: -0.4px;
   margin: 6px 0 14px;
 }
+.library-preview .library-cue{margin:4px 0 8px;color:var(--pm-dim);font-size:14px;line-height:1.5}
 
 .library-preview p {
   margin-top: 16px;
@@ -602,6 +603,7 @@
   margin: 0 0 12px 4px;
   padding-left: 14px;
 }
+.disclosure-panel[data-open='false'] .exercise-options{border-left-color:transparent;margin-bottom:0;padding-left:14px}
 .exercise-options .library-row {
   padding: 9px 0;
   min-height: 48px;
@@ -622,7 +624,7 @@
 .library-dialog .library-preview .demo-toggle {
   position: sticky;
   top: 0;
-  background: #fff;
+  background: var(--pm-paper, #fff);
   width: 100%;
   justify-content: flex-start;
 }
@@ -651,9 +653,6 @@
   }
   .exercise-toggle svg {
     transition: transform 0.2s ease;
-  }
-  .exercise-options:not([hidden]) {
-    animation: loading-enter 0.18s ease-out;
   }
 }
 

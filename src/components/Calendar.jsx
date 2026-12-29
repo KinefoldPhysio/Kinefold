@@ -217,7 +217,7 @@ export default function Calendar({
             {connection ? 'Google Calendar' : 'Google Calendar not connected'}
             <small>
               {connection
-                ? 'Read-only · Changes stay in Google Calendar'
+                ? 'Read-only, Changes stay in Google Calendar'
                 : 'Your patient notes always stay here'}
             </small>
           </span>
@@ -273,7 +273,7 @@ export default function Calendar({
                       {patients.find((item) => item.id === session.patient_id)?.name || 'Patient'}
                     </strong>
                     <small>
-                      {formatDate(session.session_date, { month: 'short' })} · Session notes
+                      {formatDate(session.session_date, { month: 'short' })}, Session notes
                     </small>
                   </span>
                   <ChevronRight size={14} />

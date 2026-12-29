@@ -12,7 +12,7 @@ export function videoCode(link){
 }
 export const watchLink=id=>id&&validId.test(id)?'https://www.youtube.com/watch?v='+id:''
 export function dose({sets,reps,seconds,frequency,resistance}){
- return [sets+' '+(sets===1?'set':'sets'),reps?reps+(reps===1?' rep':' reps'):'',seconds?seconds+' sec'+(reps?' per rep':''):'',frequency,resistance].filter(Boolean).join(' · ')
+ return [sets+' '+(sets===1?'set':'sets'),reps?reps+(reps===1?' rep':' reps'):'',seconds?seconds+' sec'+(reps?' per rep':''):'',frequency,resistance].filter(Boolean).join(', ')
 }
 export function drafted(entry){
  return {reference:entry?.reference??entry?.id??null,name:entry?.name||'',sets:entry?.sets||'',reps:entry?.reps||'',

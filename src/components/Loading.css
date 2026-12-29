@@ -13,23 +13,69 @@
   gap: 20px;
   background: var(--page, #f7f9fa);
 }
-
-.boot-wait::after {
-  content: '';
+.boot-lockup,.load-lockup {
+  display:grid;
+  justify-items:center;
+  gap:12px;
+  color:var(--ink,#182e31);
+}
+.boot-name {
+  font-size:20px;
+  line-height:1.2;
+  font-weight:600;
+  letter-spacing:-.035em;
+}
+.brand-loader {
+  display:block;
+  position:relative;
+  width:52px;
+  height:3px;
+  overflow:hidden;
+  border-radius:4px;
+  background:color-mix(in srgb,var(--ink,#182e31) 12%,transparent);
+}
+.brand-loader i {
+  position:absolute;
+  inset:0 auto 0 0;
+  width:40%;
+  border-radius:inherit;
+  background:var(--accent,#176957);
 }
 .load-status {
-  display: flex;
-  align-items: center;
+  display: grid;
+  align-content:center;
+  justify-items:center;
+  gap:12px;
   justify-content: center;
-  gap: 11px;
-  min-height: clamp(160px, 36dvh, 360px);
+  min-height: clamp(148px, 25dvh, 240px);
   width: 100%;
-  color: #55636d;
+  color: var(--muted,#55636d);
   font-size: 14px;
   font-weight: 500;
 }
 .load-status.compact {
-  min-height: 110px;
+  min-height: 112px;
+  grid-template-columns:auto auto;
+  justify-content:center;
+  gap:10px;
+}
+.load-status.compact .load-lockup img {width:22px;height:22px}
+.load-status.compact .brand-loader {width:28px;height:2px}
+.load-status.compact .load-lockup {gap:6px}
+.load-label {line-height:1.4}
+.load-lockup img {display:block}
+.boot-lockup .brand-loader {width:64px;height:3px}
+:root[data-theme='dark'] .brand-loader {background:rgb(255 255 255 / 14%)}
+.boot-lockup img,.load-lockup img {object-fit:contain}
+.boot-lockup img {width:56px;height:56px}
+.load-lockup img {width:40px;height:40px}
+@media (prefers-reduced-motion:no-preference) {
+  .brand-loader i {animation:brand-progress 1.25s cubic-bezier(.45,0,.55,1) infinite alternate}
+  .boot-lockup,.load-lockup,.load-label {animation:load-show 180ms ease-out both}
+}
+@keyframes brand-progress {
+  from {transform:translateX(-105%)}
+  to {transform:translateX(250%)}
 }
 .loading-value {
   color: #64716a;
@@ -52,7 +98,6 @@
   content: '';
 }
 .load-ring,
-.boot-wait::after,
 .refresh-indicator::before {
   width: 18px;
   height: 18px;
@@ -68,13 +113,8 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .load-ring,
-  .boot-wait::after,
   .refresh-indicator::before {
     animation: load-turn 800ms linear infinite;
-  }
-  .load-status,
-  .boot-wait::after {
-    animation: load-show 140ms ease 160ms backwards;
   }
   .refresh-indicator {
     animation: load-show 140ms ease 450ms backwards;

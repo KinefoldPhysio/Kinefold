@@ -12,8 +12,8 @@ import {PageTitle,Choice,Result,Warning,Row} from './Common'
 import PatientPicker from './PatientPicker'
 import {usePractice,useAction,useGuard,useResource,go} from './context'
 import './inbox.css'
-const when=(date,z)=>formatDate(dateKey(date,z),{month:'short'})+' · '+ampm(timeOf(date,z))
-const label=s=>formatDate(s.day,{weekday:'short',month:'short'})+' · '+ampm(s.time)
+const when=(date,z)=>formatDate(dateKey(date,z),{month:'short'})+', '+ampm(timeOf(date,z))
+const label=s=>formatDate(s.day,{weekday:'short',month:'short'})+', '+ampm(s.time)
 const requestLabel=k=>k==='reschedule'?'Reschedule':'Cancellation'
 const same=(a,b)=>a&&b&&a.day===b.day&&a.time===b.time
 const status={queued:'Queued',received:'Received',recorded:'Recorded',sending:'Sending',sent:'Submitted',delivered:'Delivered',read:'Read',failed:'Failed',uncertain:'Delivery unknown',suppressed:'Not sent'}
@@ -54,15 +54,15 @@ function Pending({request:r,item,canDecide}){
  return <section className="review-change stack">
  <div className="thread-title">
  <div className="row-detail"><strong>{move?'Reschedule request':'Cancellation request'}</strong>
- <small>{r.channel==='call'?'By phone':'WhatsApp'} · {when(r.created_at,practice.zone)}</small></div>
+ <small>{r.channel==='call'?'By phone':'WhatsApp'}, {when(r.created_at,practice.zone)}</small></div>
  {move?<CalendarClock size={20}/>:<CalendarX2 size={20}/>}
  </div>
- <div><small>Current appointment</small><p>{when(r.previous_start,practice.zone)}{item?' · '+duration(item)+' min':''}</p></div>
+ <div><small>Current appointment</small><p>{when(r.previous_start,practice.zone)}{item?', '+duration(item)+' min':''}</p></div>
  {!canDecide?<p className="hint">Reception or the appointment’s practitioner can review this request.</p>:
  <>
  {move&&<>
  {r.selected&&<p><small>Patient preference</small><br/>{label(r.selected)}</p>}
- {!!r.options.length&&<div className="time-offers"><small>Suggested alternatives · {practice.zone}</small>
+ {!!r.options.length&&<div className="time-offers"><small>Suggested alternatives, {practice.zone}</small>
  <SlideGroup className="actions" value={chosen} variant="ring">{r.options.map(s=><button type="button" aria-pressed={!!same(chosen,s)} key={s.day+s.time} onClick={()=>pick(s)}>{label(s)}</button>)}</SlideGroup></div>}
  {item&&<details className="thread-other" open={r.options.length===0||undefined}>
  <summary>Check another time <ChevronDown size={16}/></summary>
@@ -70,7 +70,7 @@ function Pending({request:r,item,canDecide}){
  <Field label="Preferred date"><input type="date" value={day} min={dateKey(now,practice.zone)} onChange={e=>{setDay(e.target.value);pick(null)}}/></Field>
  <Available form={{...item,duration:duration(item),day,time:chosen?.time}} except={item.id} pick={time=>pick({time,day})}/>
  </div></details>}
- {chosen&&<strong>New time · {label(chosen)}</strong>}
+ {chosen&&<strong>New time, {label(chosen)}</strong>}
  {chosen&&agree&&<label className="tick"><input type="checkbox" checked={agreed} onChange={e=>check(e.target.checked)}/>The patient agreed to this time.</label>}
  </>}
  <Warning error={action.error}/>
@@ -124,9 +124,9 @@ function Thread({person:p,data}){
  {messages.map(m=>{
  const author=m.direction==='in'?p.name:m.actor?team.find(t=>t.id===m.actor)?.name||'Staff':'Assistant'
  return <div key={m.id} className={'thread-event event-'+m.direction}>
- <small>{author} · {when(m.created_at,practice.zone)}</small>
+ <small>{author}, {when(m.created_at,practice.zone)}</small>
  <p dir="auto">{m.content||m.body}</p>
- <small className={attention(m.state)?'delivery-problem':''}>{m.content?m.body+' · ':''}{status[m.state]}</small>
+ <small className={attention(m.state)?'delivery-problem':''}>{m.content?m.body+', ':''}{status[m.state]}</small>
  </div>})}
  </div>}
  </section>
@@ -136,7 +136,7 @@ function Thread({person:p,data}){
  </form>:<p className="hint">{!connected?'WhatsApp delivery is off. Calls and scheduling requests still work.':!eligible?'Check consent and a unique international phone number on the patient record.':'A patient message within the last 24 hours is needed to send a reply.'}</p>}
  {requests.some(r=>r.state!=='pending')&&<details className="thread-other">
  <summary>Past requests <ChevronDown size={16}/></summary>
- {requests.filter(r=>r.state!=='pending').map(r=><Row key={r.id} title={requestLabel(r.kind)+' · '+r.state} sub={when(r.previous_start,practice.zone)+(r.selected?' → '+label(r.selected):'')}/>)}
+ {requests.filter(r=>r.state!=='pending').map(r=><Row key={r.id} title={requestLabel(r.kind)+', '+r.state} sub={when(r.previous_start,practice.zone)+(r.selected?' → '+label(r.selected):'')}/>)}
  </details>}
  {call&&<RequestCall item={call} close={()=>open(null)}/>}
  </div>
@@ -147,8 +147,8 @@ function List({box,patients,pid}){
  const [filter,change]=useState('all')
  const byId=new Map(patients.map(p=>[p.id,p]))
  const rows=new Map()
- for(const r of box.pending)rows.set(r.patient_id,{title:requestLabel(r.kind)+' · '+when(r.previous_start,practice.zone),action:true})
- for(const f of box.failures)if(!rows.has(f.patient_id))rows.set(f.patient_id,{title:status[f.state]+' · Check delivery',action:true})
+ for(const r of box.pending)rows.set(r.patient_id,{title:requestLabel(r.kind)+', '+when(r.previous_start,practice.zone),action:true})
+ for(const f of box.failures)if(!rows.has(f.patient_id))rows.set(f.patient_id,{title:status[f.state]+', Check delivery',action:true})
  for(const t of box.threads)if(!rows.has(t.patient_id))rows.set(t.patient_id,{title:t.needs_reply?'Staff follow-up needed':t.takeover?'Staff handling':t.body||'Appointment contact',action:t.needs_reply})
  const threadsFor=filter=>Array.from(rows).filter(([id,t])=>byId.has(id)&&(filter==='all'||t.action))
  return <div className="sheet stack inbox-list">
@@ -172,7 +172,7 @@ export default function Inbox(){
  return <Result state={box} label="Checking the inbox">{data=><Result state={records} label="Checking patient access">{({patients})=>{
   const person=patients.find(p=>p.id===pid)
   return <div className={'stack inbox-page'+(pid?' thread-open':'')}>
-  <PageTitle description={data.connected?'WhatsApp connected · '+(data.automated&&practice.reminders?'Reminders '+practice.reminder_hours+'h before visits':'Scheduled reminders off'):'Phone follow-up and appointment changes · WhatsApp off'}
+  <PageTitle description={data.connected?'WhatsApp connected, '+(data.automated&&practice.reminders?'Reminders '+practice.reminder_hours+'h before visits':'Scheduled reminders off'):'Phone follow-up and appointment changes, WhatsApp off'}
     actions={rights.admin&&<a className="button secondary" href="#/settings"><ShieldCheck size={17}/>Settings</a>}>Messages</PageTitle>
   <div className="inbox-split">
   <List box={data} patients={patients} pid={pid}/>

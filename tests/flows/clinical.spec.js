@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test'
-import {start,nav,snapshot} from './common.js'
+import {start,nav,snapshot,call} from './common.js'
 test('publish a template, create a patient, preserve false and zero, add individual observations and review history',async({page},info)=>{
  await start(page)
  await nav(page,'assessments')
@@ -17,7 +17,13 @@ test('publish a template, create a patient, preserve false and zero, add individ
  await page.getByRole('link',{name:'New patient'}).click()
  await page.getByLabel('Full name *',{exact:true}).fill('Sample Patient')
  await page.getByLabel('Diagnosis',{exact:true}).fill('Test finding')
- await page.getByLabel('Phone number').fill('+12025550123')
+ await page.getByRole('combobox',{name:'Country code'}).click()
+ await page.getByRole('option',{name:/United States/}).click()
+ const phone=page.getByLabel('Phone number')
+ await phone.click()
+ await phone.press('End')
+ await phone.pressSequentially('2025550123')
+ expect((await phone.inputValue()).replace(/\D/g,'')).toBe('12025550123')
  await page.getByRole('combobox',{name:/night/}).click()
  await page.getByRole('option',{name:'No',exact:true}).click()
  await page.getByLabel(/Reported pain score/).fill('0')
@@ -28,6 +34,8 @@ test('publish a template, create a patient, preserve false and zero, add individ
  await snapshot(page,info,'assessment')
  await page.getByRole('button',{name:'Save patient'}).click()
  await expect(page.getByRole('heading',{name:'Sample Patient'})).toBeVisible()
+ const saved=(await call(page,'records')).patients.find(item=>item.name==='Sample Patient')
+ expect(saved.phone).toBe('+12025550123')
  await page.reload()
  await expect(page.getByText('Test finding',{exact:true}).first()).toBeVisible()
  await page.getByText('View assessment answers',{exact:false}).first().click()

@@ -18,7 +18,7 @@ test('catalog has a movement, body area, cue and illustration for every exercise
    assert.ok(regions.includes(e.area),e.area)
    assert.equal(parseExercise({...drafted(e),sets:'2',seconds:'12',frequency:'A'}).seconds,12)
  }
- assert.match(dose(exercise),/1 set · 4 reps/)
+ assert.match(dose(exercise),/1 set, 4 reps/)
  for(const input of ['http://youtu.be/abc1234-def','https://youtube.com.example.test/watch?v=abc1234-def','https://youtu.be/short','https://youtube.com/watch?v=abc1234%20def','https://user@example.test','https://www.youtube.com/watch'])assert.equal(videoCode(input),null)
  assert.equal(videoCode('https://youtu.be/abc1234-def?si=x'),'abc1234-def')
  assert.equal(videoCode('https://www.youtube.com/watch?v=abc1234-def&t=2'),'abc1234-def')

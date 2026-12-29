@@ -1,7 +1,13 @@
+import './Loading.css'
+
 export function BootScreen() {
   return (
     <div role="status" aria-label="Opening Kinefold" className="boot-wait">
-      <img src="/app-icon.svg" alt="" width="48" height="48" />
+      <div className="boot-lockup">
+        <img src="/app-icon.svg" alt="" width="56" height="56" />
+        <span className="boot-name">Kinefold</span>
+        <span className="brand-loader" aria-hidden="true"><i /></span>
+      </div>
     </div>
   )
 }
@@ -21,8 +27,11 @@ export default function Loading({ compact = false, label = 'Loading' }) {
       role="status"
       aria-label={label}
     >
-      <span aria-hidden="true" className="load-ring" />
-      {label}
+      <span className="load-lockup" aria-hidden="true">
+        <img src="/app-icon.svg" alt="" width="40" height="40" />
+        <span className="brand-loader"><i /></span>
+      </span>
+      <span className="load-label">{label}</span>
     </div>
   )
 }

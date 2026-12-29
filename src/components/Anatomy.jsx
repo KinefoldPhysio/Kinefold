@@ -438,16 +438,15 @@ export default function Anatomy({
             <a href="https://github.com/Charleeh/ecorche" target="_blank" rel="noreferrer">
               Écorché
             </a>
-            , based on BodyParts3D © The Database Center for Life Science (CC BY 4.0) and Z-Anatomy
-            by Gauthier Kervyn (CC BY-SA 4.0).{' '}
+            . The simplified geometry draws on BodyParts3D © The Database Center for Life Science (CC BY 4.0) and Z-Anatomy by Gauthier Kervyn (CC BY-SA 4.0).{' '}
             <a
               href="https://creativecommons.org/licenses/by-sa/4.0/"
               target="_blank"
               rel="noreferrer"
             >
-              Model license · CC BY-SA 4.0
+              Model license, CC BY-SA 4.0
             </a>{' '}
-            ·{' '}
+            {' '}
             <a
               href="https://github.com/Charleeh/ecorche/tree/320805e06aee51e2e6f6b22533eb2a59d43f2d4d/model"
               target="_blank"
@@ -632,7 +631,7 @@ export default function Anatomy({
             )}
             {review && (
               <div className="atlas-date">
-                {dayLabel(current.session_date)} · Visit {visit + 1} of {visits.length} with 3D
+                {dayLabel(current.session_date)}, Visit {visit + 1} of {visits.length} with 3D
                 findings
               </div>
             )}
@@ -673,12 +672,12 @@ export default function Anatomy({
                         marked.atlas.radius ? 'Circled area' : null,
                       ]
                         .filter(Boolean)
-                        .join(' · ')
+                        .join(', ')
                     : picker && focus && !selection
                       ? 'No matching exercises. Try a nearby muscle or joint.'
                       : focus
-                        ? layerFor(focus.id) + (radius ? ' · Circled area' : ' · Reference anatomy')
-                        : (pan ? 'Drag to pan' : 'Drag to rotate') + ' · Pinch or scroll to zoom'}
+                        ? layerFor(focus.id) + (radius ? ', Circled area' : ', Reference anatomy')
+                        : (pan ? 'Drag to pan' : 'Drag to rotate') + ', Pinch or scroll to zoom'}
                 </span>
               </div>
               {focus && (
@@ -746,7 +745,7 @@ export default function Anatomy({
                         aria-pressed={i === focus?.index}
                       >
                         <b style={{ backgroundColor: painColor(pin) }}>{i + 1}</b>
-                        {pin.region} · {pin.symptom}
+                        {pin.region}, {pin.symptom}
                         {pin.score == null ? '' : ' ' + pin.score + '/10'}
                       </button>
                     ),

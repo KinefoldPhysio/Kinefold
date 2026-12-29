@@ -38,15 +38,15 @@ export function SessionCard({ session, patient, onClick }) {
           Session recorded
           {session.amount_cents != null && (
             <>
-              <span className="meta-divider">·</span>
+              <span className="meta-divider">, </span>
               {usd(session.amount_cents)}
-              <span className="meta-divider">·</span>
+              <span className="meta-divider">, </span>
               {paymentLabel(session)}
             </>
           )}
           {session.pain_score != null && (
             <>
-              <span className="meta-divider">·</span>Pain {session.pain_score}/10
+              <span className="meta-divider">, </span>Pain {session.pain_score}/10
             </>
           )}
         </span>
@@ -268,7 +268,7 @@ export function PatientProfile({
                 <span>
                   {formatDate(s.session_date, { year: 'numeric' })}
                   <small>
-                    {usd(s.amount_cents)} · {paymentLabel(s)}
+                    {usd(s.amount_cents)}, {paymentLabel(s)}
                   </small>
                 </span>
                 <button

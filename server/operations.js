@@ -63,7 +63,7 @@ async function journal(db,s,v){
  if(v.action==='used'&&s.expires_on&&s.expires_on<v.recorded_on)invalid('This lot has expired. Use the discard action to remove it.')
  const m=await db.need('insert into stock_moves(org_id,item_id,expected_version,action,previous,quantity,recorded_on,next_service,notes) values(pm.org(),$1,$2,$3,$4,$5,$6,$7,$8) returning id',
  [s.id,s.version,v.action,s.quantity,quantity,v.recorded_on,v.next_service??null,v.notes||''])
- if(v.cost)await expense(db,{...v.cost,paid_on:v.recorded_on,vendor:s.supplier,movement_id:m.id,title:(service?'Service · ':'')+s.name,category:service?'maintenance':s.kind==='equipment'?'equipment':'supplies'})
+ if(v.cost)await expense(db,{...v.cost,paid_on:v.recorded_on,vendor:s.supplier,movement_id:m.id,title:(service?'Service, ':'')+s.name,category:service?'maintenance':s.kind==='equipment'?'equipment':'supplies'})
  return db.need('select * from stock_items where id=$1',[s.id])
 }
 

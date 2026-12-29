@@ -39,18 +39,18 @@ function DownloadReport({report:r,section,close,scope}){
   close()
   requestAnimationFrame(()=>requestAnimationFrame(()=>window.print()))
  }
- return <Dialog title="Export report" subtitle={reportTitles[section]+' · '+dateRange(r)} onClose={close}>
+ return <Dialog title="Export report" subtitle={reportTitles[section]+', '+dateRange(r)} onClose={close}>
  <div className="stack">
  <p className="hint">The CSV contains daily totals without patient names or notes. Keep exported reports in a secure location.</p>
  <div className="actions">
  <button onClick={exportDaily} className="button primary" disabled={action.busy}><Table2 size={17}/>{native?'Share daily CSV':'Download daily CSV'}</button>
  <button onClick={print} className="button secondary" disabled={action.busy}><Printer size={17}/>{native?'Print daily totals':'Print or save PDF'}</button>
  {native&&<section className="pm-paper paper-report" hidden ref={paper}>
-  <header><span className="paper-brand">Kinefold</span><h1>{practice.name}</h1><p>{scope} · {practice.zone}</p></header>
-  <h2>{reportTitles[section]} · Daily totals</h2><p>{dateRange(r)}{r.partial?' · Period to date':''}</p>
+  <header><span className="paper-brand">Kinefold</span><h1>{practice.name}</h1><p>{scope}, {practice.zone}</p></header>
+  <h2>{reportTitles[section]}, Daily totals</h2><p>{dateRange(r)}{r.partial?', Period to date':''}</p>
   <table><thead><tr>{columns.map(c=><th key={c}>{c}</th>)}</tr></thead>
-  <tbody>{rows.map(row=><tr key={row[0]}>{row.map((cell,i)=><td key={i}>{cell||'—'}</td>)}</tr>)}</tbody></table>
-  <p>— indicates unavailable data.</p>
+  <tbody>{rows.map(row=><tr key={row[0]}>{row.map((cell,i)=><td key={i}>{cell||'Not recorded'}</td>)}</tr>)}</tbody></table>
+  <p>Not recorded means the source data was unavailable.</p>
  </section>}
  </div>
  <Warning error={action.error}/>
@@ -64,11 +64,11 @@ function ReportPanel({report,section,practitioner,change,exporting,close}){
  const scope=current?.name||'All practitioners'
  return <>
  <header className="report-print"><span className="paper-brand">Kinefold</span>
- <h1>{practice.name}</h1><h2>{title} · {scope}</h2>
- <p>{practice.zone} · Prepared {formatDate(report.today,{year:'numeric'})}</p>
+ <h1>{practice.name}</h1><h2>{title}, {scope}</h2>
+ <p>{practice.zone}, Prepared {formatDate(report.today,{year:'numeric'})}</p>
  </header>
  <p className="rep-comparison">
- {practitioner&&rights.desk&&<b className="rep-filter-name">{scope} · </b>} {report.partial?'Period to date':'Selected period'} · {dateRange(report)} <span>compared with {dateRange(report.previous)}</span>
+ {practitioner&&rights.desk&&<b className="rep-filter-name">{scope}, </b>} {report.partial?'Period to date':'Selected period'}, {dateRange(report)} <span>compared with {dateRange(report.previous)}</span>
  </p>
  <View report={report} filter={rights.desk&&!practitioner?change:null}/>
  {exporting&&<DownloadReport section={section} report={report} scope={scope} close={close}/>}

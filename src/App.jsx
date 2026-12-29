@@ -25,7 +25,7 @@ function OfflineStatus(){
    observer.observe(el)
    return ()=>{observer.disconnect();root.style.removeProperty('--pm-network-height')}
  },[])
- return <div className="network-status" ref={banner} role="status"><CloudOff size={17} aria-hidden="true"/>Offline · Reconnect before saving changes</div>
+ return <div className="network-status" ref={banner} role="status"><CloudOff size={17} aria-hidden="true"/>Offline, Reconnect before saving changes</div>
 }
 function Account(){
  const [session,setSession]=useState(undefined)

@@ -1,11 +1,43 @@
 import { useLayoutEffect, useRef } from 'react'
 import './PageMotion.css'
 
+let patientDirectoryScroll = 0
+let restoringPatientDirectory = false
+
 // Inside Suspense so that a slow chunk animates when its page actually appears.
 // Keep the shell and all React state mounted. Only the main content moves.
 export default function PageMotion({ main, route, tabIndex, guided = false }) {
   const previous = useRef(null)
   const listScroll = useRef(0)
+  useLayoutEffect(() => {
+    if ('scrollRestoration' in history) history.scrollRestoration = 'manual'
+  }, [])
+  useLayoutEffect(() => {
+    if (route !== '/patients') return
+    const returningFromPatient = previous.current?.route?.startsWith('/patients/')
+    const capture = () => {
+      if (restoringPatientDirectory) return
+      listScroll.current = patientDirectoryScroll = window.scrollY
+    }
+    const beforePatientNavigation = (event) => {
+      const target = event.target
+      if (target instanceof Element && target.closest('a[href^="#/patients/"]')) {
+        capture()
+        window.removeEventListener('scroll', capture)
+      }
+    }
+    if (returningFromPatient) {
+      restoringPatientDirectory = true
+      listScroll.current = patientDirectoryScroll
+    }
+    else capture()
+    window.addEventListener('scroll', capture, { passive: true })
+    document.addEventListener('click', beforePatientNavigation, true)
+    return () => {
+      window.removeEventListener('scroll', capture)
+      document.removeEventListener('click', beforePatientNavigation, true)
+    }
+  }, [route])
   useLayoutEffect(() => {
     const page = main.current ?? document.querySelector('.app-shell main')
     const from = previous.current
@@ -19,15 +51,25 @@ export default function PageMotion({ main, route, tabIndex, guided = false }) {
       : Math.sign(tabIndex - (from?.tabIndex ?? tabIndex))
     if (from && !guided) {
       const returning = route === '/patients' && sameTab
-      window.scrollTo({ top: returning ? listScroll.current : 0, behavior: 'instant' })
+      window.scrollTo({ top: returning ? patientDirectoryScroll : 0, behavior: 'instant' })
     }
     let animation, observer
     function reveal() {
-      if (page.querySelector(':scope > .load-status')) return
+      if (page.querySelector('.load-status')) return
       observer?.disconnect()
-      if (from && route === '/patients' && sameTab && !guided) {
+      const returningToDirectory = from && route === '/patients' && sameTab && !guided
+      if (from && !guided && !returningToDirectory) page.focus({ preventScroll: true })
+      if (returningToDirectory) {
         // A returning directory can be much taller than the loading state.
-        window.scrollTo({ top: listScroll.current, behavior: 'instant' })
+        window.scrollTo({ top: patientDirectoryScroll, behavior: 'instant' })
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          page.focus({ preventScroll: true })
+          window.scrollTo({ top: patientDirectoryScroll, behavior: 'instant' })
+          requestAnimationFrame(() => {
+            patientDirectoryScroll = window.scrollY
+            restoringPatientDirectory = false
+          })
+        }))
       }
       if (page.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
         const distance = isPhone ? (sameTab ? 12 : 7) : 0
@@ -44,14 +86,13 @@ export default function PageMotion({ main, route, tabIndex, guided = false }) {
     }
     // Wait for the real first screen instead of animating a spinner that
     // might be replaced on the next frame. Never keep a copy of a chart.
-    if (page.querySelector(':scope > .load-status')) {
+    if (page.querySelector('.load-status')) {
       observer = new MutationObserver(reveal)
-      observer.observe(page, { childList: true })
+      observer.observe(page, { childList: true, subtree: true })
     } else reveal()
     return () => {
       observer?.disconnect()
       animation?.cancel()
-      if (route === '/patients') listScroll.current = window.scrollY
     }
   }, [route, tabIndex, main, guided])
   return null

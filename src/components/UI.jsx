@@ -4,7 +4,7 @@ import { initials } from '../lib/dates'
 
 export function Brand({staticMark=false}) {
   const mark=<><img src="/app-icon.svg" width="34" height="34" alt=""/><span>Kinefold</span></>
-  return staticMark?<span className="brand">{mark}</span>:<a className="brand" href="#/day" aria-label="Kinefold · My Day">{mark}</a>
+  return staticMark?<span className="brand">{mark}</span>:<a className="brand" href="#/day" aria-label="Kinefold, My Day">{mark}</a>
 }
 export function IconButton({ label, children, ...props }) {
   return (
@@ -27,7 +27,7 @@ export function Empty({ icon: Icon = FileText, title, children = null, action = 
 }
 export function Avatar({ name, index = 0, large = false }) {
   return (
-    <span className={`avatar tone-${index % 4} ${large ? 'large' : ''}`}>{initials(name)}</span>
+    <span aria-hidden="true" className={`avatar tone-${index % 4} ${large ? 'large' : ''}`}>{initials(name)}</span>
   )
 }
 export function Field({ label, children, wide = false, hint = null, action = null }) {

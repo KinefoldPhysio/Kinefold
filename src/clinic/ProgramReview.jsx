@@ -81,7 +81,7 @@ function Access({visit,patient}){
  </div>}
  <Warning error={action.error}/>
  {days.length>0&&<details className="response-review">
- <summary>Reported activity · {days.length} {days.length===1?'day':'days'} <ChevronDown size={16}/></summary>
+ <summary>Reported activity, {days.length} {days.length===1?'day':'days'} <ChevronDown size={16}/></summary>
  <p className="hint">Recent days with checkmarks on this version. An unmarked exercise does not prove it was missed.</p>
  {days.map(d=><div key={d.day} className="pm-row"><span className="row-detail"><strong>{dayLabel(d.day)}</strong><small>{d.done.map(i=>visit.program.items[i].name).join(', ')}</small></span>{d.done.length} / {visit.program.items.length}</div>)}
  </details>}

@@ -28,7 +28,7 @@ test('keyboard and screen reader checks across clinical, reception and managemen
  await page.goto('/')
  await expect(page.getByRole('heading',{name:'Welcome to Kinefold'})).toBeVisible()
  await check('choose access')
- await page.getByRole('button',{name:'Clinic',exact:true}).click()
+ await page.getByRole('button',{name:/^Clinic/}).click()
  await expect(page.getByRole('heading',{name:'Welcome back'})).toBeVisible()
  await check('sign in')
  await start(page)

@@ -29,7 +29,7 @@ function Budget({budget,month,spent,close}){
  }
  return <Dialog title="Marketing budget" subtitle={monthTitle(month)} onClose={close}>
  <form className="stack" onSubmit={save}>
- <Field label="Monthly limit (USD)" hint={'Marketing expenses so far · '+usd(spent)}><input inputMode="decimal" maxLength={10} required value={amount} onChange={e=>set(e.target.value)} placeholder="0.00"/></Field>
+ <Field label="Monthly limit (USD)" hint={'Marketing expenses so far, '+usd(spent)}><input inputMode="decimal" maxLength={10} required value={amount} onChange={e=>set(e.target.value)} placeholder="0.00"/></Field>
  <Submit action={action}>Save budget</Submit>
  </form></Dialog>
 }
@@ -63,12 +63,12 @@ function ExpenseEditor({record,close,today,paid}){
  const linked=s?.movement_id||s?.settlement_id
  return <Dialog title={s?recurring?'Edit recurring expense':'Expense details':'Add expense'} onClose={close} focusField={false}>
  {s?.voided||s?.settlement_id?<div className="stack">
- <h3>{s.title} · {usd(s.amount_cents)}</h3>
- <p>{[s.vendor,dayLabel(s.paid_on),methodLabels[s.method],s.notes].filter(Boolean).join(' · ')}</p>
- <p className="hint">{s.voided?'Voided · Excluded from totals':'Recorded through the rental agreement.'}</p>
+ <h3>{s.title}, {usd(s.amount_cents)}</h3>
+ <p>{[s.vendor,dayLabel(s.paid_on),methodLabels[s.method],s.notes].filter(Boolean).join(', ')}</p>
+ <p className="hint">{s.voided?'Voided, Excluded from totals':'Recorded through the rental agreement.'}</p>
  </div>:<form className="stack" onSubmit={save}>
  {!s&&<Choice value={mode} label="Expense type" onChange={change} items={[['paid','Paid expense'],['schedule','Recurring']]}/>}
- {linked?<Row title={s.title} sub={categories[s.category]+' · Linked to inventory'}/>:<>
+ {linked?<Row title={s.title} sub={categories[s.category]+', Linked to inventory'}/>:<>
  <Field label="Description"><input required {...input('title')} maxLength={120} placeholder="e.g. Clinic rent"/></Field>
  <div className="op-fields">
  <Field label="Category"><Select {...input('category')}>{options(categories)}</Select></Field>
@@ -79,7 +79,7 @@ function ExpenseEditor({record,close,today,paid}){
  {recurring?<div className="op-fields">
  <Field label="Expected amount (USD)"><input inputMode="decimal" required maxLength={10} {...input('amount')}/></Field>
  {!s?<><Field label="Repeat"><Select {...input('cadence')}>{options(cadences)}</Select></Field>
- <Field label="First due"><input type="date" required {...input('first_due')}/></Field></>:<p className="hint">{cadences[s.cadence]} · Due {dayLabel(s.next_due)}</p>}
+ <Field label="First due"><input type="date" required {...input('first_due')}/></Field></>:<p className="hint">{cadences[s.cadence]}, Due {dayLabel(s.next_due)}</p>}
  <p className="hint op-wide">You’ll see a reminder on My Day. The expense counts toward spending when you record payment.</p>
  </div>:<>
  <div className="op-fields">
@@ -104,9 +104,9 @@ function Due({rule,today,close,paid}){
   if(result){close();if(type==='pay')paid(form.paid_on)}
  }
  if(edit)return <ExpenseEditor record={s} today={today} close={close} paid={paid}/>
- return <Dialog title={s.title} subtitle={cadences[s.cadence]+' · Due '+dayLabel(s.next_due)} onClose={close} focusField={false}>
+ return <Dialog title={s.title} subtitle={cadences[s.cadence]+', Due '+dayLabel(s.next_due)} onClose={close} focusField={false}>
  <form className="stack" onSubmit={e=>{e.preventDefault();update('pay')}}>
- <div className="op-toolbar"><p>{[categories[s.category],s.vendor].filter(Boolean).join(' · ')}</p><button type="button" className="text-link" onClick={()=>show(true)}>Edit schedule</button></div>
+ <div className="op-toolbar"><p>{[categories[s.category],s.vendor].filter(Boolean).join(', ')}</p><button type="button" className="text-link" onClick={()=>show(true)}>Edit schedule</button></div>
  <div className="op-fields">
  <PaidFields value={form} set={set}/>
  <Field label="Paid on"><input type="date" required max={today} {...input('paid_on')}/></Field>
@@ -123,8 +123,8 @@ function Costs({ledger:{expenses,budget,schedule},month,move,today}){
  const [editor,open]=useState(null)
  const [query,search]=useState('')
  const [filter,choose]=useState('all')
- const current=expenses.filter(s=>!s.voided)
- const spent=current.filter(s=>s.category==='marketing').reduce(add,0)
+ const paidExpenses=expenses.filter(s=>!s.voided)
+ const spent=paidExpenses.filter(s=>s.category==='marketing').reduce(add,0)
  const over=budget&&spent>budget.amount_cents
  const left=budget&&Math.abs(budget.amount_cents-spent)
  const due=schedule.filter(r=>r.next_due<=today)
@@ -134,9 +134,9 @@ function Costs({ledger:{expenses,budget,schedule},month,move,today}){
  const list=expenses.filter(e=>[e.title,e.vendor,categories[e.category]].join(' ').toLowerCase().includes(query.trim().toLowerCase())&&(filter==='all'||filter==='voided'&&e.voided||!e.voided&&filter===e.category))
  const paid=day=>{move(day.slice(0,7)+'-01');go('/expenses')}
  return <div className="stack operations">
- <PageTitle actions={<button className="button primary" onClick={()=>open('new')}><Plus size={17}/>Add expense</button>} description="Spending and upcoming costs · USD">Expenses</PageTitle>
+ <PageTitle actions={<button className="button primary" onClick={()=>open('new')}><Plus size={17}/>Add expense</button>} description="Spending and upcoming costs, USD">Expenses</PageTitle>
  <div className="op-toolbar">
- <Choice label="Expense view" items={[['paid','Expenses'],['due',due.length?'Recurring · '+due.length+' due':'Recurring']]} value={recurring?'due':'paid'} onChange={value=>go('/expenses'+(value==='due'?'/due':''))}/>
+ <Choice label="Expense view" items={[['paid','Expenses'],['due',due.length?'Recurring, '+due.length+' due':'Recurring']]} value={recurring?'due':'paid'} onChange={value=>go('/expenses'+(value==='due'?'/due':''))}/>
  {!recurring&&<div className="op-month">
  <IconButton label="Previous month" onClick={()=>move(shiftMonth(month,-1))}><ChevronLeft size={18}/></IconButton>
  <span>{monthTitle(month)}</span>
@@ -148,10 +148,10 @@ function Costs({ledger:{expenses,budget,schedule},month,move,today}){
  return <>
 
  {recurring?<section className="sheet rows">
- {schedule.length?schedule.map(r=><Row key={r.id} icon={r.next_due<=today?CalendarClock:Repeat2} title={r.title} sub={[cadences[r.cadence],r.vendor,'Due '+dayLabel(r.next_due)].filter(Boolean).join(' · ')} onClick={()=>open({rule:r})}><span className={r.next_due<=today?'op-alert':''}>{usd(r.amount_cents)}</span></Row>):<Empty icon={Repeat2} title="No recurring expenses">Add a recurring expense for rent, utilities or subscriptions. You can confirm the actual cost each time.</Empty>}
+ {schedule.length?schedule.map(r=><Row key={r.id} icon={r.next_due<=today?CalendarClock:Repeat2} title={r.title} sub={[cadences[r.cadence],r.vendor,'Due '+dayLabel(r.next_due)].filter(Boolean).join(', ')} onClick={()=>open({rule:r})}><span className={r.next_due<=today?'op-alert':''}>{usd(r.amount_cents)}</span></Row>):<Empty icon={Repeat2} title="No recurring expenses">Add a recurring expense for rent, utilities or subscriptions. You can confirm the actual cost each time.</Empty>}
  </section>:<>
  <div className="sheet op-cost-summary">
- <span><small>Paid in {monthTitle(month)}</small><strong>{usd(current.reduce(add,0))}</strong><small>{current.length} recorded</small></span>
+ <span><small>Paid in {monthTitle(month)}</small><strong>{usd(paidExpenses.reduce(add,0))}</strong><small>{paidExpenses.length} recorded</small></span>
  <button onClick={()=>open('budget')} className="op-plan">
  <small>Marketing {budget?'budget':''}<Pencil size={13}/></small>
  <strong>{usd(spent)}{budget&&<span> / {usd(budget.amount_cents)}</span>}</strong>
@@ -163,7 +163,7 @@ function Costs({ledger:{expenses,budget,schedule},month,move,today}){
  <div className="op-filter"><Select value={filter} onChange={e=>choose(e.target.value)} aria-label="Filter category"><option value="all">All categories</option>{options(categories)}<option value="voided">Voided</option></Select></div>
  </div>
  <section className="sheet rows">
- {list.length?list.map(e=><Row key={e.id} title={e.title} sub={[formatDate(e.paid_on,{month:'short'}),categories[e.category],e.vendor,methodLabels[e.method],e.rule_id?'Recurring':e.movement_id?'Inventory':''].filter(Boolean).join(' · ')} onClick={()=>open({expense:e})}>
+ {list.length?list.map(e=><Row key={e.id} title={e.title} sub={[formatDate(e.paid_on,{month:'short'}),categories[e.category],e.vendor,methodLabels[e.method],e.rule_id?'Recurring':e.movement_id?'Inventory':''].filter(Boolean).join(', ')} onClick={()=>open({expense:e})}>
  <span className="op-cost">{e.voided&&<small>Voided</small>} {usd(e.amount_cents)}</span></Row>):<Empty icon={ReceiptText} title={expenses.length?'No matches':'No expenses this month'}>{expenses.length?'Try another search or category.':'Record a payment or add the cost of an item in Inventory.'}</Empty>}
  </section>
  </>}

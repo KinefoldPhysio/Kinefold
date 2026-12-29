@@ -1,0 +1,23 @@
+.kin-date{position:relative;width:100%}
+.kin-date-trigger{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:10px 12px;text-align:left;color:var(--pm-ink);background:var(--pm-paper);border:1px solid var(--pm-rule);border-radius:9px;font:inherit}
+.kin-date-trigger span{flex:1}
+.kin-date-trigger svg{color:var(--pm-dim);flex:none}
+.kin-date-trigger[aria-expanded=true]>svg:last-child{transform:rotate(90deg)}
+.kin-date-trigger>svg:last-child{transition:transform 220ms cubic-bezier(.2,.75,.24,1)}
+.kin-date-popover{position:absolute;z-index:40;top:calc(100% + 7px);left:0;width:min(310px,calc(100vw - 32px));padding:12px;background:var(--pm-paper);border:1px solid var(--pm-rule);border-radius:12px;box-shadow:0 16px 40px rgb(18 35 37/.18);animation:date-enter 180ms cubic-bezier(.2,.75,.24,1) both}
+.kin-date-heading{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;text-align:center;gap:4px}
+.kin-date-heading strong{font-size:14px;font-weight:560}
+.kin-date-heading button,.kin-date-grid button,.kin-date-footer button{min-width:36px;min-height:36px;border-radius:8px;background:transparent;color:var(--pm-ink)}
+.kin-date-heading button:hover,.kin-date-grid button:not(:disabled):hover,.kin-date-footer button:hover{background:var(--pm-hover)}
+.kin-date-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:8px}
+.kin-date-grid>[role=gridcell]{display:contents}
+.kin-date-grid>span{height:30px;display:grid;place-items:center;color:var(--pm-dim);font-size:12px}
+.kin-date-grid button{font-variant-numeric:tabular-nums}
+.kin-date-grid button[aria-pressed=true]{background:var(--pm-brand);color:#fff;font-weight:600}
+.kin-date-grid button.today:not([aria-pressed=true]){box-shadow:inset 0 0 0 1px var(--pm-brand)}
+.kin-date-grid button.outside-month{color:var(--pm-dim);opacity:.68}
+.kin-date-grid button:disabled{opacity:.32;cursor:not-allowed}
+.kin-date-footer{display:flex;justify-content:space-between;align-items:center;margin-top:6px;border-top:1px solid var(--pm-rule);padding-top:6px}
+.kin-date-footer button{display:inline-flex;align-items:center;gap:5px;padding-inline:8px;color:var(--pm-brand);font-size:13px}
+@keyframes date-enter{from{opacity:0;translate:0 -3px}to{opacity:1;translate:0 0}}
+@media(prefers-reduced-motion:reduce){.kin-date-popover{animation:none}.kin-date-trigger>svg:last-child{transition:none}}

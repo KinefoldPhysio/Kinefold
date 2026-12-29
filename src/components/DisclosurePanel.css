@@ -1,0 +1,20 @@
+.disclosure-panel {
+  display:grid;
+  grid-template-rows:0fr;
+  opacity:0;
+  overflow:hidden;
+  pointer-events:none;
+  visibility:hidden;
+  transition:grid-template-rows 240ms cubic-bezier(.2,.75,.24,1),opacity 180ms ease,visibility 0s linear 240ms;
+}
+.disclosure-panel[data-open='true'] {
+  grid-template-rows:1fr;
+  opacity:1;
+  pointer-events:auto;
+  visibility:visible;
+  transition:grid-template-rows 240ms cubic-bezier(.2,.75,.24,1),opacity 180ms ease,visibility 0s linear 0s;
+}
+.disclosure-panel-inner {min-height:0;overflow:hidden}
+@media(prefers-reduced-motion:reduce) {
+  .disclosure-panel {transition:none}
+}

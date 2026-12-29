@@ -4,7 +4,7 @@ test('join, practice settings, team invitation, suspension and device theme',asy
  await page.goto('/')
  await expect(page.getByRole('heading',{name:'Welcome to Kinefold'})).toBeVisible()
  await snapshot(page,info,'welcome')
- await page.getByRole('button',{name:'Clinic',exact:true}).click()
+ await page.getByRole('button',{name:/^Clinic/}).click()
  await expect(page.getByRole('heading',{name:'Welcome back'})).toBeVisible()
  await snapshot(page,info,'sign-in')
  await start(page)
