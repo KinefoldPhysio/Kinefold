@@ -19,7 +19,7 @@ html:has(.pm-frame){
  --pm-inset:calc(var(--pm-sticky-top) + var(--guide-height,0px));
  scroll-padding-top:calc(var(--pm-inset) + 14px)
 }
-body:has(.pm-frame,.entry-screen),.pm-frame,.entry-screen,.boot-wait{background:var(--pm-canvas)}
+body:has(.pm-frame,.entry-screen),.pm-frame,.entry-screen{background:var(--pm-canvas)}
 .pm-rail,.pm-top,.pm-frame .pm-dock,.pm-frame .visit-save,.pm-frame .settings-save.changed{
  background:var(--pm-paper);
 }

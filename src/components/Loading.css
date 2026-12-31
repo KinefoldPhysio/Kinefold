@@ -11,9 +11,12 @@
   width: 100%;
 }
 .boot-wait {
-  min-height: 100dvh;
-  background: var(--page, #fff);
+  position: fixed;
+  inset: 0;
+  background: #fff;
 }
+:root[data-theme='dark'] .boot-wait { background: #14181b }
+#root:not(:empty):not(:has(> [data-boot-pending])) + .boot-wait { display: none }
 .load-status { min-height: clamp(148px, 25dvh, 240px) }
 .load-status.compact { min-height: 112px }
 .loading-value { color: #64716a; font-weight: 400 }

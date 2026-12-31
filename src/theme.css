@@ -13,7 +13,7 @@
   --danger: #ffabae;
 }
 :root[data-theme='dark'] .brand img,
-:root[data-theme='dark'] :is(.clinic-name,.handout>header,.boot-wait) img,
+:root[data-theme='dark'] :is(.clinic-name,.handout>header) img,
 :root[data-theme='dark'] .mobile-account img,
 :root[data-theme='dark'] .care-paper img {
   filter: brightness(1.85);

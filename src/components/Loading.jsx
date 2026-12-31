@@ -1,11 +1,8 @@
 import './Loading.css'
 
+// Keep one animated image outside React while successive Suspense boundaries resolve.
 export function BootScreen() {
-  return (
-    <div role="status" aria-label="Opening Kinefold" className="boot-wait">
-      <img src="/kinefold-flow.svg" alt="" width="52" height="52" />
-    </div>
-  )
+  return <span hidden data-boot-pending="" />
 }
 
 export function LoadingValue() {
