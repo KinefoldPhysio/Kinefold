@@ -1,3 +1,4 @@
+import DatePicker from '../components/DatePicker'
 import SlideGroup from '../components/SelectionMotion'
 import {useLayoutEffect,useRef,useState} from 'react'
 import {CalendarDays,ChevronDown,ChevronLeft,ChevronRight,CalendarClock,ArrowUpRight,Phone} from 'lucide-react'
@@ -95,7 +96,7 @@ function ScheduleForm({item,close,onDone,rooms,people}){
  <div className="pm-grid">
  <Field label="Physiotherapist"><Select {...field('practitioner')} required><option value="">Select therapist</option>{who.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</Select></Field>
  <Field label={blocked?'Label':'Service'}><input maxLength={90} required {...field('service')}/></Field>
- <Field label="Date"><input type="date" required min="1900-01-01" max="2199-12-31" {...field('day')}/></Field>
+ <Field label="Date"><DatePicker caption="Date" required min="1900-01-01" max="2199-12-31" {...field('day')}/></Field>
  <div className="paired">
  <Field label="Start time"><input type="time" required {...field('time')}/></Field>
  <Field label="Minutes"><input type="number" required inputMode="numeric" min={5} max={480} {...field('duration',true)}/></Field>

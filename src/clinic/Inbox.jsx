@@ -1,3 +1,4 @@
+import DatePicker from '../components/DatePicker'
 import SlidingPanel from '../components/SlidingPanel'
 import SlideGroup from '../components/SelectionMotion'
 import {useState} from 'react'
@@ -67,7 +68,7 @@ function Pending({request:r,item,canDecide}){
  {item&&<details className="thread-other" open={r.options.length===0||undefined}>
  <summary>Check another time <ChevronDown size={16}/></summary>
  <div className="stack">
- <Field label="Preferred date"><input type="date" value={day} min={dateKey(now,practice.zone)} onChange={e=>{setDay(e.target.value);pick(null)}}/></Field>
+ <Field label="Preferred date"><DatePicker required caption="Preferred date" value={day} min={dateKey(now,practice.zone)} onChange={e=>{setDay(e.target.value);pick(null)}}/></Field>
  <Available form={{...item,duration:duration(item),day,time:chosen?.time}} except={item.id} pick={time=>pick({time,day})}/>
  </div></details>}
  {chosen&&<strong>New time, {label(chosen)}</strong>}

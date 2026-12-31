@@ -1,6 +1,6 @@
 # Local direct-install signing for one Windows user, separate from Play signing.
 [CmdletBinding()]
-param([switch]$CreateKey)
+param([switch]$CreateKey, [switch]$Native, [switch]$QA)
 $ErrorActionPreference = 'Stop'
 $root = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '..')).Path
 $privateDir = Join-Path $root 'private\android-direct'
@@ -14,6 +14,18 @@ $unsigned = Join-Path $root 'android\app\build\outputs\apk\release\app-release-u
 $outDir = Join-Path $root 'artifacts\android'
 $apk = Join-Path $outDir 'Kinefold-release.apk'
 $aligned = Join-Path $outDir 'Kinefold-aligned.apk'
+if ($QA -and !$Native) { throw 'QA signing only applies to the native test client.' }
+if ($Native) {
+    $unsigned = Join-Path $root 'mobile\android\app\build\outputs\apk\release\app-release-unsigned.apk'
+    $label = if ($QA) { 'Kinefold-native-qa' } else { 'Kinefold-native' }
+    $expected = if ($QA) { 'com.kinefold.clinic.qa' } else { 'com.kinefold.clinic' }
+    $apk = Join-Path $outDir ($label + '.apk')
+    $aligned = Join-Path $outDir ($label + '-aligned.apk')
+    $manifest = & (Join-Path $tools 'aapt.exe') dump badging $unsigned
+    if ($LASTEXITCODE -ne 0 -or !($manifest -like "package: name='$expected' *") -or ($manifest -like 'application-debuggable*')) {
+        throw 'Unexpected native application ID or debuggable release. Check the prebuild profile.'
+    }
+}
 foreach ($path in @($keytool, $signer, $zipalign, $unsigned)) {
     if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing $path" }
 }

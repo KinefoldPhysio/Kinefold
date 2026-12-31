@@ -6,6 +6,7 @@ import {Brand,Dialog,Field} from '../components/UI'
 import Select from '../components/Select'
 import Rent from './Rent'
 import Zone from './Zone'
+import PhoneField from '../components/PhoneField'
 import './settings.css'
 import {usePractice,useAction,useResource,useGuard,go} from './context'
 import {PageTitle,Row,Submit,Warning,Result} from './Common'
@@ -175,6 +176,7 @@ export function Settings(){
 
 function PracticeForm({practice,dirty,mark,stale}){
  const action=useAction()
+ const [publicPhone,setPublicPhone]=useState(practice.phone||'')
  const [hours,setHours]=useState(practice.hours||defaultHours)
  const [zone,setZone]=useState(practice.zone)
  const {refresh,revision}=usePractice()
@@ -191,11 +193,12 @@ function PracticeForm({practice,dirty,mark,stale}){
   e.preventDefault()
   if(stale)return
   const f=new FormData(e.currentTarget)
-  const body={revision:practice.revision,...Object.fromEntries(f),...(sender?{whatsapp_sender:sender}:{}),zone,hours,reminder_hours:Number(f.get('reminder_hours')),reminders:f.has('reminders')}
+  const body={revision:practice.revision,...Object.fromEntries(f),phone:publicPhone,...(sender?{whatsapp_sender:sender}:{}),zone,hours,reminder_hours:Number(f.get('reminder_hours')),reminders:f.has('reminders')}
   if(await action.run(()=>updateAdminRecord('/practice',body,refresh),'Settings saved')){mark(false)}
  }
  function reset(){
   selectSender('')
+  setPublicPhone(practice.phone||'')
   setZone(practice.zone)
   setHours(practice.hours||defaultHours)
   mark(false);action.setError('')
@@ -206,7 +209,7 @@ function PracticeForm({practice,dirty,mark,stale}){
  <Field label="Practice name"><input name="name" required maxLength={90} defaultValue={practice.name}/></Field>
  <Zone value={zone} onChange={v=>{mark(true);setZone(v)}}/>
  <Field label="Address"><input name="address" defaultValue={practice.address} maxLength={300}/></Field>
- <Field label="Public phone"><input name="phone" defaultValue={practice.phone} maxLength={50}/></Field>
+ <Field label="Public phone"><PhoneField value={publicPhone} maxLength={50} autoComplete="tel" onChange={event=>{setPublicPhone(event.target.value);mark(true)}}/></Field>
  </div>
  <Field label="Partnership terms" hint="Optional note for administrators only. This does not affect collections or create payouts."><textarea name="partnership" defaultValue={practice.partnership||''} maxLength={1000}/></Field>
  <Field label="Administrative FAQ" hint="Public reply for general inquiries. Keep personal and medical details out."><textarea name="faq" defaultValue={practice.faq} maxLength={1200}/></Field>

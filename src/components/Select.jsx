@@ -16,6 +16,7 @@ export default function Select({
   required = false,
   disabled = false,
   name = undefined,
+  shortLabel = undefined,
 }) {
   const [container, setContainer] = useState(null)
   const attachTrigger = useCallback((node) => {
@@ -52,7 +53,7 @@ export default function Select({
         aria-describedby={description}
         className="select-trigger"
       >
-        <SelectPrimitive.Value ref={slidingLabel} placeholder={placeholder} />
+        <SelectPrimitive.Value ref={slidingLabel} placeholder={placeholder}>{shortLabel}</SelectPrimitive.Value>
         <SelectPrimitive.Icon className="select-chevron">
           <ChevronDown size={17} />
         </SelectPrimitive.Icon>

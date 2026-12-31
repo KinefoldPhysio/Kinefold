@@ -24,7 +24,7 @@ const distPath=resolve('artifacts/auth-test')
 let stage='build'
 try{
  Object.assign(process.env,{SUPABASE_URL:origin,SUPABASE_PUBLISHABLE_KEY:fixture.key,
- VITE_SUPABASE_URL:origin,VITE_SUPABASE_PUBLISHABLE_KEY:fixture.key,VITE_API_URL:''})
+ VITE_SUPABASE_URL:origin,VITE_SUPABASE_PUBLISHABLE_KEY:fixture.key,VITE_API_URL:'',VITE_APP_URL:''})
  await build({mode:'authqa',logLevel:'warn',build:{outDir:distPath,emptyOutDir:true}})
  const database=fixture.db
  const verify=supabaseIdentity({supabaseUrl:origin,publishableKey:fixture.key,database})
@@ -58,7 +58,7 @@ try{
  }
  stage='sign up'
  await page.goto('/')
- await button('Clinic').click()
+ await page.getByRole('button',{name:/^Clinic/}).click()
  await button('Create account').click()
  await field('Email address').fill(email)
  await field('Password').fill(secret)
@@ -89,7 +89,7 @@ try{
  await expect(page.getByText('Synthetic key')).toBeVisible()
  await field('Authenticator code').fill(fixture.factorCode)
  await button('Enable').click()
- await expect(page.getByText(/Authenticator 1 · Enabled/)).toBeVisible()
+ await expect(page.getByText(/Authenticator 1, Enabled/)).toBeVisible()
  assert.equal(await access(basic),428)
  const strong=fixture.latest()
  assert.equal(await access(strong),200)

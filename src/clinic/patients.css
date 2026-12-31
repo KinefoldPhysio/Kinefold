@@ -174,3 +174,6 @@
 .patient-space .patient-balance summary :is(strong,small){display:block;line-height:1.4}
 .patient-space .patient-balance summary strong{font-weight:560;letter-spacing:-.01em;font-size:14px}
 
+
+.directory-tools .select-trigger{border-radius:12px;transition:background-color .18s ease,border-color .18s ease,box-shadow .18s ease}
+.directory-tools .select-trigger[data-state=open]{background-color:var(--pm-hover);border-color:var(--pm-brand)}

@@ -98,7 +98,7 @@ export default function SignIn({expired}){
  if(mode==='challenge')return <Authenticator auth={recovery.auth} recovery cancel={back} after={()=>switchTo('replace')}/>
  const [title,subtitle,submit]=stages[mode]
  return <EntryPage leave={()=>choose('')} busy={busy}>
- <form className="entry-form stack" key={mode} onSubmit={send}>
+ <form className="entry-form stack" data-direction={mode==='login'?'return':'forward'} key={mode} onSubmit={send}>
  <header><h1>{title}</h1><p>{subtitle}</p></header>
  {local&&<p className="sandbox-note">{usbReview?'USB preview, Use fictional details only. Keep the cable connected.':'Local practice, Use fictional details only'}</p>}
  <Field label="Email address"><input required type="email" autoComplete="username" spellCheck="false" autoCapitalize="none" readOnly={code||mode==='replace'} value={email} onChange={e=>setEmail(e.target.value)}/></Field>

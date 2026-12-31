@@ -1,3 +1,4 @@
+import DatePicker from '../components/DatePicker'
 import SlidingPanel from '../components/SlidingPanel'
 import {useState,useRef} from 'react'
 import {Banknote,ChevronDown,ArrowLeft,History,Printer,ReceiptText,Undo2} from 'lucide-react'
@@ -77,7 +78,7 @@ function Details({row:s,person,close,today}){
  <Field label="Amount received (USD)"><input required placeholder="0.00" inputMode="decimal" {...input('amount')}/></Field>
  <div className="paired">
  <Field label="Payment method"><Select {...input('method')}>{Object.entries(methodLabels).map(([k,v])=><option key={k} value={k}>{v}</option>)}</Select></Field>
- <Field label="Collection date"><input type="date" required max={today} {...input('paid_at')}/></Field>
+ <Field label="Collection date"><DatePicker caption="Collection date" required max={today} {...input('paid_at')}/></Field>
  </div></div>
  return <Dialog title={person.name} subtitle={dayLabel(s.service_date)+', '+s.service+(provider?', '+provider.name:'')} className="payment-drawer" focusField={false} onClose={close}>
  <div className="stack">

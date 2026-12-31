@@ -54,6 +54,9 @@ export default function PageMotion({ main, route, tabIndex, guided = false }) {
       window.scrollTo({ top: returning ? patientDirectoryScroll : 0, behavior: 'instant' })
     }
     let animation, observer
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const stopWhenReduced = () => { if (motion.matches) animation?.cancel() }
+    motion.addEventListener('change', stopWhenReduced)
     function reveal() {
       if (page.querySelector('.load-status')) return
       observer?.disconnect()
@@ -71,7 +74,7 @@ export default function PageMotion({ main, route, tabIndex, guided = false }) {
           })
         }))
       }
-      if (page.animate && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (page.animate && !motion.matches && window.matchMedia('(prefers-reduced-motion: no-preference)').matches) {
         const distance = isPhone ? (sameTab ? 18 : Math.min(96, page.clientWidth * .23)) : 0
         const x = direction * distance
         const y = x ? 0 : sameTab ? 6 : 4
@@ -91,6 +94,7 @@ export default function PageMotion({ main, route, tabIndex, guided = false }) {
       observer.observe(page, { childList: true, subtree: true })
     } else reveal()
     return () => {
+      motion.removeEventListener('change', stopWhenReduced)
       observer?.disconnect()
       animation?.cancel()
     }

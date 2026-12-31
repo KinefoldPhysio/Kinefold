@@ -54,6 +54,7 @@ test('the main navigation stays in place during a slow page change and rapid bac
       .toBeLessThan(1)
   await snapshot(page, info, 'rail-directory')
   await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.waitForFunction(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   await link('Calendar').click()
   await expect(page.getByRole('heading', { level: 1, name: 'Calendar', exact: true })).toBeVisible()
   expect(await page.locator('main').evaluate((el) => el.getAnimations().length)).toBe(0)

@@ -1,3 +1,4 @@
+import DatePicker from '../components/DatePicker'
 import SlidingPanel from '../components/SlidingPanel'
 import {useState} from 'react'
 import {ChevronLeft,ChevronRight,PackageOpen,Plus,Pencil,ArrowDownLeft,ArrowUpRight,History,Wrench} from 'lucide-react'
@@ -40,11 +41,11 @@ function ItemFields({item:s=null,today,close}){
  <Field label="Unit"><input {...input('unit')} maxLength={24} required placeholder="rolls, boxes…"/></Field>
  </>}
  <Field label="Alert at or below"><input {...whole} {...input('reorder_at')}/></Field>
- {equipment?<Field label="Service due"><input type="date" {...input('service_due')}/></Field>:<Field label="Expiry date"><input type="date" {...input('expires_on')}/></Field>}
+ {equipment?<Field label="Service due"><DatePicker caption="Service due" {...input('service_due')}/></Field>:<Field label="Expiry date"><DatePicker caption="Expiry date" {...input('expires_on')}/></Field>}
  <Field label="Storage location"><input maxLength={80} {...input('location')}/></Field>
  <Field label={equipment?'Asset number':'Lot number'}><input maxLength={80} {...input('lot')}/></Field>
  <Field label="Supplier"><input maxLength={120} {...input('supplier')}/></Field>
- {!s&&<Field label="Opening date"><input type="date" max={today} required {...input('recorded_on')}/></Field>}
+ {!s&&<Field label="Opening date"><DatePicker caption="Opening date" max={today} required {...input('recorded_on')}/></Field>}
  {!s&&Number(form.quantity)>0&&<PaidFields optional value={form} set={set}/>}
  </div>
  <Submit action={action}>{s?'Save details':'Add item'}</Submit>
@@ -68,8 +69,8 @@ function Movement({item:s,reason,today,close}){
  return <form className="stack" onSubmit={save}>
  <div className="op-fields">
  {!service&&<Field label={count?'New count':'Quantity'}><input {...whole} {...input('units')} min={count?0:1} max={count||receiving?stockLimit:s.quantity}/></Field>}
- <Field label={service?'Serviced on':'Recorded on'}><input type="date" required max={today} {...input('recorded_on')}/></Field>
- {service&&<Field label="Next service"><input type="date" {...input('next_service')}/></Field>}
+ <Field label={service?'Serviced on':'Recorded on'}><DatePicker caption={service?'Serviced on':'Recorded on'} required max={today} {...input('recorded_on')}/></Field>
+ {service&&<Field label="Next service"><DatePicker caption="Next service" {...input('next_service')}/></Field>}
  {!service&&<div className="op-wide op-balance" role="status">{result==null?'Check the quantity':pack(s)+' → '+pack({...s,quantity:result})}</div>}
  {(receiving||service)&&<PaidFields value={form} set={set} optional/>}
  </div>

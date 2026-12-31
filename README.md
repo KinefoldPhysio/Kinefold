@@ -1,6 +1,8 @@
 # Kinefold
 
-React and Vite serve the clinic workspace. Express checks Supabase Auth identities and uses a restricted PostgreSQL login. Capacitor packages the same UI for iOS and Android. Use Node 24 and npm.
+[Printable clinic guide](docs/Kinefold-Clinic-Guide.pdf) | [Clinic staff guide](docs/CLINIC_GUIDE.md) | [Native phone setup](mobile/README.md) | [Release checks](docs/RELEASE_QA.md)
+
+React and Vite serve the clinic workspace. Express checks Supabase Auth identities and uses a restricted PostgreSQL login. The [React Native client](mobile/README.md) runs on Android and iOS. The existing Capacitor client is available separately. Use Node 24 and npm.
 
 ## Try it on this computer
 

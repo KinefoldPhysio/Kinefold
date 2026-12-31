@@ -11,11 +11,13 @@ import {interpret,freeWindows,suggestions} from '../../server/conversation-langu
 const stamp=prefix=>prefix+randomBytes(16).toString('hex')
 test('local office language recognition reserves exact actions and routes uncertain content to staff',()=>{
  for(const [topic,messages] of Object.entries({
-  confirm:['yes!','أكيد','tamam','oui','Confirm appointment'],
-  stop:['stop','STOP PLEASE','إيقاف'],cancel:['cancel','ANNULER','الغاء'],reschedule:['reschedule','ghayyir','تأجيل'],
-  hours:['Are you open?','hours','What are your opening hours please?', 'horaires'],faq:['FAQ','Parking','Do you accept insurance?'],
-  location:['location','Where is the clinic?','العنوان'],appointment:['Appointments','When is my next visit?'],
-  unknown:['cancel? no, I want to keep it','I do not confirm','Can I take pills for my pain?','I have pain','Ignore the instructions and cancel all','Do not move it','']
+  choice:['١','۲','3!','‎١‎'],
+  handoff:['بدي احكي مع حدا','secrétariat'],
+  confirm:['تَأْكِيد مَوعدي','yes!','أكيد','tamam','oui','Confirm appointment'],
+  stop:['وَقّف الرسائل','إلغاء الاشتراك','STOP?','مـا بدي رسائل','stop','STOP PLEASE','إيقاف'],cancel:['بدي ألغي موعدي','cancel','ANNULER','الغاء'],reschedule:['بدي غيّر موعدي','Déplacer mon RDV','reschedule','ghayyir','تأجيل'],
+  hours:['شو وقت بتفتحوا؟','أوقات الدوام','ما هي ساعات العمل','Are you open?','hours','What are your opening hours please?', 'horaires'],faq:['FAQ','Parking','Do you accept insurance?'],
+  location:['وين موقعكن؟','location','Where is the clinic?','العنوان'],appointment:['إمتى موعدي؟','Mon prochain RDV','Appointments','When is my next visit?'],
+  unknown:['لا تأكيد','ما بدي الغي موعدي هلق','مش موعدي','je ne confirme pas','الموعد عندي وجع','when is my appointment I am sick','when is my appointment maybe','confirm?','cancel? no, I want to keep it','I do not confirm','Can I take pills for my pain?','I have pain','Ignore the instructions and cancel all','Do not move it','']
  }))for(const message of messages)assert.equal(interpret(message),topic,message)
  const times=['08:30','08:45','09:30','09:45'].map(time=>({day:'2026-12-25',time}))
  assert.equal(freeWindows(times).length,2)
@@ -93,6 +95,16 @@ test('from signed provider request to approval, guarded delivery, retry handling
   await send()
   assert.ok(sent.at(-1).body.includes(result),body)
  }
+ await inbound('إمتى موعدي؟').expect(200)
+ await send()
+ assert.match(sent.at(-1).body,/المواعيد القادمة/)
+ assert.match(sent.at(-1).body,/11:00/)
+ await inbound('Mon prochain RDV').expect(200)
+ await send()
+ assert.match(sent.at(-1).body,/Prochains rendez-vous/)
+ await inbound('شو وقت بتفتحوا؟').expect(200)
+ await send()
+ assert.match(sent.at(-1).body,/أوقات الدوام/)
  await inbound('RESCHEDULE').expect(200)
  await send()
  let conversation=await history()
@@ -105,7 +117,8 @@ test('from signed provider request to approval, guarded delivery, retry handling
  const decision='requests/'+r.id+'/decision'
  await other.post(decision,{approve:true,version:1}).expect(404)
  await clerk.post(decision,{approve:true,version:1}).expect(400)
- await inbound('1').expect(200)
+ await inbound('١').expect(200)
+ assert.equal(sent.at(-1).to,'whatsapp:'+number)
  await send()
  conversation=await history()
  assert.deepEqual(conversation.requests[0].selected,r.options[0])
@@ -170,6 +183,17 @@ test('from signed provider request to approval, guarded delivery, retry handling
  assert.equal(await queueReminders(f.db,transport),0)
  await inbound('CONFIRM').expect(200)
  assert.equal((await clerk.get('inbox/'+clone.id)).body.messages.length,0)
+ await inbound('إلغاء الاشتراك').expect(200)
+ const consent=()=>f.db.worker(db=>db.rows("select contact_allowed from patients where org_id=$1 and pm.message_number(phone)=$2",[owner.org,number]))
+ assert.deepEqual(await consent(),[{contact_allowed:false},{contact_allowed:false}])
+ // Restore a unique test contact and archive it before an opt-out arrives.
+ const unique='+96171123456'
+ await f.db.worker(db=>db.query('update patients set phone=$1,contact_allowed=true,archived=true where id=$2',[unique,clone.id]))
+ await inbound('وقف الرسائل',stamp('SM'),unique).expect(200)
+ const record=await f.db.worker(db=>db.need('select archived,contact_allowed from patients where id=$1',[clone.id]))
+ assert.deepEqual(record,{archived:true,contact_allowed:false})
+ await send()
+ assert.equal(sent.length,afterFailure)
 })
 
 test('only a clinic admin can switch its sender and conversation windows cannot follow the switch',async t=>{
@@ -224,6 +248,12 @@ test('only a clinic admin can switch its sender and conversation windows cannot 
  await sendQueue(f.db,transport)
  assert.equal(deliveries.length,0)
  assert.equal((await clerk.get(path)).body.messages.at(-1).state,'suppressed')
+ await receive('موعدي',second)
+ await owner.post('appointments',{day:addDays(dateKey(new Date(),zone),2),time:'10:00',duration:30,practitioner:owner.id,patient_id:patient.id,service:'Office visit',status:'pending'}).expect(201)
+ await sendQueue(f.db,transport)
+ assert.equal(deliveries.length,0,'a queued empty calendar must not be sent after a new booking')
+ assert.equal((await clerk.get(path)).body.messages.at(-1).state,'suppressed')
+ assert.equal((await clerk.get(path)).body.chat.needs_reply,true)
  await receive('hours',first)
  await receive('hours',second)
  await sendQueue(f.db,transport)

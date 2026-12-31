@@ -25,13 +25,16 @@ export function shapeFor(kind, path) {
   return { x: sx, y: sy, shape: { kind, points } }
 }
 export function shiftMark(pin, dx, dy) {
-  const x = clampPoint(pin.x + dx),
-    y = clampPoint(pin.y + dy)
   if (pin.shape?.kind === 'draw') {
-    const points = pin.shape.points.map(([a, b]) => [clampPoint(a + dx), clampPoint(b + dy)])
-    return { x, y, shape: { kind: 'draw', points } }
+    // Keep the entire trace rigid at the edge instead of flattening the first points to reach it.
+    const xs = pin.shape.points.map(([x]) => x)
+    const ys = pin.shape.points.map(([, y]) => y)
+    const tx = Math.min(100 - Math.max(pin.x,...xs), Math.max(-Math.min(pin.x,...xs), dx))
+    const ty = Math.min(100 - Math.max(pin.y,...ys), Math.max(-Math.min(pin.y,...ys), dy))
+    const points = pin.shape.points.map(([a,b]) => [clampPoint(a+tx), clampPoint(b+ty)])
+    return { x:clampPoint(pin.x+tx), y:clampPoint(pin.y+ty), shape: { kind: 'draw', points } }
   }
-  return { x, y }
+  return { x:clampPoint(pin.x+dx), y:clampPoint(pin.y+dy) }
 }
 
 // Approximate landmarks in the four original drawings. A suggestion is
@@ -74,6 +77,57 @@ export function regionHint({ x, y, view }) {
   return title + ' foot'
 }
 
-export function circleAt(x, y) {
-  return { x, y, shape: { kind: 'circle', rx: 11, ry: 5.5 } }
+export function circleAt(x, y, zoom = 1) {
+  return { x, y, shape: { kind: 'circle', rx: 11 / zoom, ry: 5.5 / zoom } }
+}
+
+/**
+ * Fits a clean ellipse/circle to a freehand stroke drawn in 0..100 body-map percentage coordinates.
+ * - If the user drew a rough loop around an area, snaps to an ellipse enclosing the loop's bounding box.
+ * - If the user dragged outward in a line (radial drag), creates a true visual circle centered on the start point.
+ */
+export function fitDrawnCircle(points, zoom = 1) {
+  if (!points.length) return null
+  const [sx, sy] = points[0]
+  const [ex, ey] = points[points.length - 1]
+  let minX = sx,
+    maxX = sx,
+    minY = sy,
+    maxY = sy
+  let pathLen = 0
+  for (let i = 0; i < points.length; i++) {
+    const [x, y] = points[i]
+    if (x < minX) minX = x
+    if (x > maxX) maxX = x
+    if (y < minY) minY = y
+    if (y > maxY) maxY = y
+    if (i > 0) {
+      const [px, py] = points[i - 1]
+      pathLen += Math.hypot((x - px) * 1.8, (y - py) * 3.6)
+    }
+  }
+  const boxW = (maxX - minX) * 1.8
+  const boxH = (maxY - minY) * 3.6
+  const endDist = Math.hypot((ex - sx) * 1.8, (ey - sy) * 3.6)
+  // Loop detection: drew around an area (path wraps back or sweeps both axes with curved perimeter)
+  const isLoop = points.length >= 6 && boxW >= 12 / zoom && boxH >= 12 / zoom && pathLen > Math.max(boxW, boxH) * 1.65
+  const round1 = (n) => Math.round(n * 10) / 10
+  if (isLoop) {
+    const cx = round1((minX + maxX) / 2)
+    const cy = round1((minY + maxY) / 2)
+    const rxSvg = Math.max(4 / zoom, Math.min(82, boxW / 2))
+    const rySvg = Math.max(4 / zoom, Math.min(82, boxH / 2))
+    return {
+      x: cx,
+      y: cy,
+      shape: { kind: 'circle', rx: round1(rxSvg / 1.8), ry: round1(rySvg / 3.6) },
+    }
+  }
+  // Radial drag fallback: centered at touch-down, true visual circle in 180x360 space
+  const r = Math.max(4 / zoom, Math.min(82, endDist))
+  return {
+    x: round1(sx),
+    y: round1(sy),
+    shape: { kind: 'circle', rx: round1(r / 1.8), ry: round1(r / 3.6) },
+  }
 }

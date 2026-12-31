@@ -17,6 +17,8 @@ import ExerciseVideo from './ExerciseVideo'
 import { videoFor } from '../lib/library-videos'
 import DisclosurePanel from './DisclosurePanel'
 import './Exercises.css'
+import Figure from './Figure'
+import {exerciseRegions} from '../lib/exercise-regions'
 
 const sections = regions.map((region) => ({
   region,
@@ -44,6 +46,7 @@ export function Browser({ chooseEntry = null, close, selection = null }) {
     matches.get(entry.focus).push(entry)
   }
   const searching = Boolean(scope) || query.trim().length > 0
+  const overview = !area && !alphabetical && !searching
   const renderEntry = (entry) => (
     <button
       key={entry.name}
@@ -65,6 +68,7 @@ export function Browser({ chooseEntry = null, close, selection = null }) {
   function goBack() {
     if (item) show(null)
     else if (expanded && !searching && !alphabetical) expand('')
+    else if(area && !searching && !alphabetical)filter('')
     else close()
   }
   useLayoutEffect(() => {
@@ -160,12 +164,25 @@ export function Browser({ chooseEntry = null, close, selection = null }) {
                 Reset
               </button>
             ) : (
-              <span>{alphabetical ? 'All with demos' : matches.size + ' groups'}</span>
+              <span>{overview ? regions.length + ' regions' : alphabetical ? 'All with demos' : matches.size + ' groups'}</span>
             )}
           </div>
         </div>
         <div className="library-rows" ref={list}>
-          {alphabetical || scope
+          {overview ? <div className="region-shelf">
+              {exerciseRegions.map(({name,count,view,box,points})=>(
+                <button type="button" key={name} onClick={()=>filter(name)}>
+                  <svg viewBox={box} aria-hidden="true">
+                    <Figure view={view} labels={false}/>
+                    {points.map(([x,y])=><g key={x}>
+                      <circle cx={x} cy={y} r="18" fill="#169b78" opacity=".23"/>
+                      <circle cx={x} cy={y} r="9" fill="#087361" stroke="white" strokeWidth="2"/>
+                    </g>)}
+                  </svg>
+                  <strong>{name}</strong><small>{count} exercises</small>
+                </button>
+              ))}
+            </div> : alphabetical || scope
             ? results.map(renderEntry)
             : sections.map(({ region, groups }) => {
                 const visible = groups.filter((g) => matches.has(g))

@@ -1,3 +1,4 @@
+import DatePicker from '../components/DatePicker'
 import {useState} from 'react'
 import {ChevronLeft,ChevronRight,Check,ArrowRight} from 'lucide-react'
 import {api} from '../lib/api'
@@ -57,7 +58,7 @@ export default function Rent({link:a,close}){
  <div><h2>Record rent, {usd(quote)}</h2>
  <p className="hint">{percentage?'Based on your dated collections in this month since the agreement began. Check that all receipts are in before submitting.':'Fixed monthly amount. Check the first month with your host.'}</p></div>
  <div className="op-fields">
- <Field label="Paid on"><input type="date" min={month>start?month:start} max={today} required value={date} onChange={e=>setDate(e.target.value)}/></Field>
+ <Field label="Paid on"><DatePicker caption="Paid on" min={month>start?month:start} max={today} required value={date} onChange={e=>setDate(e.target.value)}/></Field>
  <Field label="Payment method"><Select value={method} onChange={e=>setMethod(e.target.value)}>{options(methodLabels)}</Select></Field></div>
  <p className="hint">Record a payment you already made. Your host receives the rent, month, date and method. {percentage&&'The host can estimate your collections from the percentage. '}No money is transferred here.</p>
  <Submit action={action}>Submit payment <ArrowRight size={16}/></Submit>

@@ -304,3 +304,25 @@
     --map-detail: #a1a7aa;
   }
 }
+
+.pm-frame .map-surface .body-target { touch-action:none; overflow:hidden; cursor:crosshair; border-radius:12px; padding:0; }
+.pm-frame .map-surface .body-target[data-pan=true] {cursor:grab}
+.pm-frame .map-surface .body-target[data-pan=true]:active {cursor:grabbing}
+.pm-frame .map-surface .body-target svg {display:block; width:100%; aspect-ratio:1/2; overflow:hidden;pointer-events:none}
+.pm-frame .map-surface .body-target:not([data-zoom="1"]) {background:var(--pm-hover)}
+.pm-frame .map-zoom {display:flex;justify-content:center;align-items:center;gap:2px;margin:6px auto 0}
+.pm-frame .map-zoom button {flex:none;display:grid;place-items:center;min-width:38px;min-height:42px;padding:0 6px;border-radius:10px;color:var(--pm-ink);background:none}
+.pm-frame .map-zoom button:not(:disabled):is(:hover,[aria-pressed=true]) {background:var(--pm-hover);color:var(--pm-brand)}
+.pm-frame .map-zoom button:disabled {opacity:.4}
+.pm-frame .map-zoom .map-scale {font-variant-numeric:tabular-nums;font-size:13px;font-weight:600;min-width:52px}
+.pm-frame .map-zoom button svg {height:17px;width:17px}
+.pm-frame .map-review figure {width:min(164px,100%);text-align:center}
+.pm-frame .map-review .body-target {width:100%}
+@media print {
+  .pm-frame .map-review .map-zoom {display:none}
+  .pm-frame .map-review .body-target {display:block;border:none}
+}
+@container diagram (max-width: 350px) {
+ .pm-frame .map-zoom {gap:0}
+ .pm-frame .map-zoom button {min-width:35px}
+}

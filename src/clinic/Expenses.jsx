@@ -1,3 +1,4 @@
+import DatePicker from '../components/DatePicker'
 import SlidingPanel from '../components/SlidingPanel'
 import {useState} from 'react'
 import {CalendarClock,ArrowRight,ChevronLeft,ChevronRight,Plus,Repeat2,ReceiptText,Pencil} from 'lucide-react'
@@ -79,12 +80,12 @@ function ExpenseEditor({record,close,today,paid}){
  {recurring?<div className="op-fields">
  <Field label="Expected amount (USD)"><input inputMode="decimal" required maxLength={10} {...input('amount')}/></Field>
  {!s?<><Field label="Repeat"><Select {...input('cadence')}>{options(cadences)}</Select></Field>
- <Field label="First due"><input type="date" required {...input('first_due')}/></Field></>:<p className="hint">{cadences[s.cadence]}, Due {dayLabel(s.next_due)}</p>}
+ <Field label="First due"><DatePicker caption="First due" required {...input('first_due')}/></Field></>:<p className="hint">{cadences[s.cadence]}, Due {dayLabel(s.next_due)}</p>}
  <p className="hint op-wide">You’ll see a reminder on My Day. The expense counts toward spending when you record payment.</p>
  </div>:<>
  <div className="op-fields">
  <PaidFields value={form} set={set}/>
- <Field label="Paid on"><input type="date" required max={today} {...input('paid_on')}/></Field>
+ <Field label="Paid on"><DatePicker caption="Paid on" required max={today} {...input('paid_on')}/></Field>
  {s?.due_on&&<small>Originally due {dayLabel(s.due_on)}</small>}
  </div>
  <Field label="Note"><textarea rows={2} maxLength={500} {...input('notes')}/></Field>
@@ -109,7 +110,7 @@ function Due({rule,today,close,paid}){
  <div className="op-toolbar"><p>{[categories[s.category],s.vendor].filter(Boolean).join(', ')}</p><button type="button" className="text-link" onClick={()=>show(true)}>Edit schedule</button></div>
  <div className="op-fields">
  <PaidFields value={form} set={set}/>
- <Field label="Paid on"><input type="date" required max={today} {...input('paid_on')}/></Field>
+ <Field label="Paid on"><DatePicker caption="Paid on" required max={today} {...input('paid_on')}/></Field>
  </div>
  <Field label="Note"><textarea rows={2} maxLength={500} {...input('notes')}/></Field>
  <p className="hint">Recording this payment moves the next reminder to {dayLabel(advanceDue(s))}.</p>

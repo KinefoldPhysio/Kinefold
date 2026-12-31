@@ -1,12 +1,13 @@
 import {businessSender} from './business-sender.js'
 import {z} from 'zod'
-import {dateKey,formatDate} from '../src/lib/dates.js'
-import {ampm,duration,calendarTime} from '../src/lib/schedule.js'
+import {dateKey} from '../src/lib/dates.js'
+import {duration,calendarTime} from '../src/lib/schedule.js'
 import {openTimes,reviseBooking,instant} from './booking.js'
 import {practiceDetails} from './identity.js'
 import {HttpError} from './errors.js'
 import {changed,conflict,json} from './db.js'
-import {suggestions,stamp,handoffText,adminInfo,interpret,intentText} from './conversation-language.js'
+import {appointmentSummary,officeReply,replyLanguage} from './office-replies.js'
+import {suggestions,stamp,normalizedReply,interpret,intentText} from './conversation-language.js'
 
 const id=z.uuid(),version=z.int().positive()
 const time=z.strictObject({day:z.iso.date(),time:z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/)})
@@ -49,9 +50,10 @@ async function incomingAppointment(db,pid){
 }
 
 async function handleReply(db,clinic,p,chat,topic,text){
+ const language=replyLanguage(text)
  const handoff=async()=>{
    await db.query('update conversations set takeover=true,needs_reply=true where id=$1',[chat.id])
-   return {body:handoffText,topic:'handoff'}
+   return {body:officeReply(language,'handoff',clinic),topic:'handoff'}
  }
  if(topic==='stop'){
    await db.query('update patients set contact_allowed=false where id=$1',[p.id])
@@ -63,38 +65,34 @@ async function handleReply(db,clinic,p,chat,topic,text){
    return null
  }
  if(['hours','location','faq','question'].includes(topic)){
-  const body=adminInfo(topic,clinic)
+  const body=officeReply(language,topic,clinic)
   return body?{body,topic}:handoff()
  }
  if(['handoff','unknown'].includes(topic))return handoff()
  const appointments=await incomingAppointment(db,p.id)
- if(topic==='appointment'){
-   if(!appointments.length)return {topic,body:'No upcoming appointments were found. Reply HUMAN for assistance.'}
-   return {topic,body:'Upcoming appointments\n'+appointments.map(a=>stamp(a.starts_at,clinic.zone)).join('\n')+
-      (appointments.length>1?'\nReply HUMAN for changes to a specific visit.':'\nReply CONFIRM, CANCEL or RESCHEDULE.')}
- }
+ if(topic==='appointment')return {topic,body:appointmentSummary(appointments,clinic.zone,language)}
  const waiting=await db.rows("select * from change_requests where patient_id=$1 and state='pending' order by created_at for update",[p.id])
  if(topic==='choice'){
    if(waiting.length!==1)return handoff()
-   const r=waiting[0],selection=r.options[Number(text.trim())-1]
+   const r=waiting[0],selection=r.options[Number(normalizedReply(text))-1]
    const a=appointments.find(a=>a.id===r.appointment_id&&a.version===r.appointment_version)
    if(!selection||r.channel!=='whatsapp'||!a||r.selected||Date.parse(instant(selection.day,selection.time,clinic.zone))<=Date.now())return handoff()
    await db.query('update change_requests set selected=$2 where id=$1',[r.id,json(selection)])
-   return {topic,appointment:a,body:'We received your preference. Your current appointment stays in place until the clinic approves the change.'}
+   return {topic,appointment:a,body:officeReply(language,'choice',clinic)}
  }
  if(appointments.length!==1||waiting.length)return handoff()
  const a=appointments[0]
  const anchored=chat.last_reminder===a.id&&chat.last_version===a.version
  if(chat.last_reminder&&!anchored)return handoff()
  if(topic==='confirm'){
-   const direct=/^(confirm|confirm appointment|je confirme|تأكيد)[.!]*$/iu.test(text.trim())
+   const direct=/^(CONFIRM|CONFIRM APPOINTMENT|JE CONFIRME(?: MON RDV)?|ت[أا]كيد(?: الموعد| موعدي)?)$/u.test(normalizedReply(text))
    if(!direct){
     const latest=await db.first("select topic,state from messages where patient_id=$1 and direction='out' order by created_at desc limit 1",[p.id])
     if(!anchored||latest?.topic!=='reminder'||!['sent','delivered','read'].includes(latest.state))return handoff()
    }
    const updated=a.status==='confirmed'?a:await db.need("update appointments set status='confirmed' where id=$1 and version=$2 returning *",[a.id,a.version])
    await db.query('update conversations set last_reminder=$2,last_version=$3 where id=$1',[chat.id,a.id,updated.version])
-   return {topic,appointment:updated,body:'Confirmed for '+stamp(a.starts_at,clinic.zone)+'. Thank you.'}
+   return {topic,appointment:updated,body:officeReply(language,'confirm',clinic,[],a.starts_at)}
  }
  if(!['cancel','reschedule'].includes(topic))return handoff()
  await db.query("select set_config('pm.actor',$1,true)",[a.practitioner])
@@ -103,9 +101,8 @@ async function handleReply(db,clinic,p,chat,topic,text){
   if(topic==='reschedule')options=await alternatives(db,a,clinic)
  }finally{await db.query("select set_config('pm.actor','',true)")}
  const r=await db.need("insert into change_requests(org_id,patient_id,appointment_id,kind,channel,appointment_version,previous_start,options) values($1,$2,$3,$4,'whatsapp',$5,$6,$7) returning *",[p.org_id,p.id,a.id,topic,a.version,a.starts_at,json(options||[])])
- if(!r.options.length)return {topic,appointment:a,body:(topic==='cancel'?'Cancellation':'Rescheduling')+' requested. Your current appointment stays in place until the clinic approves the change.'}
- const offer=r.options.map((s,i)=>(i+1)+'. '+formatDate(s.day,{weekday:'short',month:'short'})+' at '+ampm(s.time))
- return {topic:'offer',appointment:a,body:'Which time would you prefer? ('+clinic.zone+')\n'+offer.join('\n')+'\nReply with the number. These times are not reserved. Your appointment stays unchanged until staff approval.'}
+ const response=r.options.length?'offer':topic
+ return {topic:response,appointment:a,body:officeReply(language,response,clinic,r.options)}
 }
 
 // Verified provider input only. Never dispatch raw messages to a language service or a secretary.
@@ -115,12 +112,12 @@ export async function inbound(database,{org,phone,sid,text,sender,transport,stop
   const topic=stop?'stop':interpret(text)
   // Opt-outs apply across the clinic, even when sent to a retired sender.
   if(topic!=='stop'&&(await businessSender(db,transport,org))?.number!==sender)return
-  if(people.length!==1){
+  if(people.length!==1||people[0].archived){
    if(topic==='stop')await db.query('update patients set contact_allowed=false where org_id=$1 and pm.message_number(phone)=$2 and contact_allowed',[org,phone])
    return
   }
   const p=people[0]
-  if(!p.contact_allowed||p.archived)return
+  if(!p.contact_allowed)return
   const clinic=await db.need('select id,name,zone,phone,address,hours,faq from practices where id=$1',[org])
   const msg=await db.first("insert into messages(org_id,patient_id,provider_id,direction,topic,body,state,business_number) values($1,$2,$3,'in',$4,$5,'received',$6) on conflict(provider_id) do nothing returning id",[org,p.id,sid,topic,intentText[topic],sender])
   if(!msg)return

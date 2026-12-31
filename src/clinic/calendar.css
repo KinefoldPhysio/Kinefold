@@ -1,4 +1,4 @@
-.pm-body main:has(.calendar-page){max-width:1640px}
+﻿.pm-body main:has(.calendar-page){max-width:1640px}
 .calendar-page{gap:16px}
 .calendar-page .icon-button{color:var(--pm-dim);width:42px;min-height:42px}
 .calendar-bar,.planner-period,.date-label,.planner-strip,.planner-people,.planner-people>button,.planner-people i,.calendar-options{display:flex;align-items:center;gap:12px}
@@ -32,16 +32,19 @@
 .current-day .month-number,.grid-header button.current-day b{background:var(--pm-brand);color:#fff}
 :root[data-theme='dark'] .calendar-page :is(.month-square.current-day .month-number,.grid-header .current-day b){background:#176957;color:#fff}
 /* A full fill carries status across the grid, month and all-day row. */
-.calendar-paper [data-tone]{--event:#2263c5}
-.calendar-paper [data-tone=pending]{--event:#96510c}
-.calendar-paper [data-tone=arrived]{--event:#7551b4}
-.calendar-paper [data-tone=completed]{--event:#107562}
-.calendar-paper [data-tone=blocked]{--event:#5a677e}
-.calendar-paper [data-tone=google]{--event:#3c6191}
-.calendar-paper :is([data-tone=cancelled],[data-tone=no_show]){--event:#9a4356;text-decoration:line-through}
-.calendar-dots i{background:var(--event)}
-.calendar-paper button[data-tone]{background:var(--event);color:#fff;border:0;box-shadow:inset 0 0 0 1px rgb(0 0 0 / 4%)}
-.calendar-paper button[data-tone]:hover{background:color-mix(in srgb,var(--event),#000 9%)}
+.calendar-paper [data-tone=pending]{--event:#dceafa;--event-ink:#1c477e;--night-event:#20354d;--night-ink:#c9e2ff}
+.calendar-paper [data-tone=confirmed]{--event:#c4d8ff;--event-ink:#163d7e;--night-event:#233e6b;--night-ink:#d4e6ff}
+.calendar-paper [data-tone=completed]{--event:#ccebdc;--event-ink:#165442;--night-event:#173e34;--night-ink:#bff8dd}
+.calendar-paper [data-tone=arrived]{--event:#e5dcfa;--event-ink:#4d3475;--night-event:#413257;--night-ink:#e7d8ff}
+.calendar-paper [data-tone=blocked]{--event:#e7eaef;--event-ink:#435163;--night-event:#32373e;--night-ink:#e0e6ee}
+.calendar-paper [data-tone=cancelled]{--event:#f4dfe4;--event-ink:#733543;--night-event:#4a282e;--night-ink:#ffd4de}
+.calendar-paper [data-tone=no_show]{--event:#f4dfe4;--event-ink:#733543;--night-event:#4a282e;--night-ink:#ffd4de}
+.calendar-paper [data-tone=google]{--event:#ceeff3;--event-ink:#174c57;--night-event:#204148;--night-ink:#c3f3fa}
+.calendar-paper :is([data-tone=cancelled],[data-tone=no_show]){text-decoration:line-through}
+:root[data-theme='dark'] .calendar-paper [data-tone]{--event:var(--night-event);--event-ink:var(--night-ink)}
+.pm-frame .calendar-paper button[data-tone]{background:var(--event);color:var(--event-ink);border:0;box-shadow:inset 0 0 0 1px rgb(0 0 0 / 4%)}
+.pm-frame .calendar-paper button[data-tone] :is(strong,span,small){color:var(--event-ink);opacity:1}
+.pm-frame .calendar-paper button[data-tone]:hover{background:color-mix(in srgb,var(--event),var(--event-ink) 5%)}
 .calendar-paper button[data-tone]:focus-visible{outline:2px solid white;outline-offset:-4px}
 .calendar-paper :is(.remote-event,.inactive,[data-tone=completed]){cursor:pointer}
 .month-event,.month-extra,.all-day-event{font-size:12px;line-height:1.3;border:1px solid var(--pm-rule);border-radius:5px;text-align:left;padding:5px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:var(--pm-ink);background:var(--pm-hover)}

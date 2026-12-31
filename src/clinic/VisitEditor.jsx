@@ -107,7 +107,7 @@ export default function VisitEditor({patient,record,appointment,sessions}){
  <Context patient={patient} previous={previous}/>
  <form className="visit-form stack" onSubmit={save}>
  <section className="sheet stack">
- <div className="visit-fields"><h2>Assessment</h2><Field label="Visit date"><input type="date" required max="2199-12-31" min="1900-01-01" disabled={!!form.appointment_id} {...field('session_date')}/></Field></div>
+ <div className="visit-fields"><h2>Assessment</h2><Field label="Visit date"><DatePicker caption="Visit date" required max="2199-12-31" min="1900-01-01" disabled={!!form.appointment_id} {...field('session_date')}/></Field></div>
  {input('symptoms')}
  <Pain value={form.pain_score} change={v=>update('pain_score',v)}/>
  {input('msk_ultrasound')}

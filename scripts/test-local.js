@@ -46,7 +46,7 @@ try {
   await button(name).click()
  }
  await page.goto('/')
- await button('Clinic').click()
+ await page.getByRole('button',{name:/^Clinic/}).click()
  await button('Create account').click()
  await login('Create account')
  await page.getByLabel('Your name').fill('Local user')

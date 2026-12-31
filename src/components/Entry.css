@@ -310,3 +310,9 @@
     transform: translateY(5px);
   }
 }
+
+@media(prefers-reduced-motion:no-preference) {
+  .role-login .entry-form[data-direction] { animation:entry-slide 240ms cubic-bezier(.2,.8,.24,1) }
+  .entry-form[data-direction=return] { --entry-from:-36px }
+}
+@keyframes entry-slide { from {opacity:0;transform:translateX(var(--entry-from,36px))} }

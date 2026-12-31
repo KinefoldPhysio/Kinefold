@@ -1,5 +1,7 @@
 import {useEffect,useLayoutEffect,useRef,useState} from 'react'
-import {CalendarDays,ChevronLeft,ChevronRight,Check,CalendarPlus,Clock3,SlidersHorizontal} from 'lucide-react'
+import {boundedDate,isClinicDate} from '../lib/date-selection'
+import DatePicker from '../components/DatePicker'
+import {ChevronLeft,ChevronRight,Check,CalendarPlus,Clock3,SlidersHorizontal} from 'lucide-react'
 import {usePractice,useAction,useResource,usePeriodResource} from './context'
 import {PageTitle,Choice,Result,Warning} from './Common'
 import {IconButton,Dialog} from '../components/UI'
@@ -235,7 +237,8 @@ export default function Calendar(){
  const {practice,revision,records,route,now}=usePractice()
  const today=dateKey(now,practice.zone)
  const [,date,patient]=route.split('/')
- const [day,change]=useState(()=>/^\d{4}-\d{2}-\d{2}$/.test(date||'')&&!isNaN(Date.parse(date))?date:today)
+ const [day,setDay]=useState(()=>isClinicDate(date)?date:today)
+ const change=d=>setDay(boundedDate(d))
  const [view,setView]=useState(()=>matchMedia('(max-width:760px)').matches?'day':'week')
  const [linked,focus]=useState(date===day&&patient?patient:null)
  function closeLinked(){
@@ -247,13 +250,13 @@ export default function Calendar(){
  const [cancelled,show]=useState(false)
  const [filters,toggle]=useState(false)
  const days=calendarDates(day,view)
- const state=usePeriodResource('/calendar','from='+days[0]+'&to='+days.at(-1),revision)
+ const state=usePeriodResource('/calendar','from='+boundedDate(days[0])+'&to='+boundedDate(days.at(-1)),revision)
  return <div className="stack calendar-page">
  <PageTitle actions={<button className="button primary" data-guide-anchor onClick={()=>add({day})}><CalendarPlus size={17}/>Appointment</button>}>Calendar</PageTitle>
  <div className="calendar-bar">
- <div className="planner-period"><IconButton label="Previous period" onClick={()=>change(movePeriod(day,view,-1))}><ChevronLeft size={18}/></IconButton>
- <label className="date-label"><CalendarDays size={17}/>{dateText(day,view)}<input type="date" aria-label="Go to date" min="1900-01-01" max="2199-12-31" value={day} onChange={e=>{if(e.target.validity.valid&&e.target.value)change(e.target.value)}}/></label>
- <IconButton label="Next period" onClick={()=>change(movePeriod(day,view,1))}><ChevronRight size={18}/></IconButton></div>
+ <div className="planner-period"><IconButton label="Previous period" disabled={boundedDate(movePeriod(day,view,-1))===day} onClick={()=>change(movePeriod(day,view,-1))}><ChevronLeft size={18}/></IconButton>
+ <DatePicker caption="Go to date" display={dateText(day,view)} required value={day} onChange={e=>change(e.target.value)}/>
+ <IconButton label="Next period" disabled={boundedDate(movePeriod(day,view,1))===day} onClick={()=>change(movePeriod(day,view,1))}><ChevronRight size={18}/></IconButton></div>
  <button className="button secondary today-action" onClick={()=>change(today)}>Today</button>
  <Choice label="Calendar view" items={[['day','Day'],['week','Week'],['month','Month']]} value={view} onChange={setView}/>
  </div>

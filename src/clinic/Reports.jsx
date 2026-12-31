@@ -1,3 +1,4 @@
+import DatePicker from '../components/DatePicker'
 import {useState,useRef} from 'react'
 import {SlidersHorizontal,ArrowLeft,ArrowRight,Download,Printer,Table2} from 'lucide-react'
 import {Field,Dialog,IconButton} from '../components/UI'
@@ -109,8 +110,8 @@ export default function Reports(){
  <div className="rep-filter">
  <Choice label="Report period" items={[['day','Day'],['week','Week'],['month','Month'],['custom','Custom']]} value={period} onChange={updatePeriod}/>
  {period==='custom'?<div className="rep-dates">
- <Field label="Start date"><input type="date" min="1900-01-01" max={today} value={custom.from} onChange={e=>dates({...custom,from:e.target.value})}/></Field>
- <Field label="End date"><input type="date" min={custom.from} max={today} value={custom.to} onChange={e=>dates({...custom,to:e.target.value})}/></Field>
+ <Field label="Start date"><DatePicker required caption="Start date" min="1900-01-01" max={today} value={custom.from} onChange={e=>dates({...custom,from:e.target.value})}/></Field>
+ <Field label="End date"><DatePicker required caption="End date" min={custom.from} max={today} value={custom.to} onChange={e=>dates({...custom,to:e.target.value})}/></Field>
  </div>:<div className="rep-arrows">
  <IconButton label="Previous period" disabled={range.start<='1900-01-01'} onClick={()=>move(shiftAmount(-1))}><ArrowLeft size={17}/></IconButton>
  <button className="rep-jump" title="Go to current period" onClick={()=>move(today)}>{label}</button>

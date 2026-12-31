@@ -211,3 +211,38 @@ Use the 2D projection for existing anatomical annotations and new marks. Keep th
 - Proposed migration 017 adds nullable sender numbers to the existing private practice, conversation and message tables. A clinic administrator may choose only from a server-approved list tied to their own practice. The public phone field is separate. Use the existing practice revision, admin update policy and audit entry. Do not store any Twilio credentials here.
 - Pin each queued message and conversation reply window to its business number. Reject other clinics' numbers at the API, recheck sender and consent at delivery, reject unsolicited incoming routes, and process opt-outs from retired numbers still in the clinic's approved list. Check signed status receipts against the sending number.
 - Keep the single-number configuration compatible. Test isolated clinics, role restrictions, sender changes, delivery, opt-out and failed previews with synthetic fixtures. Generate the local upgrade script and installer without running a migration on production.
+
+## Native phone release
+
+Build Kinefold in mobile/ as a separately installable Expo and React Native app for Android and iOS. Keep the web service and prior phone build available throughout. Preserve the API, data model, doctor-reviewed clinical fields, grants, Supabase authentication and private program links. No schema change for native.
+
+Design pass
+
+- Use Outfit throughout. Use paper #ffffff, ink #182e31, pine #176957, secondary #53676d, hairlines #e2e8ea and a black night surface. Use cool event tints, a clear number for today and explicit status text.
+- Align time and patient rows to a shared gutter. Give the next visit priority over a grid of metrics. Put actions at the point of care. Retain the fold of the K on sign-in.
+- My Day | Calendar | Patients | Visits or Inbox | More. Use a platform pager and persistent in-memory tab state with a moving dock selection. Push full-height chart, appointment and note screens on a native stack. Use real date and time pickers, keyboard avoidance, selection feedback and reduced motion.
+- Review against the brief. Avoid a wall of cards or repeated full-page loading. Prioritize the next appointment and the next session reminder. Use a flat grouped list for secondary work and full screens for editing.
+
+Milestones
+
+1. Isolate dependencies, branding, navigation, authentication, role and permission gates. Prepare standalone builds and an isolated local QA variant.
+2. My Day, booking, schedule, directory and patient records. Verify clinic time zones, safe updates and back navigation.
+3. Visits, body findings, exercises, sharing and recovery. Preserve active intake questions, historic responses and note content.
+4. Clinic operations, messaging, team, admin and reports. Reuse business rules and verify permission boundaries.
+5. Install, exercise and visually review synthetic Android workflows, check both bundles, document release and iOS device requirements.
+
+Build and acceptance decisions
+
+- Use separate identifiers for the emulator and phone. Ship only the signed ARM64 build to the Samsung. Verify the manifest, signature and public settings before installation.
+- Keep the web service and database as the source of truth for both clients. The emulator uses a disposable local clinic. Validate login and sharing on staging with controlled accounts before releasing to clinics.
+- Record native compilation, simulator execution, actual device execution and store distribution separately in PROGRESS.md.
+
+## 30 December 2026. Clinic launch review and shared controls
+
+**Scope** Keep the React web and Expo native clients on the same Express API. Build and test locally with generated patients and an isolated messaging transport. Keep the deployed clinic and the original projects untouched. Compare the Pochette calendar interaction only, with Kinefold typography, colors and accessible labels.
+
+1. Record the existing release, build configuration, local modifications, release gates and isolated tests. Retain the previous signed binary outside version control.
+2. Share the calendar's civil-date rules and the SVG map's gesture geometry between clients. Render with the controls of each platform. Preserve saved percentage coordinates, existing body diagrams, historical atlas marks and visit schema. Do not persist the screen's zoom level.
+3. Check safely handling a second finger, cancellation, point selection and movement, drawn loops and strokes, undo, review, printing, accessible labels, key navigation, Beirut midnight and form limits. Recheck payments, visits, chart access, recovery and calendar flows.
+4. Exercise role separation and messaging using signed synthetic callbacks. Keep the automation deterministic, enforce consent and explicit appointment intent, support local numeric input and reject stale automatic summaries. No live messages.
+5. Include specialist and staff workflows in the clinic guide. Record exact repeatable checks, launch dependencies, outstanding operator work and the state of the signed build. Production configuration and patient-data migration are separate decisions.

@@ -1,5 +1,9 @@
 # Mobile installation and verification
 
+For the React Native app, follow [Native installation and verification](../mobile/README.md). The instructions below cover the earlier Capacitor app.
+
+## Capacitor client
+
 Kinefold uses Capacitor 8 with the same clinical screens as the browser. Native code handles keyboard adjustments, status bars, protected credential storage, Back, haptics, provider sign-in in the system browser and sharing. The original application identifiers and deployments stay separate. A phone needs the new Express service to reach a hosted workspace. The hosted sign-in service by itself cannot open patient records.
 
 ## Try the local practice on an Android phone

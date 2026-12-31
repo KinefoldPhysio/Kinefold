@@ -5,7 +5,7 @@ import {go} from './context'
 // Leave the outer edges to iOS history and Android's system Back gesture.
 // Nested swipe panels and horizontally scrolling controls own their gestures.
 function ownsGesture(target,root){
- if(!(target instanceof Element)||target.closest('input,textarea,select,dialog,[contenteditable],[role=slider],[role=combobox],[data-no-swipe],.swipe-surface[data-gestures],.body-target,.planner-event,.month-event,.choice'))return true
+ if(!(target instanceof Element)||target.closest('input,textarea,select,dialog,[contenteditable],[role=slider],[role=combobox],[data-no-swipe],[data-slide],.swipe-surface[data-gestures],.body-target,.planner-event,.month-event,.choice'))return true
  for(let node=target;node&&node!==root;node=node.parentElement){
    if(node.scrollWidth>node.clientWidth+2&&/auto|scroll/.test(getComputedStyle(node).overflowX))return true
  }

@@ -3,6 +3,7 @@ import twilio from 'twilio'
 import {urlencoded} from 'express'
 import {z} from 'zod'
 import {HttpError} from './errors.js'
+import {appointmentSummary} from './office-replies.js'
 import {inbound,thread} from './conversations.js'
 import {reminderText,stamp} from './conversation-language.js'
 const number=/^\+[1-9]\d{6,14}$/
@@ -122,7 +123,15 @@ async function claim(database,transport){
    const actor=msg.actor&&await db.first("select m.id from members m join patients p on p.org_id=m.org_id where m.id=$1 and p.id=$2 and not m.suspended and (m.job in ('admin','secretary') or m.id in(p.practitioner,p.cover))",[msg.actor,msg.patient_id])
    const c=activeSender(transport,msg.org_id,contact?.whatsapp_sender)
    const reminder=msg.topic==='reminder'
-   const stopped=!c||!contact||msg.business_number!==c.number||(!reminder&&contact.last_sender!==c.number)||(msg.actor&&!actor)||(msg.appointment_id&&!a)||(contact.takeover&&!['handoff','custom'].includes(msg.topic))||
+   // A queued list has no single appointment version. Suppress it if the calendar changed
+   // while the worker was waiting, including a previously empty list.
+   let outdated=false
+   if(msg.topic==='appointment' && contact){
+     const upcoming=await db.rows("select starts_at from appointments where org_id=$1 and patient_id=$2 and status in ('pending','confirmed') and starts_at>now() order by starts_at limit 5",[msg.org_id,msg.patient_id])
+     outdated=!['en','ar','fr'].some(lang=>appointmentSummary(upcoming,contact.zone,lang)===msg.body)
+     if(outdated)await db.query('update conversations set needs_reply=true where patient_id=$1 and org_id=$2',[msg.patient_id,msg.org_id])
+   }
+   const stopped=outdated||!c||!contact||msg.business_number!==c.number||(!reminder&&contact.last_sender!==c.number)||(msg.actor&&!actor)||(msg.appointment_id&&!a)||(contact.takeover&&!['handoff','custom'].includes(msg.topic))||
      (reminder?(!c.template||!contact.reminders||a?.pending||a?.suspended||!['pending','confirmed'].includes(a?.status)||Date.parse(a.starts_at)<=Date.now()||Date.parse(a.starts_at)>Date.now()+contact.reminder_hours*3600000):!contact.recent)
    if(stopped){
      await db.query("update messages set state='suppressed' where id=$1",[msg.id])

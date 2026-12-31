@@ -1,3 +1,4 @@
+import DatePicker from '../components/DatePicker'
 import {Field} from '../components/UI'
 import Select from '../components/Select'
 import {methodLabels} from '../lib/visits'
@@ -11,7 +12,7 @@ export default function PaymentFields({value,update,today,unknown=false,required
  <option value="yes">Received</option><option value="no">Not received</option>{allowPart&&<option value="part">Part paid</option>}{unknown&&<option value="unknown">Unconfirmed</option>}</Select></Field>
  {value.received==='yes'&&<>
  <Field label="Method"><Select {...input('method')}><option value="">Unspecified</option>{Object.entries(methodLabels).map(([k,label])=><option key={k} value={k}>{label}</option>)}</Select></Field>
- <Field label="Received on"><input type="date" max={today} required {...input('paid_at')}/></Field>
+ <Field label="Received on"><DatePicker caption="Received on" max={today} required {...input('paid_at')}/></Field>
  </>}
  </>}
  </div>

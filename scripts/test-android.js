@@ -76,7 +76,7 @@ try {
  await button('Appointment').click()
  const booking=page.getByRole('dialog',{name:'New appointment'})
  await expect(booking).toBeVisible()
- await expect.poll(()=>booking.evaluate(el=>Math.abs(el.offsetHeight-innerHeight))).toBeLessThanOrEqual(1)
+ await expect.poll(()=>booking.evaluate(el=>Math.abs(el.getBoundingClientRect().height-innerHeight))).toBeLessThanOrEqual(1)
  await expect(dock).toBeHidden()
  await run('shell','input','keyevent','KEYCODE_BACK')
  await expect(booking).toHaveCount(0)
