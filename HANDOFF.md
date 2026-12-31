@@ -144,4 +144,5 @@ npm run verify:android
 ```
 
 Use synthetic fixture accounts only for local emulator or browser testing. Do not put fixture credentials in the handoff or chat. Don’t run production migrations, deploy, commit, or push unless the user asks.
- 
+
+The web startup fix retains a single K through module loading. The delayed-entry test passed on four browser profiles. See tests/flows/boot.spec.js.

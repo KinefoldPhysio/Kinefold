@@ -210,4 +210,5 @@ The signed distribution APK is at `artifacts/android/Kinefold-native.apk`. Synth
 6. Keep team permissions server enforced. If custom roles are requested, implement and test the database/API authorization model before presenting role controls.
 7. Append actual results and any new known issue to `PROGRESS.md` and maintain this `AI_HANDOFF.md` whenever implementation status changes. Keep credentials, patient names, access tokens and fixture passwords out of both documents.
 8. Do not commit, push, deploy, apply production schema, or change provider accounts unless the user explicitly requests that action.
- 
+
+The web startup fix retains a single K through module loading. The delayed-entry test passed on four browser profiles. See tests/flows/boot.spec.js.
